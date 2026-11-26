@@ -1393,6 +1393,22 @@ const NOTION = {
       for (const b of r.results || []) {
         if (b.type === 'heading_3' || b.type === 'heading_2' || b.type === 'heading_1') { cur = this.text(b[b.type]).trim(); if (cur) fields[cur] = fields[cur] || ''; continue; }
         if (b.type === 'divider') { cur = null; continue; }
+        if (b.type === 'table') {   // Field | ... | Copy: first cell is the field name, last cell the copy; the header row is skipped
+          let tc = null;
+          do {
+            const tr = await this.call('GET', `/v1/blocks/${b.id}/children?page_size=100${tc ? '&start_cursor=' + tc : ''}`);
+            for (const row of tr.results || []) {
+              if (row.type !== 'table_row') continue;
+              const cells = (row.table_row.cells || []).map(c => (c || []).map(t => t.plain_text).join('').trim());
+              if (cells.length < 2) continue;
+              const name = cells[0], val = cells[cells.length - 1];
+              if (!name || /^field$/i.test(name)) continue;
+              fields[name] = val;
+            }
+            tc = tr.has_more ? tr.next_cursor : null;
+          } while (tc);
+          continue;
+        }
         if (!cur) continue;
         if (b.type === 'paragraph' || b.type === 'bulleted_list_item' || b.type === 'numbered_list_item' || b.type === 'quote') {
           const t = this.text(b[b.type]); fields[cur] = fields[cur] ? fields[cur] + '\n' + t : t;
