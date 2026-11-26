@@ -1,6 +1,6 @@
 // Animates "end card" like cluster 02: the blue background fades in (l, enter), the frame lines come in from just
 // outside the frame (s, move curve, as in 02), the corners mark in (s, enter) as the lines land, and the logo keeps
-// its rise + fade (l, enter) from frame 0. No window matte. The exit is the enter reversed (runs add-exit-reverse.jsx).
+// its rise + fade (l, enter) from frame 0. No window matte. The comp is set to 4 s. The exit is the enter reversed (runs add-exit-reverse.jsx).
 // Run with the comp open; re-run replaces.
 (function () {
     var MOMENT = "expressive";
@@ -42,7 +42,8 @@
     var LN = "Frame \u00b7 left", RN = "Frame \u00b7 right", TN = "Frame \u00b7 top", BN = "Frame \u00b7 bottom";
 
     app.beginUndoGroup("Animate end card");
-    comp.workAreaStart = 0; comp.workAreaDuration = comp.duration;
+    var DUR = 4; try { comp.duration = DUR; } catch (eD) {}   // the card lasts 4 s; the exit ends at the work-area end
+    comp.workAreaStart = 0; comp.workAreaDuration = Math.min(DUR, comp.duration);
 
     // ---- 1. lines from just outside the frame to 33 / 1046, s, move curve (cluster 02). Corners mark in as they land.
     var T_IN = S;
@@ -83,9 +84,13 @@
     if (logo) { try { logo.setTrackMatte(null, TrackMatteType.NO_TRACK_MATTE); } catch (e7) { try { logo.trackMatteType = TrackMatteType.NO_TRACK_MATTE; } catch (e8) {} } }
     app.endUndoGroup();
 
-    // ---- 4. exit = enter reversed, ending at the work-area end
-    var exitScript = null;
-    try { exitScript = new File(File($.fileName).parent.fsName + "/add-exit-reverse.jsx"); } catch (e4) {}
-    if (exitScript && exitScript.exists) { comp.openInViewer(); $.evalFile(exitScript); }
-    else alert("End card animated. Now run dev/add-exit-reverse.jsx with the comp open to add the exit.");
+    // ---- 4. exit = enter reversed, ending at the work-area end (dev/add-exit-reverse.jsx, found next to this script,
+    //         in the panel's dev folder, or next to the template project)
+    var tries = [], exitScript = null;
+    try { tries.push(new File(File($.fileName).parent.fsName + "/add-exit-reverse.jsx")); } catch (e4) {}
+    try { if (typeof NSM_EXT !== "undefined" && NSM_EXT) tries.push(new File(NSM_EXT.fsName + "/dev/add-exit-reverse.jsx")); } catch (e5) {}
+    try { if (app.project.file) tries.push(new File(app.project.file.parent.parent.fsName + "/dev/add-exit-reverse.jsx")); } catch (e6) {}
+    for (var ti = 0; ti < tries.length && !exitScript; ti++) if (tries[ti].exists) exitScript = tries[ti];
+    if (exitScript) { comp.openInViewer(); $.evalFile(exitScript); }
+    else alert("End card animated (no exit yet): couldn't find dev/add-exit-reverse.jsx. Run it with the comp open to add the exit.");
 })();
