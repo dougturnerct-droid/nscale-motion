@@ -1443,7 +1443,7 @@ $('#nPull').onclick = async () => {
       const t = tplByNotion(r.template); if (!t) { unknown.push(r.title + ' (' + r.template + ')'); return; }
       const f = r.fields; if (!Object.keys(f).length && t.fields.length) miss.push(r.title);
       const fields = {}, types = {};
-      t.fields.forEach(x => { const k = x.layer || x.name; const v = f[x.name] !== undefined ? f[x.name] : f[k]; fields[k] = v !== undefined ? v : (x.default !== undefined ? x.default : ''); types[k] = x.type || 'text'; });
+      t.fields.forEach(x => { const k = x.layer || x.name; let v = f[x.name] !== undefined ? f[x.name] : f[k]; if (x.type === 'checkbox' && typeof v === 'string') v = /^(yes|y|true|on|1)$/i.test(v.trim()); fields[k] = v !== undefined ? v : (x.default !== undefined ? x.default : ''); types[k] = x.type || 'text'; });
       const job = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: r.name, label: r.title, fields, types, notion: r.id };
       if (t.kind === 'event') { job.top = f['Top line'] || ''; job.hero = f.Heading || f['Event name'] || r.title; job.date = f['Date chip'] || ''; job.loc = f['Location chip'] || ''; }
       SO.batch.push(job); added++;
