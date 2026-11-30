@@ -58,11 +58,24 @@
     bg.guideLayer = true; bg.locked = true;
 
     // ---- 2. stat card
-    shapeRect("Card background", C.blue, 1014, 523, 33, 278);
+    // Layout v2 (Figma 15492:46466): card 665 tall, two-line caption, Spearmint status chip under it, Chalk tag.
+    shapeRect("Card background", C.blue, 1014, 665, 33, 278);
     shapeRect("Divider", C.white, 1014, 0.5, 33, 398);   // 0.5px on a pixel boundary = one crisp row at 50%
     pointText("Card title", "Production ready", FONT_BLACK, 56, 1.1, -3, C.chalk, 78, 310, 860);         // DM Sans Black 56 / 1.1 / -3%
     pointText("Stat", "18K", FONT_BLACK, 270, 1.0, -3, C.chalk, 78, 420, 686);                        // DM Sans Black 270 / 1.0 / -3%
-    pointText("Stat caption", "NVIDIA GB300 GPUs. All on Nscale.", FONT_REG, 56, 1.1, -3, C.chalk, 78, 683, 931); // DM Sans Regular 56 / 1.1 / -3%
+    pointText("Stat caption", "NVIDIA GB300 GPUs.\rHanded over in four weeks.", FONT_REG, 56, 1.1, -3, C.chalk, 78, 683, 931); // DM Sans Regular 56 / 1.1 / -3%
+    // status chip: Spearmint, padding 15, height 65, 27 below the caption box (Figma 118 tall): top 683 + 118 + 27 = 828
+    var stTxt = pointText("Status", "Live", FONT_BLACK, 28, 1.25, -3, C.midnight, 78 + 15, 828 + 15, 200);
+    var stBg = comp.layers.addShape(); stBg.name = "Status background";
+    var sg = stBg.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group"); sg.name = "Rect";
+    sg.property("ADBE Vectors Group").addProperty("ADBE Vector Shape - Rect");
+    sg.property("ADBE Vectors Group").addProperty("ADBE Vector Graphic - Fill");
+    var sgc = stBg.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group");
+    sgc.property(2).property("ADBE Vector Fill Color").setValue(C.mint.concat([1]));
+    anchor0(stBg); pos(stBg, 78, 828);
+    sgc.property(1).property("ADBE Vector Rect Size").expression = 'var t = thisComp.layer("Status"); var r = t.sourceRectAtTime(time, false); [r.width + 30, 65]';
+    sgc.property(1).property("ADBE Vector Rect Position").expression = 'var s = content(1).content(1).size; [s[0] / 2, s[1] / 2]';
+    stBg.moveAfter(stTxt);   // behind the text
     // Logo: Figma 329x35 at 661,324. Imported from assets/logo next to this script's repo; reused if already in the project.
     (function () {
         var here = File($.fileName).parent.parent, png = new File(here.fsName + "/assets/logo/nscale-logo-chalk.png");
@@ -75,7 +88,7 @@
         pos(L, 661, 324 + (35 - item.height * sc / 100) / 2);   // vertically centred in the Figma box
     })();
 
-    // ---- 3. tag: text + a Spearmint background that fits it (padding 15, height 65)
+    // ---- 3. tag: text + a Chalk background that fits it (padding 15, height 65)
     var tagTxt = pointText("Tag label", "Handover", FONT_BLACK, 28, 1.25, -3, C.midnight, 78 + 15, 88 + 15, 314);
     var tagBg = comp.layers.addShape(); tagBg.name = "Tag background";
     var tg = tagBg.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group"); tg.name = "Rect";
@@ -83,7 +96,7 @@
     tg.property("ADBE Vectors Group").addProperty("ADBE Vector Graphic - Fill");
     var tgc = tagBg.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group");
     var tr = tgc.property(1), tf = tgc.property(2);
-    tf.property("ADBE Vector Fill Color").setValue(C.mint.concat([1]));
+    tf.property("ADBE Vector Fill Color").setValue(C.chalk.concat([1]));
     anchor0(tagBg); pos(tagBg, 78, 88);
     tr.property("ADBE Vector Rect Size").expression =
         'var t = thisComp.layer("Tag label"); var r = t.sourceRectAtTime(time, false); [r.width + 30, 65]';

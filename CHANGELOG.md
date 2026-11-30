@@ -3,6 +3,26 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
+## 2.8.0 — 30 Nov 2026
+
+After Effects panel 2.8.0 · Premiere panel 1.6.0
+
+Cluster card updates. Each new option is a switch in the Templates tab and in the Premiere
+templates; with the switch left on, the card looks and moves exactly as before.
+
+- 02 Rack grid: **Show numbers**. Off shows just the words: "racks" on the left, "MW"
+  right-aligned 80 px from the edge, each rising and fading in on its own. The words are
+  now editable as **Label 1** and **Label 2**.
+- 03 Spec table: **Four rows**. Off gives the three-row layout (GPUs, Platform, Location)
+  with larger type and more space between rows; Status moves up into the Fabric row's slot.
+- 04 Test results: **Show tests**. Off gives the progress view: one Midnight panel, the
+  headline, a large box whose Spearmint hatching fills with progress, and a big percentage
+  that counts up with it.
+- 05 Handover: new layout. Taller card, two-line caption ("NVIDIA GB300 GPUs. / Handed over
+  in four weeks."), a Chalk tag, and a Spearmint **Status** chip under the caption (default
+  "Live").
+- Premiere: the End card template now ships with its .mogrt (it was listed but missing).
+
 ## 2.7.0 — 26 Nov 2026
 
 After Effects panel 2.7.0 · Premiere panel 1.5.0

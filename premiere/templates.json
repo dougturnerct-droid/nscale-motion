@@ -204,6 +204,22 @@
           "default": 60
         },
         {
+          "label": "Show numbers",
+          "param": "Show numbers",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "label": "Label 1",
+          "param": "Label 1",
+          "placeholder": "racks"
+        },
+        {
+          "label": "Label 2",
+          "param": "Label 2",
+          "placeholder": "MW"
+        },
+        {
           "label": "Dark mode",
           "param": "Dark mode",
           "type": "checkbox",
@@ -287,6 +303,12 @@
           "placeholder": "Live"
         },
         {
+          "label": "Four rows",
+          "param": "Four rows",
+          "type": "checkbox",
+          "default": true
+        },
+        {
           "label": "Dark mode",
           "param": "Dark mode",
           "type": "checkbox",
@@ -350,6 +372,12 @@
           "placeholder": "Passed"
         },
         {
+          "label": "Show tests",
+          "param": "Show tests",
+          "type": "checkbox",
+          "default": true
+        },
+        {
           "label": "Dark mode",
           "param": "Dark mode",
           "type": "checkbox",
@@ -389,7 +417,13 @@
         {
           "label": "Stat caption",
           "param": "Stat caption",
-          "placeholder": "NVIDIA GB300 GPUs. All on Nscale."
+          "placeholder": "NVIDIA GB300 GPUs.\nHanded over in four weeks.",
+          "multiline": true
+        },
+        {
+          "label": "Status",
+          "param": "Status",
+          "placeholder": "Live"
         },
         {
           "label": "Show logo",

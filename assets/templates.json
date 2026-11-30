@@ -109,6 +109,25 @@
                   "min": 1,
                   "max": 2000,
                   "default": 60
+                },
+                {
+                  "name": "Show numbers",
+                  "layer": "Show numbers",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: just the words, racks on the left, MW on the right"
+                },
+                {
+                  "name": "Label 1",
+                  "layer": "Label 1",
+                  "type": "text",
+                  "placeholder": "racks"
+                },
+                {
+                  "name": "Label 2",
+                  "layer": "Label 2",
+                  "type": "text",
+                  "placeholder": "MW"
                 }
               ],
               "title": "Cluster 02",
@@ -196,6 +215,13 @@
                   "layer": "Status",
                   "type": "text",
                   "placeholder": "Live"
+                },
+                {
+                  "name": "Four rows",
+                  "layer": "Four rows",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: three rows (Row 4 is hidden), larger type"
                 }
               ],
               "title": "Cluster 03",
@@ -263,6 +289,13 @@
                   "type": "text",
                   "placeholder": "Passed",
                   "hint": "shows \"Running\" until its test passes"
+                },
+                {
+                  "name": "Show tests",
+                  "layer": "Show tests",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: one panel with the progress box and a big %; the Test / Result fields are ignored"
                 }
               ],
               "title": "Cluster 04",
@@ -300,7 +333,14 @@
                   "name": "Stat caption",
                   "layer": "Stat caption",
                   "type": "text",
-                  "placeholder": "NVIDIA GB300 GPUs. All on Nscale."
+                  "placeholder": "NVIDIA GB300 GPUs.\nHanded over in four weeks.",
+                  "multiline": true
+                },
+                {
+                  "name": "Status",
+                  "layer": "Status",
+                  "type": "text",
+                  "placeholder": "Live"
                 },
                 {
                   "name": "Show logo",
