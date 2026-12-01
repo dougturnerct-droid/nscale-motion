@@ -6,25 +6,24 @@
 //      One Midnight panel, 1014 x 1014 (Panel - top grown to full height, fixed at 33,33). It fades in over l, enter curve.
 //      Panel - bottom, the split line, the thin progress bar + small %, and the test rows are hidden.
 //      Tag and Headline keep their place; with the panel no longer rising they rise 24 px + fade as units instead.
-//      New: "Progress box" (915 x 278 chalk 0.5 px outline at 83,544) with a Spearmint 45deg hatch that fills
-//      left to right with the Progress slider, and "Progress big value" (DM Sans Black 160, -3%) counting with it.
-//      Order: panel 0, tag, headline, box, number, 5 frames apart (tag and headline start at their in-points).
+//      New: "Progress box" (915 x 448 chalk 0.5 px outline at 83,544) with a Spearmint 45deg hatch that fills
+//      left to right with the Progress slider. (The big "100%" from the Figma was dropped in 2.8.1; a run removes
+//      any "Progress big value" layer left from an earlier version.)
+//      Order: panel 0, tag, headline, box, 5 frames apart (tag and headline start at their in-points).
 //      Each unit is driven by a "View in" slider on its layer: 0 -> 100 enter (green), 100 -> 0 exit (red).
-//      The exit is the whole enter mirrored, ending at the work-area end: number leaves first, panel last.
+//      The exit is the whole enter mirrored, ending at the work-area end: box leaves first, panel last.
 //  - Your keyframes on the existing layers are untouched; expressions read the checkbox.
 (function () {
     var comp = app.project.activeItem;
     if (!(comp instanceof CompItem)) { alert("Open the cluster-04 comp first."); return; }
     var FPS = comp.frameRate, F = 1 / FPS;
-    var CTRL = "Theme · controls", PANEL = "Panel · top";
+    var CTRL = "Theme \u00B7 controls", PANEL = "Panel \u00B7 top";
     var ENTER = [0.3, 0.3, 0.15, 1], EXIT = [0.85, 0, 0.7, 0.7], GREEN = 9, RED = 1;
     var L_FRAMES = 55, STEP = 5, RISE = 24;
     var C = { chalk: [253 / 255, 255 / 255, 248 / 255], mint: [0, 223 / 255, 153 / 255] };
-    var ASC = 0.992, DESC = 0.310;
-    function baselineY(top, size, lh) { return top + (lh * size - (ASC + DESC) * size) / 2 + ASC * size; }
     // geometry: Figma frame minus 1 px, then relative to Panel - top at 33,33
-    var BOX = { x: 83 - 33, y: 544 - 33, w: 915, h: 278 };
-    var BIG = { x: 85 - 33, y: baselineY(852, 160, 1.0) - 33, size: 160 };
+    // height 448 (was the Figma's 278; set on the comp by eye in Dec 2026, built at full size so the hatch stays at 45deg)
+    var BOX = { x: 83 - 33, y: 544 - 33, w: 915, h: 448 };
     var PITCH = 8;
 
     function layer(n) { try { return comp.layer(n); } catch (e) { return null; } }
@@ -78,7 +77,7 @@
     var hidden = [];
     for (var i = 1; i <= comp.numLayers; i++) {
         var L = comp.layer(i), n = L.name;
-        if (/^(Test|Result|Row) \d/.test(n) || n === "Panel · bottom" || n === "Frame · split" || n === "Progress fill" || n === "Progress value") {
+        if (/^(Test|Result|Row) \d/.test(n) || n === "Panel \u00B7 bottom" || n === "Frame \u00B7 split" || n === "Progress fill" || n === "Progress value") {
             tr(L).property("ADBE Opacity").expression = TESTS + 'tests ? value : 0';
             hidden.push(n);
         }
@@ -102,12 +101,12 @@
     var tag = layer("Tag background"), head = layer("Headline");
     var fTag = tag ? Math.ceil(tag.inPoint * FPS - 0.001) : 16;
     var fHead = head ? Math.max(fTag + STEP, Math.ceil(head.inPoint * FPS - 0.001)) : fTag + STEP;
-    var fBox = fHead + STEP, fNum = fBox + STEP;
+    var fBox = fHead + STEP;
     if (tag) riseFade(tag, fTag);
     if (head) riseFade(head, fHead);
 
     // ---- 4. progress box: outline, hatch (alpha-matted by a rect that grows with Progress), rebuilt each run
-    var names = ["Progress box", "Progress box · hatch", "Progress box · matte", "Progress big value"];
+    var names = ["Progress box", "Progress box \u00B7 hatch", "Progress box \u00B7 matte", "Progress big value"];
     for (var k = 0; k < names.length; k++) { var old = layer(names[k]); if (old) old.remove(); }
 
     var box = comp.layers.addShape(); box.name = "Progress box";
@@ -118,7 +117,7 @@
     tr(box).property("ADBE Anchor Point").setValue([0, 0]);
     box.parent = panel; tr(box).property("ADBE Position").setValue([BOX.x, BOX.y]);
 
-    var hatch = comp.layers.addShape(); hatch.name = "Progress box · hatch";
+    var hatch = comp.layers.addShape(); hatch.name = "Progress box \u00B7 hatch";
     var hg = hatch.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group"); hg.name = "Lines";
     hg.property("ADBE Vectors Group").addProperty("ADBE Vector Shape - Rect");
     hg.property("ADBE Vectors Group").addProperty("ADBE Vector Graphic - Fill");
@@ -137,7 +136,7 @@
     tr(hatch).property("ADBE Anchor Point").setValue([0, 0]);
     hatch.parent = box; tr(hatch).property("ADBE Position").setValue([0, 0]);
 
-    var matte = comp.layers.addShape(); matte.name = "Progress box · matte";
+    var matte = comp.layers.addShape(); matte.name = "Progress box \u00B7 matte";
     addRectGroup(matte, "Fill", BOX.w, BOX.h, BOX.w / 2, BOX.h / 2);
     contents(matte, "Fill").addProperty("ADBE Vector Graphic - Fill");
     var mr = contents(matte, "Fill").property(1);
@@ -146,32 +145,19 @@
     tr(matte).property("ADBE Anchor Point").setValue([0, 0]);
     matte.parent = box; tr(matte).property("ADBE Position").setValue([0, 0]);
 
-    // ---- 5. big value: DM Sans Black 160, -3%, left-aligned, counts with Progress
-    var big = comp.layers.addText("100%"); big.name = "Progress big value";
-    var tp = big.property("ADBE Text Properties").property("ADBE Text Document"), d = tp.value;
-    try { d.font = "DMSans-Black"; } catch (e) {}
-    d.fontSize = BIG.size; d.fillColor = C.chalk; d.applyFill = true; d.applyStroke = false; d.tracking = -30;
-    d.justification = ParagraphJustification.LEFT_JUSTIFY; tp.setValue(d);
-    tp.expression = 'Math.round(' + PROG + ') + "%"';
-    big.parent = panel; tr(big).property("ADBE Position").setValue([BIG.x, BIG.y]);
-
     // stacking: just above the panel, matte directly above the hatch
-    big.moveBefore(panel); box.moveBefore(panel); hatch.moveBefore(panel); matte.moveBefore(hatch);
+    box.moveBefore(panel); hatch.moveBefore(panel); matte.moveBefore(hatch);
     if (typeof hatch.setTrackMatte === "function") hatch.setTrackMatte(matte, TrackMatteType.ALPHA);
     else hatch.trackMatteType = TrackMatteType.ALPHA;
     matte.enabled = false;
 
-    // ---- 6. motion + visibility of the new layers (progress view only)
-    viewIn(box, fBox); viewIn(big, fNum);
-    var units = [[box, BOX], [big, BIG]];
-    for (var u = 0; u < units.length; u++) {
-        var U = units[u][0], g = units[u][1];
-        tr(U).property("ADBE Position").expression = 'var e = effect("View in")("Slider") / 100;\n[' + g.x + ', ' + g.y + ' + ' + RISE + ' * (1 - e)]';
-        tr(U).property("ADBE Opacity").expression = TESTS + 'tests ? 0 : effect("View in")("Slider")';
-    }
+    // ---- 5. motion + visibility of the box (progress view only)
+    viewIn(box, fBox);
+    tr(box).property("ADBE Position").expression = 'var e = effect("View in")("Slider") / 100;\n[' + BOX.x + ', ' + BOX.y + ' + ' + RISE + ' * (1 - e)]';
+    tr(box).property("ADBE Opacity").expression = TESTS + 'tests ? 0 : effect("View in")("Slider")';
     tr(hatch).property("ADBE Opacity").expression = 'thisComp.layer("Progress box").transform.opacity';
 
     app.endUndoGroup();
     alert("Show tests switch added.\n\nHidden in the progress view: " + hidden.length + " layers.\nEnter frames: panel 0, tag " + fTag + ", headline " + fHead +
-        ", box " + fBox + ", number " + fNum + " (l = " + L_FRAMES + "f). Exits mirrored to frame " + WA_END + ".\n\nUntick Theme · controls > Show tests to check the progress view, then save the project.");
+        ", box " + fBox + " (l = " + L_FRAMES + "f). Exits mirrored to frame " + WA_END + ".\n\nUntick Theme \u00B7 controls > Show tests to check the progress view, then save the project.");
 })();

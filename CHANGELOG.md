@@ -3,6 +3,13 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
+## 2.8.1 — 1 Dec 2026
+
+After Effects panel 2.8.1 · Premiere panel 1.6.1
+
+- 04 Test results: the progress view no longer shows the big percentage under the box.
+  The hatching still fills with progress.
+
 ## 2.8.0 — 30 Nov 2026
 
 After Effects panel 2.8.0 · Premiere panel 1.6.0

@@ -13,7 +13,7 @@
 (function () {
     var comp = app.project.activeItem;
     if (!(comp instanceof CompItem)) { alert("Open the cluster-03 comp first."); return; }
-    var CTRL = "Theme · controls", PANEL = [33, 547];
+    var CTRL = "Theme \u00B7 controls", PANEL = [33, 547];
     var ASC = 0.992, DESC = 0.310;
     function baselineY(top, size, lh) { return top + (lh * size - (ASC + DESC) * size) / 2 + ASC * size; }
     function layer(n) { try { return comp.layer(n); } catch (e) { return null; } }
@@ -94,5 +94,5 @@
 
     app.endUndoGroup();
     alert("Four rows switch added.\n\nThree-row offsets: rows " + [labelBase[0], labelBase[1], labelBase[2]].join(", ").replace(/(\.\d{3})\d+/g, "$1") +
-        "\nStatus moves " + sdy + " px and comes in " + STEP + " s earlier.\n\nUntick Theme · controls > Four rows to check the three-row version, then save the project.");
+        "\nStatus moves " + sdy + " px and comes in " + STEP + " s earlier.\n\nUntick Theme \u00B7 controls > Four rows to check the three-row version, then save the project.");
 })();

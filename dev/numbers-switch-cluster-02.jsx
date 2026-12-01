@@ -14,7 +14,7 @@
     var comp = app.project.activeItem;
     if (!(comp instanceof CompItem)) { alert("Open the cluster-02 comp first."); return; }
     var FPS = comp.frameRate, F = 1 / FPS;
-    var CTRL = "Theme · controls";
+    var CTRL = "Theme \u00B7 controls";
     var ENTER = [0.3, 0.3, 0.15, 1], EXIT = [0.85, 0, 0.7, 0.7], GREEN = 9, RED = 1;
     var L_FRAMES = 55, RISE = 24;
     var LABEL1_X = 65, LABEL2_X = 1000;
@@ -53,8 +53,8 @@
 
     // 2. rename the unit layers (re-run safe)
     var pairs = [
-        { label: "Label 1", old: "Metric racks · unit", num: "Metric racks", count: "Racks count", x: LABEL1_X, right: false },
-        { label: "Label 2", old: "Metric MW · unit", num: "Metric MW", count: "MW count", x: LABEL2_X, right: true }
+        { label: "Label 1", old: "Metric racks \u00B7 unit", num: "Metric racks", count: "Racks count", x: LABEL1_X, right: false },
+        { label: "Label 2", old: "Metric MW \u00B7 unit", num: "Metric MW", count: "MW count", x: LABEL2_X, right: true }
     ];
     var report = [];
     for (var i = 0; i < pairs.length; i++) {
@@ -119,5 +119,5 @@
     }
 
     app.endUndoGroup();
-    alert("Numbers switch added.\n\n" + report.join("\n") + "\n\nUntick Theme · controls > Show numbers to check the words-only version, then save the project.");
+    alert("Numbers switch added.\n\n" + report.join("\n") + "\n\nUntick Theme \u00B7 controls > Show numbers to check the words-only version, then save the project.");
 })();

@@ -18,7 +18,7 @@
     function rectOf(L) { return L.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group"); }
 
     var card = layer("Card background"), cap = layer("Stat caption"), tagBg = layer("Tag background");
-    var win = layer("Window matte · Panel");
+    var win = layer("Window matte \u00B7 Panel");
     if (!card || !cap || !tagBg) { alert("Card background, Stat caption or Tag background not found. Open the cluster-05 comp."); return; }
 
     app.beginUndoGroup("Cluster-05 layout v2");
@@ -99,6 +99,6 @@
     app.endUndoGroup();
     alert("Layout v2 applied.\n\nCard 665 tall, caption two lines, tag Chalk, status chip at " + CHIP.x + ", " + CHIP.y +
         " (" + nY + " position / " + nO + " opacity keys from the caption, " + STEP + " frames later)." +
-        (win ? "" : "\n\nWindow matte · Panel not found: the chip has no matte.") +
+        (win ? "" : "\n\nWindow matte \u00B7 Panel not found: the chip has no matte.") +
         "\n\nNow re-run add-exit-reverse.jsx so the chip exits with the rest, then save the project.");
 })();
