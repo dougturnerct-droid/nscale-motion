@@ -1083,12 +1083,15 @@ function nsm_stateGet() { return getSetting("uiState", ""); }
 
 // ---------- Text moves: the house set (decided 5 Nov 2026), rebuilt from type-in-wide v16 ----------
 // Each move puts named text animators on the selected text layers, timed from the playhead or the layer's in point.
-// Timings are the built ones in 60 fps frames, converted to the comp's frame rate.
-//   word  Headline, by word       in 89f (Expressive xl) \u00b7 out 34f (Expressive m)
-//   line  Body copy, by line      in 144f (Expressive xxl) \u00b7 out 55f (Expressive l)
-//   rise  Short line, rise by word in 55f (Expressive l) \u00b7 no out
-//   type  Typing, with cursor     150f, cursor leaves 21f after the last letter
+// Timings are token steps in 60 fps frames, converted to the comp's frame rate. Expressive / Productive per the panel.
+//   word  Headline, by word        in xl (89f / 34f) \u00b7 out m (34f / 13f)
+//   line  Body copy, by line       in xxl (144f / 55f) \u00b7 out l (55f / 21f)
+//   rise  Short line, rise by word in l (55f / 21f) \u00b7 no out. Options: x shift 8f behind (3f Productive); keep the rising word centred
+//   type  Typing, with cursor      150f either way, cursor leaves 21f after the last letter
 var TM_SPEARMINT = [0, 0.8745, 0.6, 1];
+var TM_F = { expressive: { word: 89, line: 144, rise: 55, type: 150, wordOut: 34, lineOut: 55, lag: 2, lag1: 1, riseLag: 8 },
+             productive: { word: 34, line: 55, rise: 21, type: 150, wordOut: 13, lineOut: 21, lag: 1, lag1: 1, riseLag: 3 } };
+function tmF(opt) { return TM_F[opt && opt.moment === "productive" ? "productive" : "expressive"]; }
 var TM_IN_NAMES = { word: ["In-Reveal", "In-Position", "In-Overall position", "Colour"], line: ["In-Reveal", "In-Position", "In-Overall position", "Colour"],
     rise: ["In - Opacity", "In - Position - y", "In - Position - x"], type: ["Reveal", "Colour + Position"] };
 var TM_OUT_NAMES = ["Out-Reveal", "Out-Colour", "Out-Position", "Out-Overall position"];
@@ -1134,42 +1137,91 @@ function tmAdd(L, name, props, sel) {
 }
 function tmOffsetRef(name) { return 'text.animator("' + name + '").selector("Range Selector 1").offset'; }
 
-function tmIn(comp, L, id, t0) {
-    var R = tmOffsetRef("In-Reveal");
+function tmIn(comp, L, id, t0, opt) {
+    var R = tmOffsetRef("In-Reveal"), F = tmF(opt);
     tmRemove(L, TM_IN_NAMES[id]);
+    tmCenterClear(L);
     if (id === "word") {
-        var d = tmSecs(comp, 89);
+        var d = tmSecs(comp, F.word);
         tmAdd(L, "In-Reveal", [["ADBE Text Opacity", 0]], { based: 3, smooth: 0, keys: [t0, t0 + d, 0, 100, "in"] });
-        tmAdd(L, "In-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, 2) + "))" });
+        tmAdd(L, "In-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag) + "))" });
         tmAdd(L, "In-Overall position", [["ADBE Text Position 3D", [423, 0, 0]]], { based: 4, expr: R });
-        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, 1) + "))" });
+        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
         return d;
     }
     if (id === "line") {
-        var dl = tmSecs(comp, 144);
+        var dl = tmSecs(comp, F.line);
         tmAdd(L, "In-Reveal", [["ADBE Text Opacity", 0]], { based: 4, smooth: 0, keys: [t0, t0 + dl, 0, 100, "in"] });
-        tmAdd(L, "In-Position", [["ADBE Text Position 3D", [0, 30, 0]]], { based: 4, smooth: 40, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, 2) + "))" });
+        tmAdd(L, "In-Position", [["ADBE Text Position 3D", [0, 30, 0]]], { based: 4, smooth: 40, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag) + "))" });
         tmAdd(L, "In-Overall position", [["ADBE Text Position 3D", [0, -4, 0]]], null);
         tmKeys(tmAnims(L).property("In-Overall position").property("ADBE Text Animator Properties").property("ADBE Text Position 3D"), t0, t0 + dl, [0, 156, 0], [0, -4, 0], "in");
-        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, 1) + "))" });
+        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
         return dl;
     }
     if (id === "rise") {
-        var dr = tmSecs(comp, 55), O = tmOffsetRef("In - Opacity");
+        var dr = tmSecs(comp, F.rise), O = tmOffsetRef("In - Opacity");
         tmAdd(L, "In - Opacity", [["ADBE Text Opacity", 0]], { based: 3, smooth: 80, keys: [t0, t0 + dr, 0, 100, "in"] });
         tmAdd(L, "In - Position - y", [["ADBE Text Position 3D", [0, 40, 0]]], { based: 3, smooth: 80, expr: O });
-        tmAdd(L, "In - Position - x", [["ADBE Text Position 3D", [5, 0, 0]]], { based: 3, expr: tmOffsetRef("In - Position - y") + ".valueAtTime(time - framesToTime(" + tmFr(comp, 8) + "))" });
+        if (!opt || opt.shift !== false)   // the little shift from the left, a few frames behind the rise
+            tmAdd(L, "In - Position - x", [["ADBE Text Position 3D", [5, 0, 0]]], { based: 3, expr: tmOffsetRef("In - Position - y") + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.riseLag) + "))" });
+        if (opt && opt.center) tmCenter(comp, L, t0, dr, opt);
         return dr;
     }
     return 0;
 }
-function tmOut(comp, L, id, t0) {
-    var O = tmOffsetRef("Out-Reveal");
+// Keep the rising word centred: keys on the layer's X position so the word the range selector is on sits at the comp's
+// centre. Word centres are measured on a temporary copy of the text (same style). Re-apply after editing the text.
+var TM_CENTER_TAG = "nscale-rise-centre";
+function tmCenterClear(L) {
+    var tr = L.property("ADBE Transform Group"), P = tr.property("ADBE Position");
+    var props = [P]; try { if (P.dimensionsSeparated) props = [tr.property("ADBE Position_0")]; } catch (e) {}
+    for (var i = 0; i < props.length; i++) { var p = props[i]; var tagged = false; for (var k = 1; k <= p.numKeys; k++) { var lb = 0; try { lb = p.keyLabel(k); } catch (e2) {} if (lb === 8) tagged = true; }
+        if (tagged && L.comment.indexOf(TM_CENTER_TAG) >= 0) { while (p.numKeys) p.removeKey(1); } }
+    if (L.comment.indexOf(TM_CENTER_TAG) >= 0) L.comment = L.comment.replace(TM_CENTER_TAG, "").replace(/^\s+|\s+$/g, "");
+}
+function tmCenter(comp, L, t0, dr, opt) {
+    var st = L.property("ADBE Text Properties").property("ADBE Text Document"), doc = st.value, text = String(doc.text);
+    var words = text.replace(/\s+/g, " ").replace(/^ | $/g, "").split(" "); if (words.length < 2) return;
+    // measure on a temporary layer in the same style
+    var T = comp.layers.addText(text); var td = T.property("ADBE Text Properties").property("ADBE Text Document");
+    try { td.setValue(doc); } catch (e) {}
+    function width(str) { var d = td.value; d.text = str; td.setValue(d); return T.sourceRectAtTime(0, false).width; }
+    var full = T.sourceRectAtTime(0, false), left = full.left;
+    var space = Math.max(0, width("a a") - 2 * width("a"));
+    var centres = [], run = 0;
+    for (var i = 0; i < words.length; i++) { var w = width(words[i]); centres.push(left + run + w / 2); run += w + space; }
+    T.remove();
+    // where each word is "on": the opacity selector's offset crossing the word's share of the range
+    var sel = tmAnims(L).property("In - Opacity").property("ADBE Text Selectors").property(1).property("ADBE Text Percent Offset");
+    var N = words.length, times = [], F = comp.frameDuration;
+    for (var j = 0; j < N; j++) { var target = (j + 0.5) / N * 100, t = t0; while (t < t0 + dr && sel.valueAtTime(t, false) < target) t += F; times.push(t); }
+    var tr = L.property("ADBE Transform Group"), sx = tr.property("ADBE Scale").value[0] / 100, ax = tr.property("ADBE Anchor Point").value[0];
+    var P = tr.property("ADBE Position"), sep = false; try { sep = P.dimensionsSeparated; } catch (e3) {}
+    var prop = sep ? tr.property("ADBE Position_0") : P, base = P.value;
+    while (prop.numKeys) prop.removeKey(1);
+    var bez = curveBez(opt && opt.moment === "productive" ? "productive" : "expressive", "move");
+    function val(x) { return sep ? x : (base.length === 3 ? [x, base[1], base[2]] : [x, base[1]]); }
+    for (var m = 0; m < N; m++) { var x = comp.width / 2 - (centres[m] - ax) * sx; prop.setValueAtTime(times[m], val(x)); }
+    for (var k = 1; k <= prop.numKeys; k++) {
+        try { prop.setInterpolationTypeAtKey(k, KeyframeInterpolationType.BEZIER, KeyframeInterpolationType.BEZIER); prop.setTemporalContinuousAtKey(k, false); prop.setTemporalAutoBezierAtKey(k, false); } catch (e4) {}
+        if (k < prop.numKeys) {
+            var dx = Math.abs(centres[k] - centres[k - 1]) * sx, dt = Math.max(F, prop.keyTime(k + 1) - prop.keyTime(k)), ez = bezierToEase(bez, dx, dt);
+            var dims = sep ? 1 : 1;   // spatial Position takes one ease per key
+            prop.setTemporalEaseAtKey(k, prop.keyInTemporalEase(k), [new KeyframeEase(ez.outSpeed, ez.outInfluence)]);
+            prop.setTemporalEaseAtKey(k + 1, [new KeyframeEase(ez.inSpeed, ez.inInfluence)], [new KeyframeEase(0, 0.1)]);
+        }
+        try { prop.setLabelAtKey(k, 8); } catch (e5) {}
+        if (!sep) { try { prop.setSpatialTangentsAtKey(k, [0, 0], [0, 0]); } catch (e6) {} }
+    }
+    L.comment = (L.comment ? L.comment + " " : "") + TM_CENTER_TAG;
+}
+function tmOut(comp, L, id, t0, opt) {
+    var O = tmOffsetRef("Out-Reveal"), F = tmF(opt);
     tmRemove(L, TM_OUT_NAMES);
-    var d = tmSecs(comp, id === "line" ? 55 : 34);
+    var d = tmSecs(comp, id === "line" ? F.lineOut : F.wordOut);
     tmAdd(L, "Out-Reveal", [["ADBE Text Opacity", 0]], { based: id === "line" ? 4 : 3, smooth: id === "line" ? 31 : 0, keys: [t0, t0 + d, -100, 0, "out"] });
-    tmAdd(L, "Out-Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, 1) + "))" });
-    tmAdd(L, "Out-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, 2) + "))" });
+    tmAdd(L, "Out-Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag1) + "))" });
+    tmAdd(L, "Out-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag) + "))" });
     tmAdd(L, "Out-Overall position", [["ADBE Text Position 3D", id === "line" ? [0, -30, 0] : [-468.1094, 0, 0]]], { based: 4, expr: O });
     return d;
 }
@@ -1237,10 +1289,10 @@ function textMove(comp, o) {
     for (var j = 0; j < layers.length; j++) {
         var L = layers[j], t0 = o.at === "inpoint" ? L.inPoint : comp.time;
         if (id === "type") { var r = tmType(comp, L, t0, o.cursor !== false); dur = r.d; if (r.note) notes.push(r.note); }
-        else dur = part === "in" ? tmIn(comp, L, id, t0) : tmOut(comp, L, id, t0);
+        else dur = part === "in" ? tmIn(comp, L, id, t0, o) : tmOut(comp, L, id, t0, o);
     }
     var f = Math.round(dur / comp.frameDuration);
-    return "OK:" + TM_LABEL[id] + (id === "type" ? "" : " " + part) + " on " + layers.length + " layer" + (layers.length === 1 ? "" : "s") + " \u00b7 " + f + "f from the " + (o.at === "inpoint" ? "layer in point" : "playhead") + (notes.length ? " \u00b7 " + notes.join(", ") : "");
+    return "OK:" + TM_LABEL[id] + (id === "type" ? "" : " " + part) + " (" + (o.moment === "productive" ? "Productive" : "Expressive") + ") on " + layers.length + " layer" + (layers.length === 1 ? "" : "s") + " \u00b7 " + f + "f from the " + (o.at === "inpoint" ? "layer in point" : "playhead") + (notes.length ? " \u00b7 " + notes.join(", ") : "");
 }
 
 
