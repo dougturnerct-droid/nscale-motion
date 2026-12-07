@@ -1093,7 +1093,9 @@ var TM_F = { expressive: { word: 89, line: 144, rise: 55, type: 150, wordOut: 34
              productive: { word: 34, line: 55, rise: 21, type: 150, wordOut: 13, lineOut: 21, lag: 1, lag1: 1, riseLag: 3 } };
 function tmF(opt) { return TM_F[opt && opt.moment === "productive" ? "productive" : "expressive"]; }
 var TM_IN_NAMES = { word: ["In-Reveal", "In-Position", "In-Overall position", "Colour"], line: ["In-Reveal", "In-Position", "In-Overall position", "Colour"],
-    rise: ["In - Opacity", "In - Position - y", "In - Position - x"], type: ["Reveal", "Colour + Position"] };
+    rise: ["In - Opacity", "In - Position - y", "In - Position - x", "In - Colour"], type: ["Reveal", "Colour + Position"] };
+// options default on unless the panel sends false (the mogrt builder sends nothing)
+function tmOn(opt, k) { return !opt || opt[k] !== false; }
 var TM_OUT_NAMES = ["Out-Reveal", "Out-Colour", "Out-Position", "Out-Overall position"];
 var TM_LABEL = { word: "Headline \u00b7 by word", line: "Body copy \u00b7 by line", rise: "Short line \u00b7 rise by word", type: "Typing \u00b7 with cursor" };
 function tmSecs(comp, f60) { return Math.max(1, Math.round(f60 / 60 / comp.frameDuration)) * comp.frameDuration; }
@@ -1144,9 +1146,9 @@ function tmIn(comp, L, id, t0, opt) {
     if (id === "word") {
         var d = tmSecs(comp, F.word);
         tmAdd(L, "In-Reveal", [["ADBE Text Opacity", 0]], { based: 3, smooth: 0, keys: [t0, t0 + d, 0, 100, "in"] });
-        tmAdd(L, "In-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag) + "))" });
+        if (tmOn(opt, "shift")) tmAdd(L, "In-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag) + "))" });
         tmAdd(L, "In-Overall position", [["ADBE Text Position 3D", [423, 0, 0]]], { based: 4, expr: R });
-        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
+        if (tmOn(opt, "colour")) tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
         return d;
     }
     if (id === "line") {
@@ -1155,15 +1157,17 @@ function tmIn(comp, L, id, t0, opt) {
         tmAdd(L, "In-Position", [["ADBE Text Position 3D", [0, 30, 0]]], { based: 4, smooth: 40, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag) + "))" });
         tmAdd(L, "In-Overall position", [["ADBE Text Position 3D", [0, -4, 0]]], null);
         tmKeys(tmAnims(L).property("In-Overall position").property("ADBE Text Animator Properties").property("ADBE Text Position 3D"), t0, t0 + dl, [0, 156, 0], [0, -4, 0], "in");
-        tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
+        if (tmOn(opt, "colour")) tmAdd(L, "Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: R + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
         return dl;
     }
     if (id === "rise") {
         var dr = tmSecs(comp, F.rise), O = tmOffsetRef("In - Opacity");
         tmAdd(L, "In - Opacity", [["ADBE Text Opacity", 0]], { based: 3, smooth: 80, keys: [t0, t0 + dr, 0, 100, "in"] });
         tmAdd(L, "In - Position - y", [["ADBE Text Position 3D", [0, 40, 0]]], { based: 3, smooth: 80, expr: O });
-        if (!opt || opt.shift !== false)   // the little shift from the left, a few frames behind the rise
+        if (tmOn(opt, "shift"))   // the little shift from the left, a few frames behind the rise
             tmAdd(L, "In - Position - x", [["ADBE Text Position 3D", [5, 0, 0]]], { based: 3, expr: tmOffsetRef("In - Position - y") + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.riseLag) + "))" });
+        if (opt && opt.colour === true)   // off unless asked: the spearmint flash as each word lands
+            tmAdd(L, "In - Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time - framesToTime(" + tmFr(comp, F.lag1) + "))" });
         if (opt && opt.center) tmCenter(comp, L, t0, dr, opt);
         return dr;
     }
@@ -1220,13 +1224,13 @@ function tmOut(comp, L, id, t0, opt) {
     tmRemove(L, TM_OUT_NAMES);
     var d = tmSecs(comp, id === "line" ? F.lineOut : F.wordOut);
     tmAdd(L, "Out-Reveal", [["ADBE Text Opacity", 0]], { based: id === "line" ? 4 : 3, smooth: id === "line" ? 31 : 0, keys: [t0, t0 + d, -100, 0, "out"] });
-    tmAdd(L, "Out-Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag1) + "))" });
-    tmAdd(L, "Out-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag) + "))" });
+    if (tmOn(opt, "colour")) tmAdd(L, "Out-Colour", [["ADBE Text Fill Color", TM_SPEARMINT]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag1) + "))" });
+    if (tmOn(opt, "shift")) tmAdd(L, "Out-Position", [["ADBE Text Position 3D", [3, 0, 0]]], { based: 3, smooth: 0, expr: O + ".valueAtTime(time + framesToTime(" + tmFr(comp, F.lag) + "))" });
     tmAdd(L, "Out-Overall position", [["ADBE Text Position 3D", id === "line" ? [0, -30, 0] : [-468.1094, 0, 0]]], { based: 4, expr: O });
     return d;
 }
 // typing: a "Typed %" slider drives it; Source Text shows only the typed part so the layer's width follows the typing
-function tmType(comp, L, t0, withCursor) {
+function tmType(comp, L, t0, withCursor, opt) {
     var d = tmSecs(comp, 150), SL = "Typed %";
     var fx = L.property("ADBE Effect Parade");
     if (!fx.property(SL)) { fx.addProperty("ADBE Slider Control").name = SL; }
@@ -1244,7 +1248,7 @@ function tmType(comp, L, t0, withCursor) {
     var SLR = 'effect("Typed %")("Slider")', NEXPR = "var N = " + N + ", n = Math.min(N, Math.ceil(clamp(" + SLR + ", 0, 100) / 100 * N - 1e-6));\n";
     var startExpr = function (pRef) { return "// Nscale typing: keeps this range on the same characters now the text is shortened (full length " + N + "; apply again after editing the text)\n" + NEXPR + "var p = " + pRef + ";\nn > 0 ? clamp((value + p) * N / n - p, -100, 100) : value;"; };
     tmAdd(L, "Reveal", [["ADBE Text Scale 3D", [0, 0, 100]]], { smooth: 0, expr: SLR + ";", startExpr: startExpr(SLR) });
-    tmAdd(L, "Colour + Position", [["ADBE Text Position 3D", [0, 3, 0]]], { smooth: 0, expr: SLR + ".valueAtTime(time - framesToTime(" + tmFr(comp, 1) + "));", startExpr: startExpr(tmOffsetRef("Colour + Position")) });
+    if (tmOn(opt, "shift")) tmAdd(L, "Colour + Position", [["ADBE Text Position 3D", [0, 3, 0]]], { smooth: 0, expr: SLR + ".valueAtTime(time - framesToTime(" + tmFr(comp, 1) + "));", startExpr: startExpr(tmOffsetRef("Colour + Position")) });
     var note = "";
     if (withCursor) note = tmCursor(comp, L);
     return { d: d, note: note };
@@ -1288,7 +1292,7 @@ function textMove(comp, o) {
     var dur = 0, notes = [];
     for (var j = 0; j < layers.length; j++) {
         var L = layers[j], t0 = o.at === "inpoint" ? L.inPoint : comp.time;
-        if (id === "type") { var r = tmType(comp, L, t0, o.cursor !== false); dur = r.d; if (r.note) notes.push(r.note); }
+        if (id === "type") { var r = tmType(comp, L, t0, o.cursor !== false, o); dur = r.d; if (r.note) notes.push(r.note); }
         else dur = part === "in" ? tmIn(comp, L, id, t0, o) : tmOut(comp, L, id, t0, o);
     }
     var f = Math.round(dur / comp.frameDuration);

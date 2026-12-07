@@ -344,17 +344,28 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <div class="seg small" role="group" aria-label="Start from" id="tmAt"><button data-at="playhead">Playhead</button><button data-at="inpoint">Layer in point</button></div>
       </div>
       <div class="card"><div class="label">Slide in by word <span class="hint">in from the right, words fade left to right</span></div>
+        <div class="toggles" style="margin-bottom:10px">
+          <label class="sw">Small shift behind the fade <span class="hint" style="margin-left:auto;margin-right:8px">3px · 2f</span><input type="checkbox" data-opt="shift" data-for="word" checked></label>
+          <label class="sw">Spearmint flash as each word lands <input type="checkbox" data-opt="colour" data-for="word" checked></label>
+        </div>
         <div class="row"><button class="btn" data-tm="word" data-part="in">In<small data-f="word"> 89f</small></button><button class="btn" data-tm="word" data-part="out">Out<small data-f="wordOut"> 34f</small></button></div></div>
       <div class="card"><div class="label">Rise by line <span class="hint">lines rise 30px and fade, top to bottom</span></div>
+        <div class="toggles" style="margin-bottom:10px">
+          <label class="sw">Spearmint flash as each line lands <input type="checkbox" data-opt="colour" data-for="line" checked></label>
+        </div>
         <div class="row"><button class="btn" data-tm="line" data-part="in">In<small data-f="line"> 144f</small></button><button class="btn" data-tm="line" data-part="out">Out<small data-f="lineOut"> 55f</small></button></div></div>
       <div class="card"><div class="label">Rise by word <span class="hint">words rise 40px and fade, soft overlap</span></div>
         <div class="toggles" style="margin-bottom:10px">
-          <label class="sw">Shift in from the left, a few frames behind <input type="checkbox" id="tmShift" checked></label>
-          <label class="sw">Keep the rising word centred <span class="hint" style="margin-left:auto;margin-right:8px">one line · re-apply after editing</span><input type="checkbox" id="tmCenter"></label>
+          <label class="sw">Shift in from the left, a few frames behind <span class="hint" style="margin-left:auto;margin-right:8px">5px · 8f</span><input type="checkbox" data-opt="shift" data-for="rise" checked></label>
+          <label class="sw">Spearmint flash as each word lands <input type="checkbox" data-opt="colour" data-for="rise"></label>
+          <label class="sw">Keep the rising word centred <span class="hint" style="margin-left:auto;margin-right:8px">one line · re-apply after editing</span><input type="checkbox" data-opt="center" data-for="rise"></label>
         </div>
         <div class="row"><button class="btn" data-tm="rise" data-part="in">In<small data-f="rise"> 55f</small></button></div></div>
       <div class="card"><div class="label">Type <span class="hint">character by character, with a cursor</span></div>
-        <label class="sw" style="margin-bottom:10px">Add a cursor <input type="checkbox" id="tmCursor" checked></label>
+        <div class="toggles" style="margin-bottom:10px">
+          <label class="sw">Add a cursor <input type="checkbox" id="tmCursor" checked></label>
+          <label class="sw">Small lift as each letter appears <span class="hint" style="margin-left:auto;margin-right:8px">3px · 1f</span><input type="checkbox" data-opt="shift" data-for="type" checked></label>
+        </div>
         <div class="row"><button class="btn" data-tm="type" data-part="in">Type<small> 150f</small></button></div></div>
       <p class="hint" style="margin:2px 2px 0">Timings are the agreed 60 fps frames, converted to the comp's frame rate. Applying a move again replaces that move's animators. Typing reads the text when you press it: press again after editing the text.</p>
     </div>
@@ -689,7 +700,8 @@ function renderTmMode() {
   $$('[data-f]').forEach(el => { el.textContent = ' ' + TM_F[tmMode][el.dataset.f] + 'f'; });
 }
 $$('#tmMode [data-mode]').forEach(b => b.onclick = () => { tmMode = b.dataset.mode; store.set('tmMode', tmMode); renderTmMode(); });
-['tmShift', 'tmCenter'].forEach(id => { $('#' + id).checked = store.get(id, id === 'tmShift'); $('#' + id).onchange = () => store.set(id, $('#' + id).checked); });
+$$('[data-opt]').forEach(c => { const k = 'tm.' + c.dataset.for + '.' + c.dataset.opt; c.checked = store.get(k, c.hasAttribute('checked')); c.onchange = () => store.set(k, c.checked); });
+function tmOpts(id) { const o = {}; $$(`[data-opt][data-for="${id}"]`).forEach(c => { o[c.dataset.opt] = c.checked; }); return o; }
 let tmAt = store.get('tmAt', 'playhead');
 function renderTmAt() { $$('#tmAt [data-at]').forEach(b => b.setAttribute('aria-pressed', b.dataset.at === tmAt)); }
 $$('#tmAt [data-at]').forEach(b => b.onclick = () => { tmAt = b.dataset.at; store.set('tmAt', tmAt); renderTmAt(); });
@@ -699,7 +711,7 @@ renderTmAt(); renderTmMode();
 $$('[data-bundled]').forEach(b => b.onclick = () => bridge.run('runBundled', { name: b.dataset.bundled, root: EXT_ROOT }, `Builds the ${b.dataset.what} templates and exports them to a folder you choose`));
 $$('[data-tm]').forEach(b => b.onclick = () => {
   const id = b.dataset.tm, part = b.dataset.part, cursor = $('#tmCursor').checked;
-  const opts = { id, part, at: tmAt, cursor, moment: tmMode, shift: $('#tmShift').checked, center: $('#tmCenter').checked };
+  const opts = Object.assign({ id, part, at: tmAt, cursor, moment: tmMode }, tmOpts(id));
   bridge.run('textMove', opts, `${TM_NAME[id]}${id === 'type' ? (cursor ? ' with cursor' : '') : ' ' + part} (${tmMode}) added from the ${tmAt === 'inpoint' ? 'layer in point' : 'playhead'}`);
 });
 
