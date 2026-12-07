@@ -1333,7 +1333,7 @@ function nsmBuild(comp, mv, sz) {
 function nsmBuildPremiereTemplates(quiet) {
     function done(kind, msg) { if (!quiet) alert(msg, "Nscale text templates"); return kind + ":" + msg; }
     if (parseFloat(app.version) < 16.1) return done("WARN", "This needs After Effects 2019 (16.1) or later.");
-    var out = Folder.selectDialog("Where should the .mogrt files go? (for the team: Google Drive / Motion / Premiere text)");
+    var out = Folder.selectDialog("Where should the .mogrt files go? (for the team: Google Drive / Motion / 02 Library / Mogrts)");
     if (!out) return done("WARN", "No folder chosen.");
     var made = [], failed = [], first = null;
     NSM_NOTES = [];

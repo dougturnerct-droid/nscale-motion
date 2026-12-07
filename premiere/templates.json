@@ -1,8 +1,8 @@
 {
   "_note": "The panel first uses the Mogrts folder shipped next to this file. mogrtFolders are fallbacks on Google Drive. 'folder' groups templates in the panel; 'title'/'sub' are the card labels; 'thumb' is a picture relative to the premiere folder.",
   "mogrtFolders": [
-    "~/Library/CloudStorage/GoogleDrive-*/My Drive/Motion/Nscale Motion plugins/Mogrts",
-    "~/Library/CloudStorage/GoogleDrive-*/Shared drives/*/Motion/Nscale Motion plugins/Mogrts"
+    "~/Library/CloudStorage/GoogleDrive-*/My Drive/Motion/02 Library/Mogrts",
+    "~/Library/CloudStorage/GoogleDrive-*/Shared drives/*/Motion/02 Library/Mogrts"
   ],
   "formats": [
     {

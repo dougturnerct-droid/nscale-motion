@@ -62,5 +62,14 @@ gh release create "$TAG" \
   --notes-file "$NOTES" \
   --latest
 
+# Shared copy of the Premiere templates for the team: Google Drive / Motion / 02 Library / Mogrts
+# (only when that Drive folder is synced on this Mac; the panel ships its own copy regardless)
+for GD in "$HOME"/Library/CloudStorage/GoogleDrive-*; do
+  SHARED="$GD/My Drive/Motion/02 Library/Mogrts"
+  if [[ -d "$(dirname "$SHARED")" ]]; then
+    mkdir -p "$SHARED" && cp -f premiere/Mogrts/*.mogrt "$SHARED"/ && echo "Copied $(ls premiere/Mogrts/*.mogrt | wc -l | tr -d ' ') mogrts to Drive: $SHARED"
+  fi
+done
+
 echo
 echo "Released $TAG. The installer's 'latest' link now points at this build."
