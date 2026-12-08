@@ -3,6 +3,21 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
+## 2.9.0 — 8 Dec 2026
+
+After Effects panel 2.9.0 · Premiere panel 1.6.1 (unchanged)
+
+- Text tab: a Productive / Expressive switch. Every move's timing follows the token steps
+  (Slide in by word xl / m, Rise by line xxl / l, Rise by word l), and the button labels show
+  the frames for the chosen moment. Type stays 150f.
+- Text tab: the small details are now options on each move, remembered per move: the little
+  position shift behind the fade, the spearmint flash as each word or line lands, the 3px lift
+  while typing. Defaults match what the moves did before.
+- Rise by word: "Keep the rising word centred" keys the layer's X position so the word
+  currently rising sits at the comp's centre (single line; press In again after editing the text).
+- Shared Premiere templates: the release copies premiere/Mogrts into Google Drive /
+  Motion / 02 Library / Mogrts, and the Premiere panel looks there if its own copy is missing.
+
 ## 2.8.1 — 1 Dec 2026
 
 After Effects panel 2.8.1 · Premiere panel 1.6.1
