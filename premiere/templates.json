@@ -92,7 +92,7 @@
     {
       "id": "lower-third-box",
       "name": "Lower third box",
-      "use": "A speaker's name and role, with an optional second role line, on a flat midnight box that widens to fit the text.",
+      "use": "A speaker's name and role on a flat midnight box (Box opacity, default 40) that widens to fit the text. The blurred box from the design only works in After Effects: for that look, send the clip to AE and use the panel's Templates tab there.",
       "file": "Nscale - Lower third box - {format}.mogrt",
       "match": "Lower third box",
       "fields": [

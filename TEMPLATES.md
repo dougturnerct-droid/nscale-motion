@@ -90,12 +90,21 @@ can be regenerated and re-animated like the others:
 To write them I need the comp: open `social-asset` in `templates.aep` and send it from the Send tab (JSON + sheet),
 and the scripts come back built from the actual positions and keyframes rather than guesses.
 
-## Lower thirds (video), in progress
+## Lower thirds (video)
 
-`dev/build-lower-third.jsx` builds the responsive lower third from the Figma `lower-thirds-01` set: `Name` and `Role`
-text, a `Box` whose size follows the text, `Line` (top edge, Trim Paths) and `Dot` (anchored at its centre), `Blur` for
-the blurred backgrounds, all driven from `Theme · controls` (Background 1–5, Top line, Corner dot, pads, gap, box
-width/height %, grow-from). `dev/export-lower-third-variants.jsx` renders the selected comps through the backgrounds
-and accent colours. When it's signed off it joins the catalogue as a `Video / Lower thirds` folder with `Name` and `Role`
-text fields and `Background` / `Top line` / `Corner dot` controls, and `scripts/nscale_lower_third_to_mogrt.jsx` gives
-Premiere the same.
+`dev/build-lower-third.jsx` builds ten comps in `templates.aep`: `lower-third_<fmt>` and `lower-third_<fmt>_box` for
+1920, 1080 (1:1), 9x16, 4x5 and 4K. Layers: `Name`, `Role`, `Role 2` (optional second line; blank = one line), `Dot`
+(anchored at its centre on the box's top-right corner), `Line` (top edge, Trim Paths), `Box`, `Box matte`, `Blur`
+(adjustment layer, alpha-matted to the box), all driven from `Theme · controls`: `Accent` (1 chalk, 2 brand blue),
+`Background` (1 none, 2 faded dark), `Blur`, `Box opacity` (8 = Figma, over the blur), `Position` (1 default, 2
+alternative, 3 flush; the px per format are in `SIZES.pos`), pads, gap, box width/height %, grow-from. The box and
+line follow the text; two role lines make it taller. Enter/exit keyframes are baked in with the panel's labels.
+`dev/export-lower-third-variants.jsx` renders every comp in both accents.
+
+The catalogue has them under `Video / Lower thirds` with `place: layers`: **Add to open comp** copies the layers into the
+edit comp above the selected clip (not a precomp), so the `Blur` adjustment layer can blur the footage. A precomp,
+a rendered .mov, or a mogrt can't: an adjustment layer only sees layers in its own comp.
+
+**Premiere gets the flat version.** `scripts/nscale_lower_third_to_mogrt.jsx` exports every `lower-third_*` comp as
+`Nscale - Lower third[ box] - <format>.mogrt` with Name / Role / Role 2 / Accent / Position (+ Box opacity on the box,
+set to 40, Blur off). The blurred box is After Effects only; editors who want that look send the clip to AE.
