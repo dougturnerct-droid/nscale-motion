@@ -228,6 +228,16 @@ function nspRead() {
     return "TEXT:" + nspJSON({ id: w.tpl.id, name: sel[0].name, values: values });
 }
 
+// Hand a template and its field values to the After Effects panel: a small JSON file in the user's
+// Application Support that the AE panel reads (and deletes) when it next gets focus.
+function nspHandoffFile() { var d = new Folder(Folder.userData.fsName + "/Nscale Motion"); if (!d.exists) d.create(); return new File(d.fsName + "/handoff.json"); }
+function nspHandoff(p) {
+    var f = nspHandoffFile(); f.encoding = "UTF-8";
+    if (!f.open("w")) return "WARN:Couldn't write " + f.fsName;
+    f.write(nspJSON({ template: p.template, fields: p.fields || {}, from: "premiere", at: new Date().getTime() })); f.close();
+    return "OK:Ready for After Effects";
+}
+
 function nsp_run(action, p) {
     p = p || {}; nspSetRoot(p.root);
     try {
@@ -239,6 +249,7 @@ function nsp_run(action, p) {
         if (action === "update") return nspUpdate(p);
         if (action === "matchAll") return nspUpdate({ all: true, format: p.format, folder: p.folder });
         if (action === "read") return nspRead();
+        if (action === "handoff") return nspHandoff(p);
         return "WARN:Unknown action " + action;
     } catch (err) { return "WARN:Error: " + err.toString() + (err.line ? " (line " + err.line + ")" : ""); }
 }

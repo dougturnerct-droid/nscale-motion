@@ -1965,6 +1965,11 @@ function nsm_run(action, p) {
         if (action === "buildMogrts") return nsmBuildPremiereTemplates(true);
         if (action === "runBundled") return runBundled(p.name, p);
         if (action === "social") return socialRun(p);
+        if (action === "handoff") {   // a template + field values left by the Premiere panel (read once, then removed)
+            var hf = new File(Folder.userData.fsName + "/Nscale Motion/handoff.json"); if (!hf.exists) return "OK:none";
+            hf.encoding = "UTF-8"; hf.open("r"); var hs = hf.read(); hf.close(); try { hf.remove(); } catch (eH) {}
+            return "HANDOFF:" + hs;
+        }
         if (action === "chooseFile") { var cf = File.openDialog(p.title || "Choose a file"); return cf ? "PATH:" + cf.fsName : "WARN:No file chosen."; }
         if (action === "socialAME") return socialAME(p);
         if (action === "socialInsert") return socialInsert(p);

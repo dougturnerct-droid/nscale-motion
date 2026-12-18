@@ -1521,6 +1521,20 @@ $('#sInsert').onclick = () => {
   const j = soJob();
   bridge.run('socialInsert', { root: EXT_ROOT, templateFile: SO.templateFile, jobs: [j], light: SO.light, dark: SO.dark, clear: SO.clear, minDrop: SO.minDrop }, `Adds ${j.tplName} to the open comp as a precomp`);
 };
+// Hand-off from the Premiere panel: pick the template, fill its fields, open the Templates tab
+function checkHandoff() {
+  if (!bridge.inAE) return;
+  quiet('handoff', {}, (k, body) => {
+    if (k !== 'HANDOFF') return;
+    let h = null; try { h = JSON.parse(body); } catch (e) { return; }
+    const t = h && tplById(h.template); if (!t) { status('Premiere sent \u201c' + (h && h.template) + '\u201d but this panel has no such template.', 'warn'); return; }
+    SO.tplId = t.id; SO.values[t.id] = Object.assign({}, SO.values[t.id] || {}, h.fields || {}); SO.light = true; SO.dark = false; saveSO();
+    $$('.tab').forEach(x => { if (x.dataset.tab === 'social') x.click(); });
+    status('From Premiere: ' + t.name + '. Select the clip in your comp and press Add to open comp.', 'ok');
+  });
+}
+window.addEventListener('focus', checkHandoff);
+setTimeout(checkHandoff, 1500);
 $('#sPreview').onclick = () => soRun('preview');
 $('#sApply').onclick = () => soRun('apply');
 $('#sGo').onclick = () => soRun('render');
