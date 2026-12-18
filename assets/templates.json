@@ -1,5 +1,5 @@
 {
-  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds).",
+  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds). 'place: layers' makes Add to open comp copy the comp's layers in (above the selected layer) instead of nesting a precomp.",
   "folders": [
     {
       "id": "data-centres",
@@ -494,7 +494,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "16:9 · no background",
-              "thumb": "assets/thumbs/lower-third-1920.png"
+              "thumb": "assets/thumbs/lower-third-1920.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-1920-box",
@@ -560,7 +561,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "16:9 · faded dark box",
-              "thumb": "assets/thumbs/lower-third-1920-box.png"
+              "thumb": "assets/thumbs/lower-third-1920-box.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-1080",
@@ -611,7 +613,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "1:1 · no background",
-              "thumb": "assets/thumbs/lower-third-1080.png"
+              "thumb": "assets/thumbs/lower-third-1080.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-1080-box",
@@ -677,7 +680,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "1:1 · faded dark box",
-              "thumb": "assets/thumbs/lower-third-1080-box.png"
+              "thumb": "assets/thumbs/lower-third-1080-box.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-9x16",
@@ -728,7 +732,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "9:16 · no background",
-              "thumb": "assets/thumbs/lower-third-9x16.png"
+              "thumb": "assets/thumbs/lower-third-9x16.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-9x16-box",
@@ -794,7 +799,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "9:16 · faded dark box",
-              "thumb": "assets/thumbs/lower-third-9x16-box.png"
+              "thumb": "assets/thumbs/lower-third-9x16-box.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-4x5",
@@ -845,7 +851,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "4:5 · no background",
-              "thumb": "assets/thumbs/lower-third-4x5.png"
+              "thumb": "assets/thumbs/lower-third-4x5.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-4x5-box",
@@ -911,7 +918,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "4:5 · faded dark box",
-              "thumb": "assets/thumbs/lower-third-4x5-box.png"
+              "thumb": "assets/thumbs/lower-third-4x5-box.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-4K",
@@ -962,7 +970,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "16:9 4K · no background",
-              "thumb": "assets/thumbs/lower-third-4K.png"
+              "thumb": "assets/thumbs/lower-third-4K.png",
+              "place": "layers"
             },
             {
               "id": "lower-third-4K-box",
@@ -1028,7 +1037,8 @@
               "built": true,
               "title": "Lower third",
               "sub": "16:9 4K · faded dark box",
-              "thumb": "assets/thumbs/lower-third-4K-box.png"
+              "thumb": "assets/thumbs/lower-third-4K-box.png",
+              "place": "layers"
             }
           ]
         }

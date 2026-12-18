@@ -1883,12 +1883,51 @@ function socialInsert(p) {
         } else socialFillGeneric(dup, job, dup.name, notes);
         socialSetDark(dup, !!(p.dark && !p.light));
         var target = app.project.activeItem, where = "the project";
+        if (target instanceof CompItem && target !== dup && job.place === "layers") {
+            // lower thirds go in as layers, not a precomp, so their Blur adjustment layer can see the footage underneath
+            var placed = socialPlaceLayers(dup, target, notes); dup.remove();
+            app.endUndoGroup();
+            return "OK:Placed " + placed + " layers of \u201c" + (job.tplName || job.template) + "\u201d in \u201c" + target.name + "\u201d at the playhead" + (notes.length ? " \u00b7 " + notes.join("; ") : "");
+        }
         if (target instanceof CompItem && target !== dup) {
             var L = target.layers.add(dup); L.startTime = target.time; L.moveToBeginning(); where = "\u201c" + target.name + "\u201d at the playhead";
         } else { try { dup.openInViewer(); } catch (eV) {} }
         app.endUndoGroup();
         return "OK:Added \u201c" + dup.name + "\u201d to " + where + (notes.length ? " \u00b7 " + notes.join("; ") : "");
     } catch (e) { app.endUndoGroup(); return "WARN:Add failed: " + e.toString() + (e.line ? " (line " + e.line + ")" : ""); }
+}
+
+// Copy a template comp's layers into the target comp at the playhead, above the selected layer (or on top).
+// Layer names that already exist in the target get " \u00b7 2" (3, 4...) and every expression on the copied layers is
+// rewritten to the new names, so two lower thirds in one comp keep their own controls. Track mattes are re-linked.
+function socialPlaceLayers(src, target, notes) {
+    var i, j, n = src.numLayers, names = {}, exists = {}, suffix = 0;
+    for (i = 1; i <= target.numLayers; i++) exists[target.layer(i).name] = true;
+    for (i = 1; i <= n; i++) if (exists[src.layer(i).name]) { suffix = 2; break; }
+    if (suffix) { var clash = true; while (clash) { clash = false; for (i = 1; i <= n; i++) if (exists[src.layer(i).name + " \u00b7 " + suffix]) { clash = true; suffix++; break; } } }
+    for (i = 1; i <= n; i++) names[src.layer(i).name] = suffix ? src.layer(i).name + " \u00b7 " + suffix : src.layer(i).name;
+    function rewrite(expr) { for (var k in names) if (names.hasOwnProperty(k) && names[k] !== k) expr = expr.split('layer("' + k + '")').join('layer("' + names[k] + '")'); return expr; }
+    function walk(g) { for (var q = 1; q <= g.numProperties; q++) { var pr = g.property(q); if (pr.propertyType === PropertyType.PROPERTY) { try { if (pr.canSetExpression && pr.expression) pr.expression = rewrite(pr.expression); } catch (e) {} } else walk(pr); } }
+    // insertion point: above the selected layer in the target, else the top
+    var sel = target.selectedLayers, above = null; if (sel.length) { above = sel[0]; for (j = 1; j < sel.length; j++) if (sel[j].index < above.index) above = sel[j]; }
+    var copied = [], mattes = {}, t0 = target.time;
+    for (i = n; i >= 1; i--) {   // bottom first: each copy lands at the top, so the order is kept
+        var L = src.layer(i), ml = null; try { ml = L.trackMatteType !== TrackMatteType.NO_TRACK_MATTE ? (L.trackMatteLayer || null) : null; } catch (eM) {}
+        if (!ml) { try { if (L.hasTrackMatte && L.trackMatteType !== TrackMatteType.NO_TRACK_MATTE) ml = src.layer(i - 1); } catch (eM2) {} }
+        var oldName = L.name; L.name = names[oldName];
+        L.copyToComp(target);
+        var C = target.layer(1); C.startTime += t0; copied.push(C);
+        if (ml) mattes[C.name] = { matte: names[ml.name], type: L.trackMatteType };
+        L.name = oldName;
+    }
+    for (i = 0; i < copied.length; i++) { walk(copied[i]); }
+    for (var nm in mattes) if (mattes.hasOwnProperty(nm)) {
+        var lay = null, mat = null; for (i = 1; i <= target.numLayers; i++) { if (target.layer(i).name === nm) lay = target.layer(i); if (target.layer(i).name === mattes[nm].matte) mat = target.layer(i); }
+        if (lay && mat) { try { if (typeof lay.setTrackMatte === "function") lay.setTrackMatte(mat, mattes[nm].type); else { mat.moveBefore(lay); lay.trackMatteType = mattes[nm].type; } mat.enabled = false; } catch (eT) { notes.push("track matte not re-linked: " + eT.toString()); } }
+    }
+    if (above) { for (i = copied.length - 1; i >= 0; i--) copied[i].moveBefore(above); }   // keeps their order, directly above the selection
+    if (suffix) notes.push("layers named with \u00b7 " + suffix + " (names already in the comp)");
+    return copied.length;
 }
 
 function socialAME(p) {
