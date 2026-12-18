@@ -6,12 +6,15 @@
 // Every comp called lower-third_<size> or lower-third_<size>_box is exported; the format comes from the comp size:
 //   1920x1080 16x9 \u00b7 3840x2160 16x9 4K \u00b7 1080x1080 1x1 \u00b7 1080x1350 4x5 \u00b7 1080x1920 9x16
 // Files: "Nscale - Lower third - <format>.mogrt" (no background) and "Nscale - Lower third box - <format>.mogrt".
-// Essential Graphics: Name, Role, Role 2 (text), Accent (1 chalk, 2 brand blue), and Blur on the box version.
+// Essential Graphics: Name, Role, Role 2 (text), Accent (1 chalk, 2 brand blue), and Box opacity on the box version.
+// The box version's Blur is switched off: a mogrt can't blur the Premiere footage beneath it (an adjustment layer only
+// affects layers inside the mogrt), so the box is a flat midnight fill at BOX_OPACITY_PPRO instead of Figma's 8 % over blur.
 // In and Out are protected regions, so stretching the clip in Premiere only lengthens the hold.
 (function () {
     var FOLDER = "Nscale lower third mogrts", CTL = "Theme \u00b7 controls", made = [], failed = [], notes = [];
     var FORMATS = { "1920x1080": "16x9", "3840x2160": "16x9 4K", "1080x1080": "1x1", "1080x1350": "4x5", "1080x1920": "9x16" };
     var TIMING = { none: { inEnd: 1.9167, outStart: 6.2 }, box: { inEnd: 1.2167, outStart: 5.85 } };   // from build-lower-third.jsx
+    var BOX_OPACITY_PPRO = 40;   // midnight fill % for the box in Premiere (Figma's 8 % only reads over a blur, which a mogrt can't do)
 
     function compNamed(n) { for (var i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); if (it instanceof CompItem && it.name === n) return it; } return null; }
     function folderNamed(n) { for (var i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); if (it instanceof FolderItem && it.name === n) return it; } return null; }
@@ -38,7 +41,10 @@
             for (var t = 0; t < texts.length; t++) { var TL = layerNamed(c, texts[t]); if (!TL) { notes.push(name + ": no layer " + texts[t]); continue; }
                 TL.property("ADBE Text Properties").property("ADBE Text Document").addToMotionGraphicsTemplateAs(c, texts[t]); exposed++; }
             fx.property("Accent").property(1).addToMotionGraphicsTemplateAs(c, "Accent"); exposed++;
-            if (boxed) { try { fx.property("Blur").property(1).addToMotionGraphicsTemplateAs(c, "Blur"); exposed++; } catch (eB) { notes.push(name + ": no Blur control"); } }
+            if (boxed) {   // Premiere can't blur the footage under a mogrt, so the blur is off and the box is a flat darker fill
+                try { fx.property("Blur").property(1).setValue(0); } catch (eB) {}
+                var bo = fx.property("Box opacity").property(1); bo.setValue(BOX_OPACITY_PPRO); bo.addToMotionGraphicsTemplateAs(c, "Box opacity"); exposed++;
+            }
             // timing: trim to the work area, protect the in and the out
             var end = c.workAreaStart + c.workAreaDuration; if (end > 0.5) c.duration = end; else end = c.duration;
             var tm = TIMING[boxed ? "box" : "none"];

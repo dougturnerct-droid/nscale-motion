@@ -528,6 +528,15 @@
                   "layer": "Blur",
                   "type": "checkbox",
                   "default": true
+                },
+                {
+                  "name": "Box opacity",
+                  "layer": "Box opacity",
+                  "type": "slider",
+                  "min": 0,
+                  "max": 100,
+                  "default": 8,
+                  "hint": "8 with blur (Figma); ~40 without"
                 }
               ],
               "built": true,
@@ -618,6 +627,15 @@
                   "layer": "Blur",
                   "type": "checkbox",
                   "default": true
+                },
+                {
+                  "name": "Box opacity",
+                  "layer": "Box opacity",
+                  "type": "slider",
+                  "min": 0,
+                  "max": 100,
+                  "default": 8,
+                  "hint": "8 with blur (Figma); ~40 without"
                 }
               ],
               "built": true,

@@ -9,7 +9,8 @@
 // Text layers: Name, Role, Role 2. Role 2 is an optional second role line: when it is empty the box closes up to one line.
 //   Accent      1 chalk, 2 brand blue              (line and dot colour; text is always chalk)
 //   Background  1 none, 2 faded dark               (fixed per comp, but you can flip it)
-//   Blur        on: the faded dark box blurs what's behind it (Figma "blurred dark"); off: a plain 8% midnight box
+//   Blur        on: the faded dark box blurs what's behind it (Figma "blurred dark"); off: a plain midnight box
+//   Box opacity midnight fill of the faded dark box, 8 as in Figma (relies on the blur; use ~40 where there is no blur, e.g. Premiere)
 //   Dot size, Line width, Pad top/right/bottom/left, Gap, Box width % / Box height %, Grow from right / Grow from top
 // Sizes: 1920 = DM Sans Black 72 / Regular 48, pads 24 (48 when boxed) / 120 / 48 / 48, gap 10, sits 40 px from left and bottom.
 //        1080 = 0.75x: 54 / 36, pads 18 (36 boxed) / 90 / 36 / 36, gap 8, sits 60 px from the left and 120 px up (Figma 1:1).
@@ -75,7 +76,7 @@ var SAMPLE_NAME = "Mike Czamara", SAMPLE_ROLE = "SVP, Global programs and Data c
         var fx = ctl.property("ADBE Effect Parade");
         function slider(n, v) { fx.addProperty("ADBE Slider Control").name = n; fx.property(n).property(1).setValue(v); }
         function check(n, v) { fx.addProperty("ADBE Checkbox Control").name = n; fx.property(n).property(1).setValue(v ? 1 : 0); }
-        slider("Accent", 1); slider("Background", boxed ? 2 : 1); check("Blur", true);
+        slider("Accent", 1); slider("Background", boxed ? 2 : 1); check("Blur", true); slider("Box opacity", 8);
         slider("Dot size", S.dot); slider("Line width", S.line);
         slider("Pad top", S.padTop[boxed ? 1 : 0]); slider("Pad right", S.pad[0]); slider("Pad bottom", S.pad[1]); slider("Pad left", S.pad[2]); slider("Gap", S.gap);
         slider("Box width %", 100); slider("Box height %", 100); check("Grow from right", false); check("Grow from top", false);
@@ -141,7 +142,7 @@ var SAMPLE_NAME = "Mike Czamara", SAMPLE_ROLE = "SVP, Global programs and Data c
         var box = shapeLayer("Box");
         var bv = rectGroup(box, "Rect", '[bw, bh]', '[x0 + bw / 2, (top + bot) / 2]');
         bv().property("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue([MIDNIGHT[0], MIDNIGHT[1], MIDNIGHT[2], 1]);
-        bv().property("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Opacity").expression = '// none 0 \u00b7 faded dark 8\n' + PRE + 'bg == 2 ? 8 : 0';
+        bv().property("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Opacity").expression = '// none 0 \u00b7 faded dark = Box opacity (Figma: 8 over a blur)\n' + PRE + 'bg == 2 ? C.effect("Box opacity")("Slider") : 0';
 
         var matte = shapeLayer("Box matte"); matte.comment = "alpha matte for the blur; always solid";
         rectGroup(matte, "Rect", '[bw, bh]', '[x0 + bw / 2, (top + bot) / 2]');

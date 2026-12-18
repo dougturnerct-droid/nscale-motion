@@ -81,7 +81,7 @@
     {
       "id": "lower-third-box",
       "name": "Lower third box",
-      "use": "A speaker's name and role, with an optional second role line. The line and box widen to fit the text. Faded dark box behind the text.",
+      "use": "A speaker's name and role, with an optional second role line, on a flat midnight box that widens to fit the text.",
       "file": "Nscale - Lower third box - {format}.mogrt",
       "match": "Lower third box",
       "fields": [
@@ -110,10 +110,12 @@
           "default": 1
         },
         {
-          "label": "Blur behind the box",
-          "param": "Blur",
-          "type": "checkbox",
-          "default": true
+          "label": "Box opacity",
+          "param": "Box opacity",
+          "type": "slider",
+          "min": 0,
+          "max": 100,
+          "default": 40
         }
       ],
       "formats": [
