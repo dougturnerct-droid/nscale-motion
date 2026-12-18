@@ -480,6 +480,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 }
               ],
               "built": true,
@@ -522,6 +531,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 },
                 {
                   "name": "Blur",
@@ -579,6 +597,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 }
               ],
               "built": true,
@@ -621,6 +648,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 },
                 {
                   "name": "Blur",
@@ -678,6 +714,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 }
               ],
               "built": true,
@@ -720,6 +765,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 },
                 {
                   "name": "Blur",
@@ -777,6 +831,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 }
               ],
               "built": true,
@@ -819,6 +882,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 },
                 {
                   "name": "Blur",
@@ -876,6 +948,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 }
               ],
               "built": true,
@@ -918,6 +999,15 @@
                   "max": 2,
                   "default": 1,
                   "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Position",
+                  "layer": "Position",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 3,
+                  "default": 1,
+                  "hint": "1 default, 2 alternative, 3 flush"
                 },
                 {
                   "name": "Blur",

@@ -6,7 +6,8 @@
 // Every comp called lower-third_<size> or lower-third_<size>_box is exported; the format comes from the comp size:
 //   1920x1080 16x9 \u00b7 3840x2160 16x9 4K \u00b7 1080x1080 1x1 \u00b7 1080x1350 4x5 \u00b7 1080x1920 9x16
 // Files: "Nscale - Lower third - <format>.mogrt" (no background) and "Nscale - Lower third box - <format>.mogrt".
-// Essential Graphics: Name, Role, Role 2 (text), Accent (1 chalk, 2 brand blue), and Box opacity on the box version.
+// Essential Graphics: Name, Role, Role 2 (text), Accent (1 chalk, 2 brand blue), Position (1 default, 2 alternative, 3 flush),
+// and Box opacity on the box version.
 // The box version's Blur is switched off: a mogrt can't blur the Premiere footage beneath it (an adjustment layer only
 // affects layers inside the mogrt), so the box is a flat midnight fill at BOX_OPACITY_PPRO instead of Figma's 8 % over blur.
 // In and Out are protected regions, so stretching the clip in Premiere only lengthens the hold.
@@ -41,6 +42,7 @@
             for (var t = 0; t < texts.length; t++) { var TL = layerNamed(c, texts[t]); if (!TL) { notes.push(name + ": no layer " + texts[t]); continue; }
                 TL.property("ADBE Text Properties").property("ADBE Text Document").addToMotionGraphicsTemplateAs(c, texts[t]); exposed++; }
             fx.property("Accent").property(1).addToMotionGraphicsTemplateAs(c, "Accent"); exposed++;
+            fx.property("Position").property(1).addToMotionGraphicsTemplateAs(c, "Position"); exposed++;
             if (boxed) {   // Premiere can't blur the footage under a mogrt, so the blur is off and the box is a flat darker fill
                 try { fx.property("Blur").property(1).setValue(0); } catch (eB) {}
                 var bo = fx.property("Box opacity").property(1); bo.setValue(BOX_OPACITY_PPRO); bo.addToMotionGraphicsTemplateAs(c, "Box opacity"); exposed++;
