@@ -147,7 +147,8 @@
       "folder": "Titles",
       "title": "Lower third box",
       "sub": "faded dark box",
-      "thumb": "thumbs/lower-third-1920-box.png"
+      "thumb": "thumbs/lower-third-1920-box.png",
+      "note": "**No blur in Premiere.** A mogrt can't blur the footage under it, so this is the flat box. For the blurred box from the design: right-click the clip › **Replace With After Effects Composition**, then in After Effects open the Nscale panel › Templates › Lower thirds › the box version › **Add to open comp**."
     },
     {
       "id": "title",
