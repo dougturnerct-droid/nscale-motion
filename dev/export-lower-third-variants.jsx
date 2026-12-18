@@ -1,12 +1,12 @@
-// Lower third exporter: the eight final variants.
-// Renders the four comps from build-lower-third.jsx (lower-third_1920, _1920_box, _1080, _1080_box) in both accents.
-// Run from File > Scripts. If comps are selected in the Project panel only those are rendered; otherwise all four.
+// Lower third exporter: the final variants (two accents per comp).
+// Renders the comps from build-lower-third.jsx (lower-third_1920, _1080, _9x16, each with a _box twin) in both accents.
+// Run from File > Scripts. If comps are selected in the Project panel only those are rendered; otherwise all of COMPS.
 // Each comp is duplicated per accent into the "lower third exports" folder and queued as H.264; the sources are untouched.
 //
 // Output: <folder you choose>/lower-third_<size>_<accent>_<background>.mp4
 //         e.g. lower-third_1920_chalk_none.mp4, lower-third_1080_blue_faded-dark.mp4
 
-var COMPS = ["lower-third_1920", "lower-third_1920_box", "lower-third_1080", "lower-third_1080_box"];
+var COMPS = ["lower-third_1920", "lower-third_1920_box", "lower-third_1080", "lower-third_1080_box", "lower-third_9x16", "lower-third_9x16_box"];
 var ACCENTS = [{ id: "chalk", v: 1 }, { id: "blue", v: 2 }];
 var RENDER_NOW = true;        // false: just queue, press Render or send to Media Encoder yourself
 var TEMPLATE = "H.264 - Match Render Settings - 15 Mbps";

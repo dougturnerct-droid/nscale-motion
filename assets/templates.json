@@ -642,6 +642,105 @@
               "title": "Lower third",
               "sub": "1:1 · faded dark box",
               "thumb": "assets/thumbs/lower-third-1080-box.png"
+            },
+            {
+              "id": "lower-third-9x16",
+              "name": "Lower third 9:16",
+              "comp": "lower-third_9x16",
+              "size": "9x16",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "9:16 · no background",
+              "thumb": "assets/thumbs/lower-third-9x16.png"
+            },
+            {
+              "id": "lower-third-9x16-box",
+              "name": "Lower third 9:16 box",
+              "comp": "lower-third_9x16_box",
+              "size": "9x16",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Blur",
+                  "layer": "Blur",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Box opacity",
+                  "layer": "Box opacity",
+                  "type": "slider",
+                  "min": 0,
+                  "max": 100,
+                  "default": 8,
+                  "hint": "8 with blur (Figma); ~40 without"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "9:16 · faded dark box",
+              "thumb": "assets/thumbs/lower-third-9x16-box.png"
             }
           ]
         }

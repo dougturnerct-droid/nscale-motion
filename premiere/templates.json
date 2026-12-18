@@ -71,7 +71,8 @@
       ],
       "formats": [
         "16x9",
-        "1x1"
+        "1x1",
+        "9x16"
       ],
       "folder": "Titles",
       "title": "Lower third",
@@ -120,7 +121,8 @@
       ],
       "formats": [
         "16x9",
-        "1x1"
+        "1x1",
+        "9x16"
       ],
       "folder": "Titles",
       "title": "Lower third box",

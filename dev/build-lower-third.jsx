@@ -3,6 +3,8 @@
 //   lower-third_1920_box    1920 x 1080, faded dark box (midnight 8% over a blur) that wipes on and off
 //   lower-third_1080        1080 x 1080, no background
 //   lower-third_1080_box    1080 x 1080, faded dark box
+//   lower-third_9x16        1080 x 1920, no background (Figma 9:16: 60 px from the left, 400 px up for platform UI)
+//   lower-third_9x16_box    1080 x 1920, faded dark box
 // Run from File > Scripts > Run Script File. Re-running replaces the four comps. Edit BUILD below to make fewer.
 //
 // Controls ("Theme \u00b7 controls", a null at the box's bottom-left):
@@ -12,9 +14,11 @@
 //   Blur        on: the faded dark box blurs what's behind it (Figma "blurred dark"); off: a plain midnight box
 //   Box opacity midnight fill of the faded dark box, 8 as in Figma (relies on the blur; use ~40 where there is no blur, e.g. Premiere)
 //   Dot size, Line width, Pad top/right/bottom/left, Gap, Box width % / Box height %, Grow from right / Grow from top
-// Sizes: 1920 = DM Sans Black 72 / Regular 48, pads 24 (48 when boxed) / 120 / 48 / 48, gap 10, sits 40 px from left and bottom.
+// Sizes: 1920 = DM Sans Black 72 / Regular 48, pads 24 (48 when boxed) / 120 / 48 / 48, gap 10, sits 40 px from left and bottom
+//          (Figma has no finished 16:9 screen; 40/40 is the AE layout).
 //        1080 = 0.75x: 54 / 36, pads 18 (36 boxed) / 90 / 36 / 36, gap 8, sits 60 px from the left and 120 px up (Figma 1:1).
-//        9x16 / 4x5 / 4K entries are in SIZES for the Premiere formats; add them to BUILD when needed.
+//        9x16 = as 1080, 60 px from the left and 400 px up (Figma 9:16, clears Shorts / Reels / LinkedIn UI).
+//        4x5 / 4K entries are in SIZES too; add them to BUILD when needed.
 //
 // Animation (Doug's layout, Dec 18; curves = the panel's Expressive enter/move/line/exit):
 //   none:  line draws 0.25-1.17 (55f) > null slides 30 px right 0.62-1.70 while the name fades up (0.62-1.53, 55f)
@@ -32,13 +36,15 @@ var BUILD = [
     { size: 1920, boxed: false },
     { size: 1920, boxed: true },
     { size: 1080, boxed: false },
-    { size: 1080, boxed: true }
+    { size: 1080, boxed: true },
+    { size: "9x16", boxed: false },
+    { size: "9x16", boxed: true }
 ];
 var SIZES = {
     1920: { W: 1920, H: 1080, name: 72, role: 48, padTop: [24, 48], pad: [120, 48, 48], gap: 10, dot: 6, line: 0.5, left: 40, bottom: 40, s: 1 },
     1080: { W: 1080, H: 1080, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 120, s: 0.75 },
-    // other Premiere formats (add { size: "9x16", boxed: ... } etc. to BUILD to make them):
     "9x16": { W: 1080, H: 1920, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 400, s: 0.75 },
+    // other Premiere formats (add { size: "4x5", boxed: ... } etc. to BUILD to make them):
     "4x5": { W: 1080, H: 1350, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 120, s: 0.75 },
     "4K": { W: 3840, H: 2160, name: 144, role: 96, padTop: [48, 96], pad: [240, 96, 96], gap: 20, dot: 12, line: 1, left: 80, bottom: 80, s: 2 }
 };
