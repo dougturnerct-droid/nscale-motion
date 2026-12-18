@@ -1,0 +1,101 @@
+# Nscale Motion panel — how templates work
+
+The After Effects panel (`index.html` + `jsx/host.jsx`) and the Premiere panel (`premiere/ppro/`) share one idea: a
+template is a comp in `assets/templates.aep`, described by an entry in a catalogue JSON, filled by naming layers.
+Nothing is hard-coded per template in the panel; add an entry and a comp and it appears.
+
+## The pieces
+
+| Piece | Where | What it does |
+|---|---|---|
+| Template project | `assets/templates.aep` | One comp per template. The panel copies the comp, fills it, renders or drops it into your comp. |
+| AE catalogue | `assets/templates.json` | Folders → templates → fields. Drives the Templates tab: folder buttons, cards, the form. |
+| Thumbnails | `assets/thumbs/<id>.png` | 300 px square, shown on the card. `thumb` in the catalogue overrides the path. |
+| Fill logic | `jsx/host.jsx` → `socialRun` / `socialFillGeneric` | Reads the job from the panel, sets text and controls, renders via Media Encoder or adds the comp at the playhead. |
+| Premiere catalogue | `premiere/templates.json` | Same shape, but each template is a `.mogrt` in `premiere/Mogrts/` with Essential Graphics fields. |
+| Mogrt builders | `scripts/*.jsx` (bundled with the panel) | Templates tab → "Build…" buttons. Export `templates.aep` comps as `.mogrt` with the catalogue's fields exposed. |
+| Build / animate scripts | `dev/` | One-off ExtendScripts that build and animate the comps. Not shipped. Run from the Text tab (Run latest) or File → Scripts. |
+
+## A template entry (AE)
+
+```json
+{
+  "id": "cluster-01",                 // folder path + id is the key everywhere (thumbs, Notion, Premiere)
+  "name": "01 Stat card",             // form heading; also the mogrt file name
+  "title": "Cluster 01", "sub": "stat card",   // card labels in the Templates tab
+  "comp": "cluster-01 \u00b7 stat card",       // the comp in templates.aep, exact name
+  "notion": "Cluster 01 Stat card",   // the Template select option in the Social posts database
+  "size": "1x1", "dark": true, "built": true,
+  "fields": [
+    { "name": "Tag",       "layer": "Tag label", "type": "text",     "placeholder": "Latest cluster handover" },
+    { "name": "Stat",      "layer": "Stat",      "type": "text",     "hint": "number then suffix" },
+    { "name": "Racks",     "layer": "Racks",     "type": "number",   "min": 0, "max": 5000, "default": 43 },
+    { "name": "Show logo", "layer": "Show logo", "type": "checkbox", "default": true }
+  ]
+}
+```
+
+How a field reaches the comp (`socialFillGeneric`):
+
+- `type: text` → the text layer named `layer` gets the value. Multi-line is fine (`"multiline": true` gives a bigger box in the form).
+- `type: number` / `checkbox` → the effect control named `layer` on the layer **`Theme · controls`** (a null; the `·` is `\u00b7`). Sliders keep their keyframes: the panel re-keys the *last* keyframe to the typed value, so a count-up still counts. Checkboxes set 1/0.
+- A text field called **`Stat`** also re-keys the `Count` slider to the number at the front of the text, so stat cards count up to whatever was typed.
+- `"kind": "event"` switches to the event pipeline (below) instead of the generic fill.
+
+Folders nest: `folders[].folders[].templates[]`. The folder path becomes the folder button ("Data centres / Cluster handover").
+
+## What a template comp needs
+
+- 1080×1080 (social) or 1920×1080 (video), **60 fps**, transparent background unless the card has one.
+- A null called `Theme · controls` with the number / checkbox fields as Slider / Checkbox Controls. Keep expressions reading from it rather than from magic numbers, so the panel can change one thing.
+- Text layers named exactly as the catalogue's `layer` values.
+- Keyframe labels: enter **9** (green), exit **1** (red), move **8** (blue), line **2** (yellow). `dev/add-exit-reverse.jsx` builds the exit from the enter using these; the mogrt builder protects the enter and exit as regions so stretching the clip in Premiere only lengthens the hold.
+- Timings on the token steps (Expressive xs 13f, s 21f, m 34f, l 55f, xl 89f, xxl 144f; Productive is the same scale two steps down) and the house curves. The panel's Timing tab applies both to selected keys.
+- Fonts: DM Sans / DM Mono (Adobe Fonts).
+
+## Adding a new template, start to finish
+
+1. Build the comp in `templates.aep` — by hand or with a `dev/build-*.jsx` script (the cluster cards and end card all have one, so they can be regenerated). Animate it (`dev/animate-*.jsx`) and run `add-exit-reverse.jsx` for the out.
+2. Add the entry to `assets/templates.json` in the right folder; make a thumb (`assets/thumbs/<id>.png`, 300 px). The Send tab's contact sheet is the easiest source: crop the fully-in cell.
+3. Reload the panel: Templates tab → the folder → the card → fill the form → Preview / Apply / Render.
+4. Premiere: add the same template to `premiere/templates.json` (with `folder`, `title`, `sub`, `formats`, `fields` using `param` names) and export the `.mogrt` into `premiere/Mogrts/` with the matching `scripts/*_to_mogrt.jsx` builder. The release copies the Mogrts folder to Drive `Motion / 02 Library / Mogrts`.
+5. Notion (optional): add the template name to the Social posts database's `Template` select and a `TEMPLATE · …` example row with a Field / Word count / Copy table.
+6. Commit, bump the versions in `CSXS/manifest.xml` (and `premiere/CSXS/manifest.xml` if the mogrts changed), changelog, `./build/release.sh`.
+
+## The event post (`kind: event`)
+
+The one template that isn't the generic fill. Comp `social-asset`, built by hand, needs these layers:
+
+| Layer | Type | Role |
+|---|---|---|
+| `Theme · controls` | null | `Dark mode` checkbox (the panel renders `_light` and `_dark` from it) |
+| `Heading` | text | the event name. Point or box text, DM Sans, 135 px, leading 1.1 |
+| `Subheading` ×2 | text | the top line (the higher one) and the bottom line; sorted by Y |
+| `chip-date` | shape | a rect group + a text layer parented to it; the rect resizes to the text |
+| `chip-loc` | shape | same; hidden when the Location chip is blank |
+| `png-sequence_main` | footage | the glass element; the panel lowers it to clear the heading |
+
+What `socialRun` does with a job: splits a long event name into two lines where the halves are most even (or honours your return), shrinks it below 135 px only if the widest line exceeds 860 px, resizes the two chips to their text and hides the location chip when empty, then measures how close the glass element comes to the heading over the work area and drops it just enough. Light and dark are rendered as separate files with `Dark mode` toggled. The fields in the catalogue are `Top line`, `Event name`, `Date chip`, `Location chip`.
+
+### Scripts for the event template
+
+There is no `dev/build-event-post.jsx` — the comp predates the script-built cards. Two scripts are worth having so it
+can be regenerated and re-animated like the others:
+
+- `dev/build-event-post.jsx` — rebuilds `social-asset` from the layout (layer names above, positions, type, the chip
+  construction, the controls).
+- `dev/animate-event-post.jsx` — the enter (tag/top line, heading by line, chips as units, glass element) with the
+  labels, so `add-exit-reverse.jsx` can mirror it.
+
+To write them I need the comp: open `social-asset` in `templates.aep` and send it from the Send tab (JSON + sheet),
+and the scripts come back built from the actual positions and keyframes rather than guesses.
+
+## Lower thirds (video), in progress
+
+`dev/build-lower-third.jsx` builds the responsive lower third from the Figma `lower-thirds-01` set: `Name` and `Role`
+text, a `Box` whose size follows the text, `Line` (top edge, Trim Paths) and `Dot` (anchored at its centre), `Blur` for
+the blurred backgrounds, all driven from `Theme · controls` (Background 1–5, Top line, Corner dot, pads, gap, box
+width/height %, grow-from). `dev/export-lower-third-variants.jsx` renders the selected comps through the backgrounds
+and accent colours. When it's signed off it joins the catalogue as a `Video / Lower thirds` folder with `Name` and `Role`
+text fields and `Background` / `Top line` / `Corner dot` controls, and `scripts/nscale_lower_third_to_mogrt.jsx` gives
+Premiere the same.

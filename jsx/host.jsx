@@ -1802,18 +1802,21 @@ function socialGenericRun(p) {
         socialFillGeneric(comp, job, name, notes);
         for (m = 0; m < MODES.length; m++) {
             if (dark) dark.setValue(MODES[m].dark);
-            var fn = name + MODES[m].suffix;
+            var fn = name + ((dark || MODES.length > 1) ? MODES[m].suffix : ""), alpha = !!job.alpha, ext = alpha ? ".mov" : ".mp4";
             try {
-                var item = rq.items.add(comp), om = item.outputModule(1), names = om.templates, pick = null, a, b, prefs = [/H\.264.*15 ?Mbps/i, /H\.264.*40 ?Mbps/i, /H\.264/i];
+                var item = rq.items.add(comp), om = item.outputModule(1), names = om.templates, pick = null, a, b;
+                // alpha templates (lower thirds) go out as ProRes 4444 with alpha; everything else H.264
+                var prefs = alpha ? [/ProRes 4444/i, /Lossless with Alpha/i, /Alpha/i] : [/H\.264.*15 ?Mbps/i, /H\.264.*40 ?Mbps/i, /H\.264/i];
                 for (a = 0; a < prefs.length && !pick; a++) for (b = 0; b < names.length; b++) if (prefs[a].test(names[b])) { pick = names[b]; break; }
-                if (!pick) { item.remove(); throw new Error("No H.264 output template in this After Effects."); }
+                if (!pick) { item.remove(); throw new Error(alpha ? "No ProRes 4444 / with-alpha output template in this After Effects." : "No H.264 output template in this After Effects."); }
                 om.applyTemplate(pick); item.timeSpanStart = comp.workAreaStart; item.timeSpanDuration = comp.workAreaDuration;
-                om.file = new File(outFolder.fsName + "/" + fn + ".mp4");
+                if (alpha) { try { om.setSettings({ "Channels": "RGB + Alpha" }); } catch (eS) {} }
+                om.file = new File(outFolder.fsName + "/" + fn + ext);
                 app.project.save(new File(p.ameDir + "/" + fn + ".aep"));
                 var err = null; try { rq.queueInAME(true); } catch (eQ) { err = eQ; }
                 try { item.remove(); } catch (e6) {}
                 if (err) throw new Error("Media Encoder didn't take the job: " + err.toString());
-                made.push(fn + ".mp4");
+                made.push(fn + ext);
             } catch (eR) { failed = fn + ": " + eR.toString(); break; }
         }
     }

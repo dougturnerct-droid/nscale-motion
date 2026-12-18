@@ -1,5 +1,5 @@
 {
-  "ae": "2.8.1",
+  "ae": "2.9.0",
   "ppro": "1.6.1",
   "install": "curl -fsSL https://raw.githubusercontent.com/dougturnerct-droid/nscale-motion/main/install.sh | sh",
   "notes": "https://github.com/dougturnerct-droid/nscale-motion/blob/main/CHANGELOG.md"

@@ -40,7 +40,7 @@
     {
       "id": "lower-third",
       "name": "Lower third",
-      "use": "A speaker's name and role, with an optional second role line. The bar and line widen to fit the text.",
+      "use": "A speaker's name and role, with an optional second role line. The line and dot widen to fit the text. No background.",
       "file": "Nscale - Lower third - {format}.mogrt",
       "match": "Lower third",
       "fields": [
@@ -55,29 +55,75 @@
           "placeholder": "President of AI infrastructure"
         },
         {
-          "label": "Role line 2",
-          "param": "Role line 2",
+          "label": "Role 2",
+          "param": "Role 2",
           "placeholder": "",
           "optional": true
         },
         {
-          "label": "Gradient opacity",
-          "param": "Gradient opacity",
+          "label": "Accent (1 chalk, 2 brand blue)",
+          "param": "Accent",
           "type": "slider",
-          "min": 0,
-          "max": 100,
-          "default": 78
-        },
-        {
-          "label": "Midnight gradient",
-          "param": "Midnight gradient",
-          "type": "checkbox",
-          "default": false
+          "min": 1,
+          "max": 2,
+          "default": 1
         }
+      ],
+      "formats": [
+        "16x9",
+        "1x1"
       ],
       "folder": "Titles",
       "title": "Lower third",
-      "sub": "name and role"
+      "sub": "name and role",
+      "thumb": "thumbs/lower-third-1920.png"
+    },
+    {
+      "id": "lower-third-box",
+      "name": "Lower third box",
+      "use": "A speaker's name and role, with an optional second role line. The line and box widen to fit the text. Faded dark box behind the text.",
+      "file": "Nscale - Lower third box - {format}.mogrt",
+      "match": "Lower third box",
+      "fields": [
+        {
+          "label": "Name",
+          "param": "Name",
+          "placeholder": "Nidhi Chappell"
+        },
+        {
+          "label": "Role",
+          "param": "Role",
+          "placeholder": "President of AI infrastructure"
+        },
+        {
+          "label": "Role 2",
+          "param": "Role 2",
+          "placeholder": "",
+          "optional": true
+        },
+        {
+          "label": "Accent (1 chalk, 2 brand blue)",
+          "param": "Accent",
+          "type": "slider",
+          "min": 1,
+          "max": 2,
+          "default": 1
+        },
+        {
+          "label": "Blur behind the box",
+          "param": "Blur",
+          "type": "checkbox",
+          "default": true
+        }
+      ],
+      "formats": [
+        "16x9",
+        "1x1"
+      ],
+      "folder": "Titles",
+      "title": "Lower third box",
+      "sub": "faded dark box",
+      "thumb": "thumbs/lower-third-1920-box.png"
     },
     {
       "id": "title",
