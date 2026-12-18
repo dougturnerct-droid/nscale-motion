@@ -6,7 +6,7 @@
 // Output: <folder you choose>/lower-third_<size>_<accent>_<background>.mp4
 //         e.g. lower-third_1920_chalk_none.mp4, lower-third_1080_blue_faded-dark.mp4
 
-var COMPS = ["lower-third_1920", "lower-third_1920_box", "lower-third_1080", "lower-third_1080_box", "lower-third_9x16", "lower-third_9x16_box"];
+var COMPS = ["lower-third_1920", "lower-third_1920_box", "lower-third_1080", "lower-third_1080_box", "lower-third_9x16", "lower-third_9x16_box", "lower-third_4x5", "lower-third_4x5_box", "lower-third_4K", "lower-third_4K_box"];
 var ACCENTS = [{ id: "chalk", v: 1 }, { id: "blue", v: 2 }];
 var RENDER_NOW = true;        // false: just queue, press Render or send to Media Encoder yourself
 var TEMPLATE = "H.264 - Match Render Settings - 15 Mbps";

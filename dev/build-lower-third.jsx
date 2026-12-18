@@ -14,11 +14,12 @@
 //   Blur        on: the faded dark box blurs what's behind it (Figma "blurred dark"); off: a plain midnight box
 //   Box opacity midnight fill of the faded dark box, 8 as in Figma (relies on the blur; use ~40 where there is no blur, e.g. Premiere)
 //   Dot size, Line width, Pad top/right/bottom/left, Gap, Box width % / Box height %, Grow from right / Grow from top
-// Sizes: 1920 = DM Sans Black 72 / Regular 48, pads 24 (48 when boxed) / 120 / 48 / 48, gap 10, sits 40 px from left and bottom
-//          (Figma has no finished 16:9 screen; 40/40 is the AE layout).
+// Sizes: 1920 = DM Sans Black 72 / Regular 48, pads 24 (48 when boxed) / 120 / 48 / 48, gap 10, box 48 px from the left and 40 px up,
+//          so the text (48 px further in) sits inside action safe: 96 px from the sides, 54 px from the bottom at 1920x1080.
+//          (Figma has no finished 16:9 screen.) 4K is the same x2.
 //        1080 = 0.75x: 54 / 36, pads 18 (36 boxed) / 90 / 36 / 36, gap 8, sits 60 px from the left and 120 px up (Figma 1:1).
 //        9x16 = as 1080, 60 px from the left and 400 px up (Figma 9:16, clears Shorts / Reels / LinkedIn UI).
-//        4x5 / 4K entries are in SIZES too; add them to BUILD when needed.
+//        4x5 = as 1080 (1080 x 1350, 60 / 120). All six formats build by default; trim BUILD to make fewer.
 //
 // Animation (Doug's layout, Dec 18; curves = the panel's Expressive enter/move/line/exit):
 //   none:  line draws 0.25-1.17 (55f) > null slides 30 px right 0.62-1.70 while the name fades up (0.62-1.53, 55f)
@@ -38,15 +39,18 @@ var BUILD = [
     { size: 1080, boxed: false },
     { size: 1080, boxed: true },
     { size: "9x16", boxed: false },
-    { size: "9x16", boxed: true }
+    { size: "9x16", boxed: true },
+    { size: "4x5", boxed: false },
+    { size: "4x5", boxed: true },
+    { size: "4K", boxed: false },
+    { size: "4K", boxed: true }
 ];
 var SIZES = {
-    1920: { W: 1920, H: 1080, name: 72, role: 48, padTop: [24, 48], pad: [120, 48, 48], gap: 10, dot: 6, line: 0.5, left: 40, bottom: 40, s: 1 },
+    1920: { W: 1920, H: 1080, name: 72, role: 48, padTop: [24, 48], pad: [120, 48, 48], gap: 10, dot: 6, line: 0.5, left: 48, bottom: 40, s: 1 },
     1080: { W: 1080, H: 1080, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 120, s: 0.75 },
     "9x16": { W: 1080, H: 1920, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 400, s: 0.75 },
-    // other Premiere formats (add { size: "4x5", boxed: ... } etc. to BUILD to make them):
     "4x5": { W: 1080, H: 1350, name: 54, role: 36, padTop: [18, 36], pad: [90, 36, 36], gap: 8, dot: 6, line: 0.5, left: 60, bottom: 120, s: 0.75 },
-    "4K": { W: 3840, H: 2160, name: 144, role: 96, padTop: [48, 96], pad: [240, 96, 96], gap: 20, dot: 12, line: 1, left: 80, bottom: 80, s: 2 }
+    "4K": { W: 3840, H: 2160, name: 144, role: 96, padTop: [48, 96], pad: [240, 96, 96], gap: 20, dot: 12, line: 1, left: 96, bottom: 80, s: 2 }
 };
 var SAMPLE_NAME = "Mike Czamara", SAMPLE_ROLE = "SVP, Global programs and Data center operations", SAMPLE_ROLE_2 = "";   // Role 2 blank by default
 

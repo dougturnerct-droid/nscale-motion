@@ -741,6 +741,204 @@
               "title": "Lower third",
               "sub": "9:16 · faded dark box",
               "thumb": "assets/thumbs/lower-third-9x16-box.png"
+            },
+            {
+              "id": "lower-third-4x5",
+              "name": "Lower third 4:5",
+              "comp": "lower-third_4x5",
+              "size": "4x5",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "4:5 · no background",
+              "thumb": "assets/thumbs/lower-third-4x5.png"
+            },
+            {
+              "id": "lower-third-4x5-box",
+              "name": "Lower third 4:5 box",
+              "comp": "lower-third_4x5_box",
+              "size": "4x5",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Blur",
+                  "layer": "Blur",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Box opacity",
+                  "layer": "Box opacity",
+                  "type": "slider",
+                  "min": 0,
+                  "max": 100,
+                  "default": 8,
+                  "hint": "8 with blur (Figma); ~40 without"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "4:5 · faded dark box",
+              "thumb": "assets/thumbs/lower-third-4x5-box.png"
+            },
+            {
+              "id": "lower-third-4K",
+              "name": "Lower third 16:9 4K",
+              "comp": "lower-third_4K",
+              "size": "16x9 4K",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "16:9 4K · no background",
+              "thumb": "assets/thumbs/lower-third-4K.png"
+            },
+            {
+              "id": "lower-third-4K-box",
+              "name": "Lower third 16:9 4K box",
+              "comp": "lower-third_4K_box",
+              "size": "16x9 4K",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Name",
+                  "layer": "Name",
+                  "type": "text",
+                  "placeholder": "Nidhi Chappell"
+                },
+                {
+                  "name": "Role",
+                  "layer": "Role",
+                  "type": "text",
+                  "placeholder": "President of AI infrastructure"
+                },
+                {
+                  "name": "Role 2",
+                  "layer": "Role 2",
+                  "type": "text",
+                  "placeholder": "",
+                  "hint": "optional second line; blank keeps one line"
+                },
+                {
+                  "name": "Accent",
+                  "layer": "Accent",
+                  "type": "slider",
+                  "min": 1,
+                  "max": 2,
+                  "default": 1,
+                  "hint": "1 chalk, 2 brand blue"
+                },
+                {
+                  "name": "Blur",
+                  "layer": "Blur",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Box opacity",
+                  "layer": "Box opacity",
+                  "type": "slider",
+                  "min": 0,
+                  "max": 100,
+                  "default": 8,
+                  "hint": "8 with blur (Figma); ~40 without"
+                }
+              ],
+              "built": true,
+              "title": "Lower third",
+              "sub": "16:9 4K · faded dark box",
+              "thumb": "assets/thumbs/lower-third-4K-box.png"
             }
           ]
         }
