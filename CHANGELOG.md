@@ -3,6 +3,24 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
+## 2.10.0 — 18 Dec 2026
+
+After Effects panel 2.10.0 · Premiere panel 1.7.0
+
+- Lower thirds, rebuilt from the Figma lower-thirds-01 set: line and dot on the box's top edge, chalk or
+  brand blue accent, no background or a faded dark box. Ten comps in templates.aep (16:9, 16:9 4K, 1:1,
+  4:5, 9:16, each with a box version), built by dev/build-lower-third.jsx with the enter and exit baked in.
+  Name, Role and an optional Role 2; the box and line follow the text. Position control: default,
+  alternative, flush (per format; 16:9 default keeps the text inside action safe).
+- Templates tab: a Video › Lower thirds folder. "Add to open comp" places a lower third as layers above
+  the selected clip (not a precomp) so its Blur adjustment layer blurs the footage; a second one in the
+  same comp is renamed and its expressions rewired. Lower thirds render as ProRes 4444 .mov with alpha.
+- Premiere panel 1.7.0: Lower third and Lower third box replace the old gradient lower third, in all five
+  formats, with Name / Role / Role 2 / Accent / Position and Box opacity. The blurred box is After Effects
+  only (a mogrt can't blur what's beneath it); Premiere gets a flat midnight box at 40%.
+- dev/export-lower-third-variants.jsx renders every lower third in both accents.
+- TEMPLATES.md: how templates, the catalogue and the event pipeline work.
+
 ## 2.9.0 — 8 Dec 2026
 
 After Effects panel 2.9.0 · Premiere panel 1.6.1 (unchanged)
