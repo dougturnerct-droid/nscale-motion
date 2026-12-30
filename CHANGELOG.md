@@ -23,6 +23,9 @@ After Effects panel 2.10.0 · Premiere panel 1.7.0
   Choose columns, rows, holds and size, put a clip in each cell (from the Project panel or a file) and pick
   where each clip starts. Clips start when their cell opens. The comp length is set from the holds. Get from
   selected and Update selected change a split screen that's already in a comp.
+- Premiere panel: a Split screens folder with six templates in every size (no 9:16 for one by one). Clips are dropped
+  on the Media slots by hand; the panel trims the template to its holds and only uses a track with room for it.
+  Edit in After Effects places a linked, fully editable version and passes its settings to the After Effects panel.
 - Split screens come from their own small project (assets/split-screens.aep), so adding one doesn't import
   every other template. A failed "Add to open comp" no longer leaves the imported templates behind.
 - TEMPLATES.md: how templates, the catalogue and the event pipeline work.

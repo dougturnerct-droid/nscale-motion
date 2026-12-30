@@ -111,6 +111,29 @@ function nspPickTrack(seq, t, want) {
     }
     return n - 1;
 }
+// a split screen goes in at full length and is then trimmed, so it needs a track that's empty for all of it:
+// Premiere overwrites whatever is in the way. -1 when there isn't one.
+function nspFreeTrack(seq, t, want, span) {
+    var n = seq.videoTracks.numTracks, from = want > 0 ? want - 1 : 1, to = want > 0 ? want - 1 : n - 1;
+    for (var i = from; i <= to && i < n; i++) {
+        var tr = seq.videoTracks[i], free = !tr.isLocked || !tr.isLocked();
+        for (var c = 0; c < tr.clips.numItems && free; c++) { var cl = tr.clips[c]; if (cl.start.seconds < t + span && cl.end.seconds > t) free = false; }
+        if (free) return i;
+    }
+    return -1;
+}
+function nspNoRoom(span) { return "WARN:This needs a video track that's empty for " + span + " seconds after the playhead. Add a track (Sequence \u203a Add Tracks) or choose another, then try again."; }
+// "length" in the catalogue: seconds with no hold, plus the fields that add to it. Never runs over the next clip.
+function nspFit(seq, item, tpl) {
+    if (!tpl.length) return "";
+    var len = tpl.length.base, i, j, tr = nspTrackOf(seq, item), stop = -1;
+    for (i = 0; i < tpl.length.add.length; i++) for (j = 0; j < tpl.fields.length; j++) if (tpl.fields[j].param === tpl.length.add[i]) { var v = nspGetValue(item, tpl.fields[j]); if (v > 0) len += v; }
+    var end = item.start.seconds + Math.min(len, tpl.span || len), note = len > (tpl.span || len) ? "the longest it can be is " + tpl.span + " s" : "";
+    if (tr >= 0) for (i = 0; i < seq.videoTracks[tr].clips.numItems; i++) { var o = seq.videoTracks[tr].clips[i]; if (o.nodeId !== item.nodeId && o.start.seconds > item.start.seconds && (stop < 0 || o.start.seconds < stop)) stop = o.start.seconds; }
+    if (stop > 0 && end > stop) { end = stop; note = "cut short by the next clip on its track"; }
+    try { var t = new Time(); t.seconds = end; item.end = t; } catch (e) { note = "trim the clip's end by hand"; }
+    return note;
+}
 function nspTrackOf(seq, item) {
     for (var i = 0; i < seq.videoTracks.numTracks; i++) { var tr = seq.videoTracks[i]; for (var c = 0; c < tr.clips.numItems; c++) if (tr.clips[c].nodeId === item.nodeId) return i; }
     return -1;
@@ -130,14 +153,25 @@ function nspGetText(item, name) {
     var cur = p.getValue(), obj = nspParse(cur);
     return String(obj && typeof obj === "object" && obj.textEditValue !== undefined ? obj.textEditValue : cur).replace(/\r/g, "\n");
 }
+// A menu's first option may be 0 in Premiere and 1 in After Effects. A freshly placed template settles it: its "Col C Rows"
+// is still at the catalogue's default. The answer is kept in Application Support for clips placed earlier.
+var NSP_MENU = (function () { try { var f = new File(Folder.userData.fsName + "/Nscale Motion/menu.txt"); if (f.exists) { f.open("r"); var v = parseInt(f.read(), 10); f.close(); if (v === 0 || v === 1) return v; } } catch (e) {} return 1; })();
+function nspLearnMenus(item, tpl) {
+    for (var i = 0; i < tpl.fields.length; i++) { var f = tpl.fields[i]; if (f.type !== "choice" || f.param !== "Col C Rows") continue;
+        var p = nspParam(item, f.param), d = p ? f["default"] - parseInt(p.getValue(), 10) : -1; if (d !== 0 && d !== 1) return;
+        NSP_MENU = d; try { var dir = new Folder(Folder.userData.fsName + "/Nscale Motion"); if (!dir.exists) dir.create(); var o = new File(dir.fsName + "/menu.txt"); o.open("w"); o.write(String(d)); o.close(); } catch (e) {} }
+}
 // Non-text fields: a slider is a number, a checkbox is true/false
 function nspSetValue(item, f, v) {
     var p = nspParam(item, f.param); if (!p) return false;
     if (f.type === "checkbox") { p.setValue(v === true || v === "true" || v === 1 || v === "1", true); return true; }
-    if (f.type === "slider") { var n = parseFloat(v); if (!isFinite(n)) return true; p.setValue(n, true); return true; }
+    if (f.type === "choice") { var ch = parseInt(v, 10); if (!isFinite(ch)) return true; p.setValue(ch - NSP_MENU, true); return true; }
+    if (f.type === "slider" || f.type === "number") { var n = parseFloat(v); if (!isFinite(n)) return true; p.setValue(n, true); return true; }
     return nspSetText(item, f.param, v);
 }
 function nspGetValue(item, f) {
+    if (f.type === "choice") { var pc = nspParam(item, f.param); return pc ? parseInt(pc.getValue(), 10) + NSP_MENU : null; }
+    if (f.type === "number") { var pn = nspParam(item, f.param); return pn ? Math.round(parseFloat(pn.getValue()) * 100) / 100 : null; }
     if (f.type === "checkbox" || f.type === "slider") { var p = nspParam(item, f.param); if (!p) return null; var v = p.getValue(); return f.type === "checkbox" ? (v === true || v === "true" || v === 1) : parseFloat(v); }
     return nspGetText(item, f.param);
 }
@@ -172,11 +206,13 @@ function nspAdd(p) {
     var folder = nspFolder(p.folder, cfg); if (!folder) return "WARN:Choose the Mogrts folder first (under Templates folder).";
     var file = nspMogrt(folder, nspFileName(tpl, fmt));
     if (!file) return "WARN:" + nspFileName(tpl, fmt) + " isn't in the Mogrts folder.";
-    var pos = seq.getPlayerPosition(), track = nspPickTrack(seq, pos.seconds, p.track);
+    var pos = seq.getPlayerPosition(), track = tpl.span ? nspFreeTrack(seq, pos.seconds, p.track, tpl.span) : nspPickTrack(seq, pos.seconds, p.track);
+    if (track < 0) return nspNoRoom(tpl.span);
     var item = seq.importMGT(file.fsName, pos.ticks, track, 0);
     if (!item) return "WARN:Premiere didn't place the template. Is After Effects installed on this computer?";
-    var missing = nspFill(item, tpl, p.values, false);
-    return "OK:" + tpl.name + " \u00b7 " + nspFormat(cfg, fmt).label + " on V" + (track + 1) + " at the playhead" + (missing.length ? " \u00b7 couldn't set " + missing.join(", ") : "");
+    nspLearnMenus(item, tpl);
+    var missing = nspFill(item, tpl, p.values, false), fit = nspFit(seq, item, tpl);
+    return "OK:" + tpl.name + " \u00b7 " + nspFormat(cfg, fmt).label + " on V" + (track + 1) + " at the playhead" + (tpl.media ? ". Select it, then drop your clips on the Media slots in Properties" : "") + (fit ? " \u00b7 " + fit : "") + (missing.length ? " \u00b7 couldn't set " + missing.join(", ") : "");
 }
 // swap a placed clip for the same template in another format: same track, start and length, same text
 function nspSwap(cfg, seq, item, tpl, fmt, folder, values) {
@@ -207,6 +243,11 @@ function nspUpdate(p) {
     var texted = 0, swapped = 0, notes = [];
     for (var i = 0; i < sel.length; i++) {
         var w = nspWhat(cfg, sel[i]), vals = (p.id === w.tpl.id) ? p.values : null;   // text only goes onto clips of the template being edited
+        if (w.tpl.media) {   // swapping the size would lose the clips dropped into it
+            if (vals) { nspFill(sel[i], w.tpl, vals, true); var fit = nspFit(seq, sel[i], w.tpl); texted++; if (fit) notes.push(fit); }
+            if (w.format !== want && notes.join("|").indexOf("keep their size") < 0) notes.push("split screens keep their size: add a new one for " + nspFormat(cfg, want).label);
+            continue;
+        }
         if (w.format !== want) {
             var r = nspSwap(cfg, seq, sel[i], w.tpl, want, folder, vals);
             if (r.warn) { notes.push(r.warn); continue; }
@@ -215,7 +256,7 @@ function nspUpdate(p) {
     }
     var did = [];
     if (swapped) did.push(swapped + " clip" + (swapped === 1 ? "" : "s") + " now " + nspFormat(cfg, want).label);
-    if (texted) did.push("text updated on " + texted);
+    if (texted) did.push("updated " + texted);
     if (!did.length) return notes.length ? "WARN:" + notes.join("; ") : (p.all ? "OK:All " + sel.length + " Nscale clips already match this sequence." : "WARN:Nothing to update: the selected clips already match.");
     return "OK:" + did.join(", ") + (notes.length ? " \u00b7 " + notes.join(" \u00b7 ") : "");
 }
@@ -238,6 +279,35 @@ function nspHandoff(p) {
     return "OK:Ready for After Effects";
 }
 
+// Edit in After Effects: a copy of the split screen project next to the Premiere project, its comp brought in over
+// Dynamic Link and placed at the playhead, and the settings left for the After Effects panel to pick up.
+function nspCopyDir(from, to) { if (!to.exists && !to.create()) return false; var l = from.getFiles(), ok = true; for (var i = 0; i < l.length; i++) if (l[i] instanceof File && l[i].name.charAt(0) !== ".") { var d = new File(nspJoin(to, l[i].displayName)); if (!d.exists && !l[i].copy(d.fsName)) ok = false; } return ok; }
+function nspBin(name) { var r = app.project.rootItem, i; for (i = 0; i < r.children.numItems; i++) if (r.children[i].name === name && r.children[i].type === ProjectItemType.BIN) return r.children[i]; r.createBin(name); for (i = 0; i < r.children.numItems; i++) if (r.children[i].name === name && r.children[i].type === ProjectItemType.BIN) return r.children[i]; return null; }
+function nspEdit(p) {
+    var cfg = nspConfig(), tpl = cfg && nspTemplate(cfg, p.id), seq = app.project.activeSequence, i, n = 1;
+    if (!tpl || !tpl.link) return "WARN:This template has no After Effects version.";
+    if (!seq) return "WARN:Open a sequence first.";
+    var pf = new File(app.project.path); if (!app.project.path || !pf.exists) return "WARN:Save the Premiere project first: the After Effects file goes next to it.";
+    var pos = seq.getPlayerPosition(), track = nspFreeTrack(seq, pos.seconds, p.track, 10); if (track < 0) return nspNoRoom(10);
+    var src = new File(nspJoin(NSP_ROOT, "split-screens/split-screens.aep")); if (!src.exists) return "WARN:split-screens.aep is missing from this version of the panel.";
+    var dir = new Folder(nspJoin(pf.parent, "Nscale split screens")); if (!dir.exists && !dir.create()) return "WARN:Couldn't create " + dir.fsName;
+    if (!nspCopyDir(new Folder(nspJoin(NSP_ROOT, "split-screens/split-media")), new Folder(nspJoin(dir, "split-media")))) return "WARN:Couldn't copy the placeholder clips to " + dir.fsName;
+    function two(x) { return x < 10 ? "0" + x : String(x); }
+    var name = tpl.link.file, dest = new File(nspJoin(dir, name + " " + two(n) + ".aep")); while (dest.exists) { n++; dest = new File(nspJoin(dir, name + " " + two(n) + ".aep")); }
+    if (!src.copy(dest.fsName)) return "WARN:Couldn't write " + dest.fsName;
+    var byHand = " The file is ready at " + dest.fsName + ": bring it in with File \u203a Adobe Dynamic Link \u203a Import After Effects Composition.";
+    var bin = nspBin("Nscale split screens"), had = {}, item = null; if (!bin) return "WARN:Couldn't make a bin." + byHand;
+    for (i = 0; i < bin.children.numItems; i++) had[bin.children[i].nodeId] = true;
+    app.project.importAEComps(dest.fsName, [tpl.link.comp], bin);
+    for (i = 0; i < bin.children.numItems; i++) if (!had[bin.children[i].nodeId]) item = bin.children[i];
+    if (!item) return "WARN:Premiere didn't bring the comp in." + byHand;
+    try { item.name = name + " " + two(n); } catch (e1) {}
+    seq.videoTracks[track].overwriteClip(item, pos.seconds);
+    var f = {}, k; for (k in p.values) if (p.values.hasOwnProperty(k)) f[k] = p.values[k]; for (k in tpl.link.set) if (tpl.link.set.hasOwnProperty(k)) f[k] = tpl.link.set[k];
+    var h = nspHandoffFile(); h.encoding = "UTF-8"; if (h.open("w")) { h.write(nspJSON({ template: tpl.link.template, byLayer: f, size: parseInt(seq.frameSizeHorizontal, 10) + "x" + parseInt(seq.frameSizeVertical, 10), from: "premiere", at: new Date().getTime() })); h.close(); }
+    return "OK:Linked on V" + (track + 1) + ". Select it and press Cmd+E to open it in After Effects, then press Update selected in the Nscale panel there.";
+}
+
 function nsp_run(action, p) {
     p = p || {}; nspSetRoot(p.root);
     try {
@@ -250,6 +320,7 @@ function nsp_run(action, p) {
         if (action === "matchAll") return nspUpdate({ all: true, format: p.format, folder: p.folder });
         if (action === "read") return nspRead();
         if (action === "handoff") return nspHandoff(p);
+        if (action === "edit") return nspEdit(p);
         return "WARN:Unknown action " + action;
     } catch (err) { return "WARN:Error: " + err.toString() + (err.line ? " (line " + err.line + ")" : ""); }
 }

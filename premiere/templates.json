@@ -628,8 +628,499 @@
       "folder": "Text moves",
       "title": "Type",
       "sub": "with cursor"
+    },
+    {
+      "id": "split-mosaic-fixed",
+      "name": "Mosaic · all at once",
+      "file": "Nscale - Split Mosaic fixed - {format}.mogrt",
+      "match": "Split Mosaic fixed",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "folder": "Split screens",
+      "title": "Mosaic",
+      "sub": "all at once",
+      "thumb": "thumbs/split-mosaic.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 1.4167,
+        "add": [
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Every screen opens together.",
+      "link": {
+        "comp": "split screen · mosaic",
+        "template": "split-mosaic",
+        "file": "mosaic",
+        "set": {
+          "Auto Sequence": false
+        }
+      },
+      "fields": [
+        {
+          "label": "Columns",
+          "param": "Columns",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Rows in column A",
+          "param": "Col A Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1
+        },
+        {
+          "label": "Rows in column B",
+          "param": "Col B Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2,
+          "minCols": 2
+        },
+        {
+          "label": "Rows in column C",
+          "param": "Col C Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1,
+          "minCols": 3
+        },
+        {
+          "label": "Hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 25,
+          "step": 0.1,
+          "default": 4
+        },
+        {
+          "label": "Outer border",
+          "param": "Outer Border",
+          "type": "checkbox",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "split-mosaic-build",
+      "name": "Mosaic · one by one",
+      "file": "Nscale - Split Mosaic build - {format}.mogrt",
+      "match": "Split Mosaic build",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5"
+      ],
+      "folder": "Split screens",
+      "title": "Mosaic",
+      "sub": "one by one",
+      "thumb": "thumbs/split-mosaic.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 8.6167,
+        "add": [
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, use Edit in After Effects.",
+      "link": {
+        "comp": "split screen · mosaic",
+        "template": "split-mosaic",
+        "file": "mosaic",
+        "set": {
+          "Auto Sequence": true
+        }
+      },
+      "fields": [
+        {
+          "label": "Final hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 20,
+          "step": 0.1,
+          "default": 1.4
+        },
+        {
+          "label": "Outer border",
+          "param": "Outer Border",
+          "type": "checkbox",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "split-no-border-fixed",
+      "name": "No border · all at once",
+      "file": "Nscale - Split No border fixed - {format}.mogrt",
+      "match": "Split No border fixed",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "folder": "Split screens",
+      "title": "No border",
+      "sub": "all at once",
+      "thumb": "thumbs/split-no-border.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 1.4167,
+        "add": [
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Every screen opens together.",
+      "link": {
+        "comp": "split screen · no border",
+        "template": "split-no-border",
+        "file": "no border",
+        "set": {
+          "Auto Sequence": false
+        }
+      },
+      "fields": [
+        {
+          "label": "Columns",
+          "param": "Columns",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Rows in column A",
+          "param": "Col A Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1
+        },
+        {
+          "label": "Rows in column B",
+          "param": "Col B Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2,
+          "minCols": 2
+        },
+        {
+          "label": "Rows in column C",
+          "param": "Col C Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1,
+          "minCols": 3
+        },
+        {
+          "label": "Hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 25,
+          "step": 0.1,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "id": "split-no-border-build",
+      "name": "No border · one by one",
+      "file": "Nscale - Split No border build - {format}.mogrt",
+      "match": "Split No border build",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5"
+      ],
+      "folder": "Split screens",
+      "title": "No border",
+      "sub": "one by one",
+      "thumb": "thumbs/split-no-border.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 8.6167,
+        "add": [
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, use Edit in After Effects.",
+      "link": {
+        "comp": "split screen · no border",
+        "template": "split-no-border",
+        "file": "no border",
+        "set": {
+          "Auto Sequence": true
+        }
+      },
+      "fields": [
+        {
+          "label": "Final hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 20,
+          "step": 0.1,
+          "default": 1.4
+        }
+      ]
+    },
+    {
+      "id": "split-grid-in",
+      "name": "Grid zoom in · grid to one screen",
+      "file": "Nscale - Split Grid zoom in - {format}.mogrt",
+      "match": "Split Grid zoom in",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "folder": "Split screens",
+      "title": "Grid zoom in",
+      "sub": "grid to one screen",
+      "thumb": "thumbs/split-grid-in.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 2.1167,
+        "add": [
+          "Hold 1 (s)",
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Choose a screen that exists in your layout to zoom into.",
+      "link": {
+        "comp": "split screen · grid zoom in",
+        "template": "split-grid-in",
+        "file": "grid zoom in",
+        "set": {}
+      },
+      "fields": [
+        {
+          "label": "Columns",
+          "param": "Columns",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Rows in column A",
+          "param": "Col A Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Rows in column B",
+          "param": "Col B Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 3,
+          "minCols": 2
+        },
+        {
+          "label": "Rows in column C",
+          "param": "Col C Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 3,
+          "minCols": 3
+        },
+        {
+          "label": "Zoom into · column",
+          "param": "Zoom Column",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Zoom into · row",
+          "param": "Zoom Row",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Hold on the grid (seconds)",
+          "param": "Hold 1 (s)",
+          "type": "number",
+          "min": 0,
+          "max": 12,
+          "step": 0.1,
+          "default": 1.9
+        },
+        {
+          "label": "Final hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 12,
+          "step": 0.1,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "id": "split-grid-out",
+      "name": "Grid zoom out · one screen to grid",
+      "file": "Nscale - Split Grid zoom out - {format}.mogrt",
+      "match": "Split Grid zoom out",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "folder": "Split screens",
+      "title": "Grid zoom out",
+      "sub": "one screen to grid",
+      "thumb": "thumbs/split-grid-out.png",
+      "media": true,
+      "span": 30,
+      "length": {
+        "base": 4.0167,
+        "add": [
+          "Final Hold (s)"
+        ]
+      },
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Opens on B2, then pulls back.",
+      "link": {
+        "comp": "split screen · grid zoom out",
+        "template": "split-grid-out",
+        "file": "grid zoom out",
+        "set": {}
+      },
+      "fields": [
+        {
+          "label": "Columns",
+          "param": "Columns",
+          "type": "choice",
+          "options": [
+            2,
+            3
+          ],
+          "default": 2
+        },
+        {
+          "label": "Rows in column A",
+          "param": "Col A Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1
+        },
+        {
+          "label": "Rows in column B",
+          "param": "Col B Rows",
+          "type": "choice",
+          "options": [
+            2,
+            3
+          ],
+          "default": 2,
+          "minCols": 2
+        },
+        {
+          "label": "Rows in column C",
+          "param": "Col C Rows",
+          "type": "choice",
+          "options": [
+            1,
+            2,
+            3
+          ],
+          "default": 1,
+          "minCols": 3
+        },
+        {
+          "label": "Final hold (seconds)",
+          "param": "Final Hold (s)",
+          "type": "number",
+          "min": 0,
+          "max": 20,
+          "step": 0.1,
+          "default": 3
+        }
+      ]
     }
   ],
-  "_fields": "Field types: text (default), slider (min/max/default) and checkbox (default). param must match the Essential Graphics name exactly.",
-  "_formats_note": "A template with a \"formats\" list only exists in those sizes; the panel marks the others as missing."
+  "_fields": "Field types: text (default), slider (min/max/default) and checkbox (default). param must match the Essential Graphics name exactly. choice (options/default) is a row of buttons for a menu control, and number (min/max/step/default) a number box. minCols hides a field unless Columns is at least that.",
+  "_formats_note": "A template with a \"formats\" list only exists in those sizes; the panel marks the others as missing.",
+  "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in."
 }

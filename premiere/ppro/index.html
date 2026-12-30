@@ -84,6 +84,7 @@ body{margin:0;background:var(--base);color:var(--text);font:13px var(--sans);ove
 .update small{color:var(--dim);font-weight:400}
 .update button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:var(--signal);color:#fff;font:500 12px var(--sans);cursor:pointer;white-space:nowrap}
 .update button.quiet{background:transparent;color:var(--dim);border-color:transparent}
+#fields [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -185,15 +186,22 @@ function render() {
   $('#picks').innerHTML = st.templates.filter(x => (x.folder || 'Templates') === curG).map(x => `<button type="button" class="pick" data-tpl="${esc(x.id)}" aria-pressed="${x.id === t.id}">${x.thumb ? `<img src="../${esc(x.thumb)}" alt="" onerror="this.className='none'">` : ''}<b>${esc(x.title || x.name)}</b><small>${esc(x.sub || '')}</small></button>`).join('');
   $$('#picks [data-tpl]').forEach(b => b.onclick = () => { keep(); S.tpl = b.dataset.tpl; store.set('tpl', S.tpl); render(); });
   $('#tplName').textContent = t.name; $('#tplUse').textContent = '';
-  const note = $('#tplNote'); note.hidden = !(t.note || t.ae); $('#tplNoteText').innerHTML = t.note ? t.note.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') : ''; $('#toAE').hidden = !t.ae;
+  const note = $('#tplNote'); note.hidden = !(t.note || t.ae); $('#tplNoteText').innerHTML = t.note ? t.note.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') : ''; $('#toAE').hidden = !(t.ae || t.link); $('#toAE').textContent = t.link ? 'Edit in After Effects' : 'Send to After Effects';
+  $('#toAE').title = t.link ? 'Places a linked After Effects version at the playhead, with these settings, a clip for every cell and a hold for every step.' : 'Writes this template and its text to a hand-off file; the Nscale panel in After Effects picks it up and is ready to add it to your comp.';
   if (S.shown !== t.id) {   // only rebuild the text boxes when the template changes, so typing is never interrupted
     const vals = S.values[t.id] || {};
     $('#fields').innerHTML = t.fields.map((f, i) => {
       const v = vals[f.param] !== undefined ? vals[f.param] : (f.default !== undefined ? f.default : '');
       if (f.type === 'checkbox') return `<div class="field row"><label for="f${i}">${esc(f.label)}</label><input type="checkbox" id="f${i}" data-param="${esc(f.param)}" data-type="checkbox" ${v === true || v === 'true' ? 'checked' : ''}></div>`;
+      if (f.type === 'choice') return `<div class="field"><label>${esc(f.label)}</label><div class="seg" data-choice="${esc(f.param)}">${f.options.map(o => `<button type="button" data-v="${o}" aria-pressed="${+v === o}">${o}</button>`).join('')}</div><input type="hidden" id="f${i}" data-param="${esc(f.param)}" data-type="choice" value="${esc(String(v))}"></div>`;
+      if (f.type === 'number') return `<div class="field"><label for="f${i}">${esc(f.label)}</label><input type="number" id="f${i}" data-param="${esc(f.param)}" data-type="number" min="${f.min ?? 0}" max="${f.max ?? 100}" step="${f.step ?? 0.1}" value="${esc(String(v))}"></div>`;
       if (f.type === 'slider') return `<div class="field"><label for="f${i}">${esc(f.label)}<i id="f${i}v">${esc(String(v))}</i></label><input type="range" id="f${i}" data-param="${esc(f.param)}" data-type="slider" min="${f.min ?? 0}" max="${f.max ?? 100}" step="1" value="${esc(String(v))}"></div>`;
       return `<div class="field"><label for="f${i}">${esc(f.label)}${f.optional ? '<i>optional</i>' : ''}</label><input id="f${i}" data-param="${esc(f.param)}" placeholder="${esc(f.placeholder || '')}" value="${esc(v)}" autocomplete="off"></div>`;
     }).join('');
+    const fits = () => $$('#fields [data-choice]').forEach(el => {   // rows only for the columns in use
+      const f = t.fields.find(x => x.param === el.dataset.choice), cols = $('#fields input[data-param="Columns"]'); if (f.minCols && cols) el.parentElement.hidden = +cols.value < f.minCols; });
+    $$('#fields [data-choice] button').forEach(b => b.onclick = () => { const el = b.parentElement, inp = el.parentElement.querySelector('input'); inp.value = b.dataset.v; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); keep(); fits(); });
+    fits();
     $$('#fields input').forEach(inp => {
       inp.oninput = () => { keep(); const o = $('#' + inp.id + 'v'); if (o) o.textContent = inp.value; };
       inp.onchange = keep;
@@ -212,7 +220,7 @@ function render() {
   $('#folder').textContent = st.folder || 'Not found. Reinstall the panel, or Choose a folder.';
   $('#found').innerHTML = !st.found ? '' : st.templates.map(x => esc(x.name) + ': ' + st.formats.map(f => `<span class="${has(x.id, f.id) ? 'ok' : 'no'}">${has(x.id, f.id) ? '✓' : '✗'} ${esc(f.label)}</span>`).join(' ')).join('<br>');
 }
-function keep() { const t = tpl(), v = {}; $$('#fields input').forEach(i => v[i.dataset.param] = i.dataset.type === 'checkbox' ? i.checked : i.dataset.type === 'slider' ? Number(i.value) : i.value); S.values[t.id] = v; store.set('values', S.values); }
+function keep() { const t = tpl(), v = {}; $$('#fields input').forEach(i => v[i.dataset.param] = i.dataset.type === 'checkbox' ? i.checked : /slider|choice|number/.test(i.dataset.type || '') ? Number(i.value) : i.value); S.values[t.id] = v; store.set('values', S.values); }
 function values() { keep(); return S.values[tpl().id] || {}; }
 
 function load(then) {
@@ -240,7 +248,7 @@ $('#add').onclick = () => {
   const t = tpl(), v = values(), first = t.fields[0];
   // check the sequence again first, so Auto follows the sequence that's open now
   load(() => bridge.run('add', { id: t.id, format: S.format, values: v, track: S.track, folder: S.folder },
-    `${t.name} · ${fmtLabel(format())} added at the playhead on ${S.track ? 'V' + S.track : 'the first free track'}${v[first.param] ? ': “' + v[first.param].slice(0, 40) + '”' : ''}`));
+    `${t.name} · ${fmtLabel(format())} added at the playhead on ${S.track ? 'V' + S.track : 'the first free track'}${v[first.param] && !first.type ? ': “' + v[first.param].slice(0, 40) + '”' : ''}`));
 };
 $('#update').onclick = () => { const t = tpl(), v = values(); load(() => bridge.run('update', { id: t.id, format: S.format, values: v, folder: S.folder }, `Puts this text on the selected ${t.name} clips, and swaps any selected Nscale clip to ${fmtLabel(format())}`)); };
 $('#matchAll').onclick = () => load(() => bridge.run('matchAll', { format: S.format, folder: S.folder }, `Swaps every Nscale clip in the open sequence to ${fmtLabel(format())}, keeping its place, length and text`));
@@ -250,7 +258,8 @@ $('#read').onclick = () => bridge.run('read', {}, 'Copies the text from the sele
 // Send to After Effects: the AE template id comes from the entry's "ae" map, keyed by the format in use
 const AE_FMT = { '16x9': '1920', '16x9 4K': '4K', '1x1': '1080', '4x5': '4x5', '9x16': '9x16' };
 $('#toAE').onclick = () => {
-  const t = tpl(); if (!t || !t.ae) return; keep();
+  const t = tpl(); if (!t || !(t.ae || t.link)) return; keep();
+  if (t.link) { bridge.run('edit', { id: t.id, values: S.values[t.id] || {}, track: S.track }, 'Places a linked After Effects version at the playhead.'); return; }
   const id = String(t.ae).replace('{format}', AE_FMT[format()] || '1920');
   bridge.run('handoff', { template: id, fields: S.values[t.id] || {} }, 'Hands the text to the After Effects panel.', (k, body) => {
     if (k === 'OK') status('Ready in After Effects. Now right-click the clip \u203a Replace With After Effects Composition; in AE the Nscale panel opens on this lower third \u2014 press Add to open comp.', 'ok');

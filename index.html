@@ -1616,6 +1616,12 @@ function checkHandoff() {
     if (k !== 'HANDOFF') return;
     let h = null; try { h = JSON.parse(body); } catch (e) { return; }
     const t = h && tplById(h.template); if (!t) { status('Premiere sent \u201c' + (h && h.template) + '\u201d but this panel has no such template.', 'warn'); return; }
+    if (t.kind === 'split') {   // a linked split screen: its settings, matched by control name; the clips are chosen here
+      const vals = SO.values[t.id] = {}, L = h.byLayer || {}; t.fields.forEach(f => { const k = f.layer || f.name; if (L[k] !== undefined) vals[f.name] = L[k]; });
+      SO.split = SO.split || {}; SO.split[t.id] = { size: SPLIT_SIZES.some(x => x[0] === h.size) ? h.size : 'match', media: {} }; SO.tplId = t.id; SO.folderId = t.folderId; saveSO();
+      $$('.tab').forEach(x => { if (x.dataset.tab === 'social') x.click(); });
+      status('From Premiere: ' + t.name + '. Open its comp, choose your clips and press Update selected.', 'ok'); return;
+    }
     SO.tplId = t.id; SO.values[t.id] = Object.assign({}, SO.values[t.id] || {}, h.fields || {}); SO.light = true; SO.dark = false; saveSO();
     $$('.tab').forEach(x => { if (x.dataset.tab === 'social') x.click(); });
     status('From Premiere: ' + t.name + '. Select the clip in your comp and press Add to open comp.', 'ok');

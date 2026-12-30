@@ -128,5 +128,13 @@ Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`).
 - To change the rig: edit the approved working copy in `~/Documents/nscale-motion-work/split-screens`, make the panel version
   from it, and copy that to `assets/split-screens.aep`. Keep `split-media` beside it so the placeholder links hold.
 
-Premiere: placeholders must be images or video (solids can't be swapped), and a swapped clip starts where its layer starts in
-the template. It ignores time remapping, so step timing has to be fixed in a mogrt.
+### In Premiere
+
+- Placeholders must be images or video (solids can't be swapped), and a swapped clip starts where its layer starts in the
+  template. Premiere ignores time remapping, so the "one by one" templates have fixed step timing and layout.
+- `scripts/nscale_split_to_mogrt.jsx` builds and exports the 28 mogrts from a copy of `assets/split-screens.aep`. Run it, save,
+  then run it again until it says all done. It writes into `premiere/Mogrts`.
+- `premiere/templates.json`: `media`, `span`, `length` and `link` are explained in its `_split_note`. If the fixed step
+  timing in the exporter changes, change `length.base` too.
+- `premiere/split-screens/` is a copy of `assets/split-screens.aep` and its clips, for Edit in After Effects. **Update both
+  together.**
