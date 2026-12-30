@@ -1,5 +1,5 @@
 {
-  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds). 'place: layers' makes Add to open comp copy the comp's layers in (above the selected layer) instead of nesting a precomp.",
+  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds). 'place: layers' makes Add to open comp copy the comp's layers in (above the selected layer) instead of nesting a precomp. 'type: choice' is a row of buttons from 'options'. 'kind: split' is a split screen: the panel adds the size, the clips and Update selected, and sets the comp length; 'split.zoom' marks the two grid zooms. 'project' names a separate template project to import instead of templates.aep; 'projectName' names its folder in the editor's project.",
   "folders": [
     {
       "id": "data-centres",
@@ -1039,6 +1039,468 @@
               "sub": "16:9 4K · faded dark box",
               "thumb": "assets/thumbs/lower-third-4K-box.png",
               "place": "layers"
+            }
+          ]
+        },
+        {
+          "id": "split-screens",
+          "name": "Split screens",
+          "templates": [
+            {
+              "id": "split-mosaic",
+              "name": "Split screen mosaic",
+              "title": "Mosaic",
+              "sub": "grid lines",
+              "use": "Screens in a grid with lines and corner marks. Add them one by one, or open on the finished layout.",
+              "comp": "split screen · mosaic",
+              "kind": "split",
+              "size": "any",
+              "dark": false,
+              "fields": [
+                {
+                  "name": "Columns",
+                  "layer": "Columns",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column A",
+                  "layer": "Col A Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Rows in column B",
+                  "layer": "Col B Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column C",
+                  "layer": "Col C Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Add screens one by one",
+                  "layer": "Auto Sequence",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Hold 1 (s)",
+                  "layer": "Hold 1 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.9,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Hold 2 (s)",
+                  "layer": "Hold 2 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.6,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Hold 3 (s)",
+                  "layer": "Hold 3 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.6,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Final Hold (s)",
+                  "layer": "Final Hold (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.4,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Outer border",
+                  "layer": "Outer Border",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Start clips on reveal",
+                  "layer": "Start clips on reveal",
+                  "type": "checkbox",
+                  "default": true
+                }
+              ],
+              "built": true,
+              "thumb": "assets/thumbs/split-mosaic.png",
+              "project": "assets/split-screens.aep",
+              "projectName": "split screens"
+            },
+            {
+              "id": "split-no-border",
+              "name": "Split screen no border",
+              "title": "No border",
+              "sub": "no lines",
+              "use": "Screens edge to edge, no lines.",
+              "comp": "split screen · no border",
+              "kind": "split",
+              "size": "any",
+              "dark": false,
+              "fields": [
+                {
+                  "name": "Columns",
+                  "layer": "Columns",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column A",
+                  "layer": "Col A Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Rows in column B",
+                  "layer": "Col B Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column C",
+                  "layer": "Col C Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Add screens one by one",
+                  "layer": "Auto Sequence",
+                  "type": "checkbox",
+                  "default": true
+                },
+                {
+                  "name": "Hold 1 (s)",
+                  "layer": "Hold 1 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.9,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Hold 2 (s)",
+                  "layer": "Hold 2 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.6,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Hold 3 (s)",
+                  "layer": "Hold 3 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.6,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Final Hold (s)",
+                  "layer": "Final Hold (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.4,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Start clips on reveal",
+                  "layer": "Start clips on reveal",
+                  "type": "checkbox",
+                  "default": true
+                }
+              ],
+              "built": true,
+              "thumb": "assets/thumbs/split-no-border.png",
+              "project": "assets/split-screens.aep",
+              "projectName": "split screens"
+            },
+            {
+              "id": "split-grid-in",
+              "name": "Split screen grid zoom in",
+              "title": "Grid zoom in",
+              "sub": "grid to one screen",
+              "use": "Opens on the grid, then moves into one screen.",
+              "comp": "split screen · grid zoom in",
+              "kind": "split",
+              "size": "any",
+              "dark": false,
+              "fields": [
+                {
+                  "name": "Columns",
+                  "layer": "Columns",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column A",
+                  "layer": "Col A Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column B",
+                  "layer": "Col B Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 3
+                },
+                {
+                  "name": "Rows in column C",
+                  "layer": "Col C Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 3
+                },
+                {
+                  "name": "Zoom into · column",
+                  "layer": "Zoom Column",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Zoom into · row",
+                  "layer": "Zoom Row",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Hold 1 (s)",
+                  "layer": "Hold 1 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.9,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Final Hold (s)",
+                  "layer": "Final Hold (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 3,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Start clips on reveal",
+                  "layer": "Start clips on reveal",
+                  "type": "checkbox",
+                  "default": true
+                }
+              ],
+              "built": true,
+              "thumb": "assets/thumbs/split-grid-in.png",
+              "split": {
+                "zoom": "in"
+              },
+              "project": "assets/split-screens.aep",
+              "projectName": "split screens"
+            },
+            {
+              "id": "split-grid-out",
+              "name": "Split screen grid zoom out",
+              "title": "Grid zoom out",
+              "sub": "one screen to grid",
+              "use": "Opens on one screen, then pulls back to the grid.",
+              "comp": "split screen · grid zoom out",
+              "kind": "split",
+              "size": "any",
+              "dark": false,
+              "fields": [
+                {
+                  "name": "Columns",
+                  "layer": "Columns",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column A",
+                  "layer": "Col A Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Rows in column B",
+                  "layer": "Col B Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Rows in column C",
+                  "layer": "Col C Rows",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 1
+                },
+                {
+                  "name": "Start on · column",
+                  "layer": "Zoom Column",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Start on · row",
+                  "layer": "Zoom Row",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "default": 2
+                },
+                {
+                  "name": "Hold 1 (s)",
+                  "layer": "Hold 1 (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 1.9,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Final Hold (s)",
+                  "layer": "Final Hold (s)",
+                  "type": "number",
+                  "min": 0,
+                  "max": 60,
+                  "step": 0.1,
+                  "default": 3,
+                  "hint": "seconds"
+                },
+                {
+                  "name": "Start clips on reveal",
+                  "layer": "Start clips on reveal",
+                  "type": "checkbox",
+                  "default": true
+                }
+              ],
+              "built": true,
+              "thumb": "assets/thumbs/split-grid-out.png",
+              "split": {
+                "zoom": "out"
+              },
+              "project": "assets/split-screens.aep",
+              "projectName": "split screens"
             }
           ]
         }

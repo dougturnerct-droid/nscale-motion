@@ -19,6 +19,12 @@ After Effects panel 2.10.0 · Premiere panel 1.7.0
   formats, with Name / Role / Role 2 / Accent / Position and Box opacity. The blurred box is After Effects
   only (a mogrt can't blur what's beneath it); Premiere gets a flat midnight box at 40%.
 - dev/export-lower-third-variants.jsx renders every lower third in both accents.
+- Templates tab: a Video › Split screens folder with Mosaic, No border, Grid zoom in and Grid zoom out.
+  Choose columns, rows, holds and size, put a clip in each cell (from the Project panel or a file) and pick
+  where each clip starts. Clips start when their cell opens. The comp length is set from the holds. Get from
+  selected and Update selected change a split screen that's already in a comp.
+- Split screens come from their own small project (assets/split-screens.aep), so adding one doesn't import
+  every other template. A failed "Add to open comp" no longer leaves the imported templates behind.
 - TEMPLATES.md: how templates, the catalogue and the event pipeline work.
 
 ## 2.9.0 — 8 Dec 2026

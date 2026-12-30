@@ -108,3 +108,25 @@ a rendered .mov, or a mogrt can't: an adjustment layer only sees layers in its o
 **Premiere gets the flat version.** `scripts/nscale_lower_third_to_mogrt.jsx` exports every `lower-third_*` comp as
 `Nscale - Lower third[ box] - <format>.mogrt` with Name / Role / Role 2 / Accent / Position (+ Box opacity on the box,
 set to 40, Blur off). The blurred box is After Effects only; editors who want that look send the clip to AE.
+
+## Split screens (`kind: split`)
+
+Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`). The catalogue entries point there with
+`"project"`, and `"projectName"` names the folder the comps land in. Their placeholder clips are `assets/split-media/`.
+
+- **Settings** are effects on `Theme · controls`: Columns, Col A/B/C Rows, Auto Sequence (add screens one by one),
+  Hold 1 to 3 (time on 1, 2 and 3 columns; 0 skips the step), Final Hold, Start clips on reveal.
+- **Clips** are the layers `Media A1` to `Media C3` (column A to C, row 1 to 3). Each one scales to fill its cell; moving the
+  layer reframes it and can't leave a gap. `Clip in (s)` on the layer is where in the footage it starts. A clip that's too
+  short holds its last frame.
+- **`MOSAIC_CONTROLLER`** works everything out from the settings. Don't edit it. `_T A1` etc. are when each cell opens, `_A`
+  when the last layout lands, `_X` when the exit starts.
+- The rig follows its comp size, so there's one comp per style, not one per format.
+- **Always add it as a precomp, never `place: layers`:** its timing reads its own comp's time and length.
+- `splitApply` in `jsx/host.jsx` sets the size, the clips and the comp length. `splitPlan` in `index.html` decides which
+  fields and cells the form shows.
+- To change the rig: edit the approved working copy in `~/Documents/nscale-motion-work/split-screens`, make the panel version
+  from it, and copy that to `assets/split-screens.aep`. Keep `split-media` beside it so the placeholder links hold.
+
+Premiere: placeholders must be images or video (solids can't be swapped), and a swapped clip starts where its layer starts in
+the template. It ignores time remapping, so step timing has to be fixed in a mogrt.

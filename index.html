@@ -252,6 +252,9 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .sw2 input{width:100%;min-width:0;border:0;background:none;color:var(--text);font:400 11px var(--mono);padding:0;outline:none;text-transform:uppercase}
 .empty{font:400 12px var(--sans);color:var(--dim);padding:8px 2px;line-height:1.45}
 textarea.field.tall{height:180px}
+.spmap{display:flex;gap:3px;height:92px;width:164px;margin:0 auto}.spmap div{flex:1;display:flex;flex-direction:column;gap:3px}.spmap span{flex:1;display:grid;place-items:center;border-radius:4px;background:var(--s1);border:1px solid var(--line);color:var(--dim);font:500 11px var(--mono)}.spmap span.on{background:var(--s3);color:var(--text)}
+.spclip{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.spclip b{font:500 12px var(--mono);width:20px}.spclip code{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 11.5px var(--mono);color:var(--muted)}.spclip .btn{height:26px;padding:0 8px;font-size:11px}.spclip label{color:var(--dim);font-size:11px;white-space:nowrap}.spclip .field{width:50px;height:26px;padding:0 5px;display:inline-block}
+#tab-social [hidden]{display:none!important}
 .sfields{display:flex;flex-direction:column;gap:10px}.sfields .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
 textarea.field.short{height:62px;resize:none}
 .pxin{display:flex;align-items:center;gap:6px;flex:none;color:var(--dim)}.sw .pxin input.field{appearance:auto;width:64px;height:28px;border-radius:7px;background:var(--base);padding:0 6px;text-align:right}.sw .pxin input.field::after{content:none}
@@ -669,7 +672,7 @@ const bridge = {
       const kind = res.slice(0, res.indexOf(':')), body = res.slice(res.indexOf(':') + 1);
       if (kind === 'WARN' || res === 'EvalScript error.') status(body || 'Something went wrong in After Effects.', 'warn');
       else if (kind === 'STEP') { const [k, m] = body.split('|'); lastStep = k; store.set('step', k); renderSteps($('#steps'), k, applyStep); if (typeof renderHome === 'function') renderHome(); status(m, 'ok'); }
-      else if (!['PATH', 'SENT', 'THEME', 'NOTES', 'COMP', 'CURVE', 'TEMPLATES', 'SOCIAL'].includes(kind)) status(body, 'ok');
+      else if (!['PATH', 'SENT', 'THEME', 'NOTES', 'COMP', 'CURVE', 'TEMPLATES', 'SOCIAL', 'SPLIT'].includes(kind)) status(body, 'ok');
       if (done) done(kind, body);
     });
   }
@@ -1264,8 +1267,86 @@ fetch('assets/templates.json').then(r => { if (!r.ok) throw new Error('HTTP ' + 
   .then(j => { try { catLoaded(j); } catch (e) { $('#tHint').textContent = 'panel error: ' + e.message; } })
   .catch(e => { $('#tHint').textContent = e.message; });
 
+/* ---------- split screens: the form, the cell map and the clips ---------- */
+const SPLIT_CELLS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
+const SPLIT_SIZES = [['match', 'Match comp'], ['1920x1080', '16:9'], ['3840x2160', '4K'], ['1080x1080', '1:1'], ['1080x1350', '4:5'], ['1080x1920', '9:16']];
+const splitState = t => { SO.split = SO.split || {}; return (SO.split[t.id] = SO.split[t.id] || { size: 'match', media: {} }); };
+// What the settings add up to: the layouts it passes through, the cells that will show, which fields matter, the length
+function splitPlan(t) {
+  const F = {}; t.fields.forEach(f => { F[f.layer || f.name] = fieldVal(t, f); });
+  const num = k => Number(F[k]) || 0, clamp3 = n => Math.max(1, Math.min(3, Math.round(n) || 1));
+  const cols = clamp3(num('Columns')), rows = [clamp3(num('Col A Rows')), cols > 1 ? clamp3(num('Col B Rows')) : 1, cols > 2 ? clamp3(num('Col C Rows')) : 1];
+  const zoom = (t.split || {}).zoom || '', build = !zoom && (F['Auto Sequence'] === true || F['Auto Sequence'] === 'true');
+  const plain = rows.every(r => r === 1), last = { cols, rows };
+  let steps = [];   // the layouts shown before the final one, each with its hold
+  if (build) steps = (plain ? [1, 2, 3].slice(0, cols - 1) : cols === 1 ? [1] : [1, 2, 3]).map(n => ({ cols: n, rows: [1, 1, 1], hold: 'Hold ' + n + ' (s)' }));
+  const shown = steps.filter(s => num(s.hold) > 0).concat([last]), cells = [];
+  SPLIT_CELLS.forEach(c => { const k = 'ABC'.indexOf(c[0]), r = Number(c[1]); if (shown.some(s => k < s.cols && r <= s.rows[k])) cells.push(c); });
+  const send = Object.assign({}, F, { 'Col B Rows': rows[1], 'Col C Rows': rows[2] });
+  if (build) [1, 2, 3].forEach(n => { if (!steps.some(s => s.hold === `Hold ${n} (s)`)) send[`Hold ${n} (s)`] = 0; });
+  if (zoom) { send['Zoom Column'] = Math.min(cols, clamp3(num('Zoom Column'))); send['Zoom Row'] = Math.min(rows[send['Zoom Column'] - 1], clamp3(num('Zoom Row'))); }
+  const T = 0.7, moves = zoom ? [num('Hold 1 (s)')] : shown.slice(0, -1).map(s => num(s.hold));
+  const length = 2 * T + moves.reduce((a, h) => a + h + T, 0) + num('Final Hold (s)');
+  const hide = { 'Col B Rows': cols < 2, 'Col C Rows': cols < 3, 'Zoom Row': zoom && rows[send['Zoom Column'] - 1] < 2, 'Zoom Column': zoom && cols < 2 };
+  [1, 2, 3].forEach(n => { hide[`Hold ${n} (s)`] = !(zoom ? n === 1 : steps.some(s => s.hold === `Hold ${n} (s)`)); });
+  const label = { 'Hold 1 (s)': zoom === 'in' ? 'Hold on the grid' : zoom === 'out' ? 'Hold on one screen' : 'Hold on 1 column', 'Hold 2 (s)': 'Hold on 2 columns', 'Hold 3 (s)': 'Hold on 3 columns', 'Final Hold (s)': build || zoom ? 'Final hold' : 'Hold' };
+  const hint = { 'Hold 2 (s)': 'seconds · 0 skips this step', 'Hold 3 (s)': 'seconds · 0 skips this step', 'Hold 1 (s)': zoom ? 'seconds' : 'seconds · 0 skips this step' };
+  const max = { 'Zoom Column': cols, 'Zoom Row': rows[(send['Zoom Column'] || 1) - 1] };
+  return { cols, rows, cells, send, length, hide, label, hint, max };
+}
+function splitHtml(t) {
+  const P = splitPlan(t), S1 = splitState(t), has = c => S1.media[c] && S1.media[c].name;
+  const map = Array.from({ length: P.cols }, (_, k) => `<div>${Array.from({ length: P.rows[k] }, (_, r) => { const c = 'ABC'[k] + (r + 1); return `<span class="${has(c) ? 'on' : ''}">${c}</span>`; }).join('')}</div>`).join('');
+  const extra = P.cells.filter(c => !('ABC'.indexOf(c[0]) < P.cols && Number(c[1]) <= P.rows['ABC'.indexOf(c[0])]));
+  return `<div><div class="flabel">Size</div><div class="seg" id="spSize">${SPLIT_SIZES.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <div class="spmap" aria-hidden="true">${map}</div>
+    <div><div class="flabel">Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen${extra.length ? ' · ' + extra.join(', ') + ' shows on the way' : ''}</div>
+      <button type="button" class="btn" id="spFill" style="width:100%" title="Puts the clips highlighted in the Project panel into the cells, in order. With more than one cell to fill, empty cells go first.">Use the clips selected in the Project panel</button></div>
+    ${P.cells.map(c => { const m = S1.media[c] || {}; return `<div class="spclip" data-cell="${c}"><b>${c}</b><code title="${esc(m.path || m.name || '')}">${esc(m.name || 'Placeholder')}</code>
+      <button type="button" class="btn" data-act="sel" title="Use the clip selected in the Project panel">Selected</button><button type="button" class="btn" data-act="file" title="Choose a file">File…</button>
+      <label title="Where in the clip to start, in seconds">from <input class="field" type="number" min="0" step="0.1" value="${esc(String(m.start || 0))}" ${m.name ? '' : 'disabled'} aria-label="${c}: start from, seconds"> s</label>
+      <button type="button" class="btn" data-act="clear" ${m.name ? '' : 'disabled'} title="Clear this cell" aria-label="Clear ${c}">✕</button></div>`; }).join('')}
+    <div class="flabel" id="spLen">Length ${f2(P.length)} s, set for you · clips go in without sound</div>
+    <div class="row"><button type="button" class="btn" id="spRead" title="Loads the settings and clips of the split screen selected in the timeline">Get from selected</button><button type="button" class="btn" id="spUpdate" title="Changes the split screen selected in the timeline to these settings">Update selected</button></div>`;
+}
+function splitBind(t) {
+  const S1 = splitState(t), again = () => { saveSO(); renderSocial(); };
+  segBind($('#spSize'), () => S1.size, v => { S1.size = v; again(); });
+  const picked = cb => bridge.run('splitSelected', {}, 'Uses the clips selected in the Project panel.', (k, body) => { if (k !== 'SPLIT') return; const items = JSON.parse(body).items; cb(items); again(); });
+  const put = (c, it) => { S1.media[c] = { id: it.id || 0, name: it.name, path: it.path || '', start: 0 }; };
+  $('#spFill').onclick = () => picked(items => {
+    const cells = splitPlan(t).cells, empty = cells.filter(c => !(S1.media[c] && S1.media[c].name)), into = empty.length ? empty : cells, n = Math.min(into.length, items.length);
+    into.slice(0, n).forEach((c, i) => put(c, items[i]));
+    status(`${n} clip${n === 1 ? '' : 's'} placed${items.length > n ? `, ${items.length - n} left over` : ''}.`, 'ok');
+  });
+  $$('#tFields .spclip').forEach(row => {
+    const c = row.dataset.cell, act = a => row.querySelector(`[data-act="${a}"]`);
+    act('sel').onclick = () => picked(items => { put(c, items[0]); status(`${c}: ${items[0].name}`, 'ok'); });
+    act('file').onclick = () => bridge.run('chooseFile', { title: 'Choose a clip for ' + c }, 'Opens a file picker in After Effects.', (k, body) => { if (k !== 'PATH') return; put(c, { name: body.split('/').pop(), path: body }); again(); status(`${c}: ${S1.media[c].name}`, 'ok'); });
+    act('clear').onclick = () => { delete S1.media[c]; again(); };
+    row.querySelector('input').onchange = e => { if (S1.media[c]) { S1.media[c].start = Math.max(0, Number(e.target.value) || 0); saveSO(); } };
+  });
+  $('#spRead').onclick = () => bridge.run('splitRead', {}, 'Reads the split screen selected in the timeline.', (k, body) => {
+    if (k !== 'SPLIT') return; const r = JSON.parse(body), tt = tplById(r.tplId);
+    if (!tt || tt.kind !== 'split') { status('That split screen wasn’t made by this panel, so its style isn’t known.', 'warn'); return; }
+    const vals = SO.values[tt.id] = {}; tt.fields.forEach(f => { const v = r.fields[f.layer || f.name]; if (v !== undefined) vals[f.name] = f.type === 'checkbox' ? !!v : v; });
+    const size = `${r.w}x${r.h}`; SO.split = SO.split || {}; SO.split[tt.id] = { size: SPLIT_SIZES.some(s => s[0] === size) ? size : 'match', media: r.media };
+    SO.tplId = tt.id; SO.folderId = tt.folderId; again(); status('Loaded from ' + r.name + '.', 'ok');
+  });
+  $('#spUpdate').onclick = () => bridge.run('splitUpdate', { root: EXT_ROOT, job: soJob() }, 'Updates the split screen selected in the timeline.');
+}
+// what the host needs on top of the usual job
+function splitJob(t, job) {
+  const P = splitPlan(t), S1 = splitState(t), media = {}, wh = S1.size.split('x');
+  P.cells.forEach(c => { if (S1.media[c] && S1.media[c].name) media[c] = S1.media[c]; });
+  job.fields = P.send; job.label = t.title + ' ' + P.cells.length + ' screens';
+  job.split = { match: S1.size === 'match', w: S1.size === 'match' ? 0 : Number(wh[0]), h: S1.size === 'match' ? 0 : Number(wh[1]), media };
+  return job;
+}
+
 function renderSocial() {
   const t = tpl(); if (!t) return;
+  const isSplit = t.kind === 'split', P = isSplit ? splitPlan(t) : null;
   if (!SO.folderId || !catFolders().some(f => f.id === SO.folderId)) SO.folderId = t.folderId;
   // folder picker + template buttons
   $('#tFolder').innerHTML = catFolders().map(f => `<button type="button" data-f="${esc(f.id)}" aria-pressed="${f.id === SO.folderId}">${esc(f.name)}</button>`).join('');
@@ -1276,18 +1357,24 @@ function renderSocial() {
   // the form
   $('#tName').textContent = t.name; $('#tComp').textContent = t.comp + (t.built === false ? ' · comp not built yet' : '');
   const vals = tplVals(t);
-  $('#tFields').innerHTML = t.fields.map((f, i) => {
-    const v = fieldVal(t, f), id = 'tf' + i, lab = esc(f.name) + (f.hint ? ' · ' + esc(f.hint) : '');
+  $('#tFields').innerHTML = (t.fields.map((f, i) => {
+    const key = f.layer || f.name; if (P && P.hide[key]) return '';
+    const hint = (P && P.hint[key]) || f.hint, v = fieldVal(t, f), id = 'tf' + i, lab = esc((P && P.label[key]) || f.name) + (hint ? ' · ' + esc(hint) : '');
+    if (f.type === 'choice') return `<div><div class="flabel">${lab}</div><div class="seg" data-choice="${esc(f.name)}">${f.options.filter(o => !(P && P.max[key]) || o <= P.max[key]).map(o => `<button type="button" data-v="${o}">${o}</button>`).join('')}</div></div>`;
     if (f.type === 'checkbox') return `<label class="sw" style="margin:4px 0">${esc(f.name)} <input type="checkbox" id="${id}" data-f="${esc(f.name)}" data-type="checkbox" ${v === true || v === 'true' ? 'checked' : ''}></label>`;
     if (f.type === 'number') return `<div><div class="flabel">${lab}</div><input class="field" type="number" id="${id}" data-f="${esc(f.name)}" data-type="number" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 1}" value="${esc(String(v))}"></div>`;
     if (f.type === 'slider') return `<div><div class="flabel">${lab}</div><div class="fnum"><input type="range" id="${id}" data-f="${esc(f.name)}" data-type="${f.type}" min="${f.min ?? 0}" max="${f.max ?? 100}" step="${f.step ?? 1}" value="${esc(String(v))}"><output for="${id}">${esc(String(v))}</output></div></div>`;
     if (f.multiline) return `<div><div class="flabel">${lab}</div><textarea class="field short" id="${id}" data-f="${esc(f.name)}" placeholder="${esc(f.placeholder || '')}">${esc(String(v))}</textarea></div>`;
     return `<div><div class="flabel">${lab}</div><input class="field" id="${id}" data-f="${esc(f.name)}" placeholder="${esc(f.placeholder || '')}" value="${esc(String(v))}" autocomplete="off"></div>`;
-  }).join('') || '<div class="flabel">No fields: this template renders as-is.</div>';
+  }).join('') || '<div class="flabel">No fields: this template renders as-is.</div>') + (isSplit ? splitHtml(t) : '');
   $$('#tFields [data-f]').forEach(inp => {
     const upd = () => { vals[inp.dataset.f] = inp.dataset.type === 'checkbox' ? inp.checked : (inp.dataset.type ? Number(inp.value) : inp.value); const o = inp.parentElement.querySelector('output'); if (o) o.textContent = inp.value; saveSO(); soLabel(); };
-    inp.oninput = upd; inp.onchange = upd;
+    inp.oninput = upd; inp.onchange = isSplit ? () => { upd(); renderSocial(); } : upd;   // a split screen's other fields depend on it
   });
+  $$('#tFields [data-choice]').forEach(el => segBind(el, () => { const f = t.fields.find(x => x.name === el.dataset.choice), k = f.layer || f.name; return P && P.max[k] ? P.send[k] : fieldVal(t, f); }, v => { vals[el.dataset.choice] = Number(v); saveSO(); renderSocial(); }));
+  if (isSplit) splitBind(t);
+  // split screens are placed in a comp, not rendered as posts
+  [['#sName', 'div'], ['#sLight', '.card'], ['#sPreview', '.row'], ['#nPull', '.card'], ['#sBatch', '.card'], ['#sFolder', '.card'], ['#sAME', '.btn'], ['#sGo', '.btn']].forEach(([q, up]) => { $(q).closest(up).hidden = isSplit; });
   $('#sName').value = SO.name;
   const isEvent = t.kind === 'event';
   $('#sClearRow').hidden = !isEvent; $('#sDropRow').hidden = !isEvent;
@@ -1321,8 +1408,9 @@ function soJob() {
   const fields = {}, types = {};
   t.fields.forEach(f => { fields[f.layer || f.name] = fieldVal(t, f); types[f.layer || f.name] = f.type || 'text'; });
   const first = t.fields.length ? String(fieldVal(t, t.fields[0])) : t.name;
-  const job = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: SO.name.trim(), label: first.replace(/\s*\n\s*/g, ' '), fields, types, alpha: !!t.alpha, place: t.place || 'precomp' };
+  const job = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: SO.name.trim(), label: first.replace(/\s*\n\s*/g, ' '), fields, types, alpha: !!t.alpha, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
   if (t.kind === 'event') { const v = tplVals(t); job.top = (v['Top line'] || '').trim(); job.hero = (v['Event name'] || '').trim(); job.date = (v['Date chip'] || '').trim(); job.loc = (v['Location chip'] || '').trim(); job.label = job.hero.replace(/\s*\n\s*/g, ' '); }
+  if (t.kind === 'split') splitJob(t, job);
   return job;
 }
 const soFormFilled = () => { const t = tpl(); if (!t) return false; if (!t.fields.length) return true; if (t.kind === 'event') return !!(tplVals(t)['Event name'] || '').trim(); return t.fields.some(f => f.type === 'text' && String(fieldVal(t, f)).trim()); };
@@ -1517,7 +1605,7 @@ async function notionAfterAME(jobs, r) {
   SO.batch = SO.batch.filter(b => !b.notion); saveSO(); renderSocial();
 }
 $('#sInsert').onclick = () => {
-  if (!soFormFilled()) { status('Fill in the template first.', 'warn'); return; }
+  if (tpl().kind !== 'split' && !soFormFilled()) { status('Fill in the template first.', 'warn'); return; }
   const j = soJob();
   bridge.run('socialInsert', { root: EXT_ROOT, templateFile: SO.templateFile, jobs: [j], light: SO.light, dark: SO.dark, clear: SO.clear, minDrop: SO.minDrop }, `Adds ${j.tplName} to the open comp as a precomp`);
 };

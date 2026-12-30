@@ -1854,26 +1854,154 @@ function socialFillGeneric(comp, job, name, notes) {
 function socialSetDark(comp, on) { try { comp.layer("Theme \u00b7 controls").property("ADBE Effect Parade").property("Dark mode").property(1).setValue(on ? 1 : 0); } catch (e) {} }
 
 
+// ---------- Split screens ----------
+// One rig per style in templates.aep. Settings live on "Theme - controls"; the clips are the layers "Media A1" to
+// "Media C3" (column A-C, row 1-3). Each clip is time remapped so it starts when its cell first shows; "Clip in (s)"
+// on the clip picks where in the footage it starts. The rig follows its comp size, so any format works.
+var SPLIT_CELLS = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"];
+function splitLayer(c, name) { for (var i = 1; i <= c.numLayers; i++) if (c.layer(i).name === name) return c.layer(i); return null; }
+function splitIs(c) { return !!(c && c instanceof CompItem && splitLayer(c, "MOSAIC_CONTROLLER") && splitLayer(c, "Theme \u00b7 controls")); }
+function splitFx(L, name) { var f = L.property("ADBE Effect Parade").property(name); return f ? f.property(1) : null; }
+function splitItemInfo(it) {
+    var path = ""; try { if (it instanceof FootageItem && it.mainSource instanceof FileSource && it.mainSource.file) path = it.mainSource.file.fsName; } catch (e) {}
+    return { id: it.id, name: it.name, path: path };
+}
+function splitUsable(it) { return (it instanceof CompItem || it instanceof FootageItem) && it.hasVideo && !splitIs(it); }
+// the clips highlighted in the Project panel, in the order After Effects lists them
+function splitSelected() {
+    var sel = app.project.selection, out = [];
+    for (var i = 0; i < sel.length; i++) if (splitUsable(sel[i])) out.push(splitItemInfo(sel[i]));
+    return out.length ? "SPLIT:" + js({ what: "items", items: out }) : "WARN:Select one or more clips in the Project panel first.";
+}
+function splitFind(m) {
+    var i, it = null;
+    if (m.id) for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === m.id && app.project.item(i).name === m.name && splitUsable(app.project.item(i))) return app.project.item(i);
+    if (!m.path) return null;
+    for (i = 1; i <= app.project.numItems; i++) { it = app.project.item(i); if (it instanceof FootageItem && splitUsable(it) && splitItemInfo(it).path === m.path) return it; }
+    var f = new File(m.path); if (!f.exists) return null;
+    it = app.project.importFile(new ImportOptions(f));
+    return splitUsable(it) ? it : null;
+}
+function splitTimeExpr(cell) {
+    return 'var a=Math.max(0,time-thisComp.layer("MOSAIC_CONTROLLER").effect("_T ' + cell + ' (internal)")(1))+Math.max(0,effect("Clip in (s)")(1));' +
+        'var d=source.duration;d>0?Math.min(a,Math.max(0,d-source.frameDuration)):0;';
+}
+function splitSetMedia(c, media, notes) {
+    for (var k = 0; k < SPLIT_CELLS.length; k++) {
+        var cell = SPLIT_CELLS[k], m = media[cell]; if (!m) continue;
+        var L = splitLayer(c, "Media " + cell); if (!L) { notes.push("no layer Media " + cell); continue; }
+        if (m.name || m.path) {
+            var it = splitFind(m); if (!it) { notes.push(cell + ": couldn't find \u201c" + (m.name || m.path) + "\u201d"); continue; }
+            if (L.source !== it) {
+                try { L.replaceSource(it, false); } catch (e) { notes.push(cell + ": " + e.toString()); continue; }
+                L.name = "Media " + cell;
+            }
+            if (it.duration > 0) {
+                if (!L.timeRemapEnabled && L.canSetTimeRemapEnabled) L.timeRemapEnabled = true;
+                if (L.timeRemapEnabled) L.property("ADBE Time Remapping").expression = splitTimeExpr(cell);
+            }
+            if (L.hasAudio) L.audioEnabled = false;   // up to nine clips at once: sound is added in the edit
+        }
+        var ci = splitFx(L, "Clip in (s)"); if (ci) ci.setValue(Math.max(0, parseFloat(m.start) || 0));
+    }
+}
+function splitResize(c, w, h) {
+    if (!w || !h || (c.width === w && c.height === h)) return;
+    var ow = c.width, oh = c.height, k = Math.min(w, h) / Math.min(ow, oh), i, p, v;
+    c.width = w; c.height = h;
+    var pairs = [[splitLayer(c, "Theme \u00b7 controls"), "Margin"], [splitLayer(c, "MOSAIC_CONTROLLER"), "Line Thickness"], [splitLayer(c, "MOSAIC_CONTROLLER"), "Corner Size"], [splitLayer(c, "MOSAIC_CONTROLLER"), "Gutter"]];
+    for (i = 0; i < pairs.length; i++) { p = splitFx(pairs[i][0], pairs[i][1]); if (p) { var lk = pairs[i][0].locked; pairs[i][0].locked = false; p.setValue(p.valueAtTime(0, true) * k); pairs[i][0].locked = lk; } }
+    for (i = 0; i < SPLIT_CELLS.length; i++) {   // the reframing offset keeps its share of the frame
+        var L = splitLayer(c, "Media " + SPLIT_CELLS[i]); if (!L) continue;
+        p = L.property("ADBE Transform Group").property("ADBE Position"); v = p.valueAtTime(0, true);
+        p.setValue([w / 2 + (v[0] - ow / 2) * k, h / 2 + (v[1] - oh / 2) * k]);
+    }
+}
+// the comp is exactly as long as the settings need: in, holds and moves, final hold, out
+function splitFitLength(c) {
+    var ct = splitLayer(c, "MOSAIC_CONTROLLER"), ui = splitLayer(c, "Theme \u00b7 controls"), tr = splitFx(ui, "Transition (s)").value;
+    var land = splitFx(ct, "_A (internal)").valueAtTime(0, false), d = land + splitFx(ui, "Final Hold (s)").value + tr + c.frameDuration, i, L, lk;
+    d = Math.max(4 * c.frameDuration, Math.round(d / c.frameDuration) * c.frameDuration);
+    c.duration = d;
+    for (i = 1; i <= c.numLayers; i++) { L = c.layer(i); lk = L.locked; L.locked = false; try { L.outPoint = d; } catch (e) {} L.locked = lk; }
+    c.workAreaStart = 0; c.workAreaDuration = d;
+    return d;
+}
+// the placeholder clips ship with the panel; point at those copies if After Effects lost them
+function splitRelink(f) {
+    for (var i = 1; i <= f.numItems; i++) { var it = f.item(i); if (it instanceof FolderItem) { splitRelink(it); continue; }
+        if (it instanceof FootageItem && it.footageMissing && /^Media [ABC][123]$/.test(it.name) && NSM_EXT) { var n = it.name, c = new File(NSM_EXT.fsName + "/assets/split-media/media-" + n.substr(6).toLowerCase() + ".mp4"); if (c.exists) { it.replace(c); it.name = n; } } }
+}
+function splitApply(c, job, target, notes) {
+    var s = job.split || {}, w = s.w, h = s.h;
+    if (s.match && target) { w = target.width; h = target.height; }
+    splitResize(c, w, h);
+    splitSetMedia(c, s.media || {}, notes);
+    c.comment = "nscale-split:" + (job.tplId || "");
+    return splitFitLength(c);
+}
+// the split screen being edited: the open comp, or the one selected in the open comp
+function splitTarget() {
+    var a = app.project.activeItem; if (!(a instanceof CompItem)) return null;
+    if (splitIs(a)) return { comp: a, layer: null };
+    var sel = a.selectedLayers; for (var i = 0; i < sel.length; i++) if (sel[i].source && splitIs(sel[i].source)) return { comp: sel[i].source, layer: sel[i] };
+    return null;
+}
+function splitRead() {
+    var t = splitTarget(); if (!t) return "WARN:Select a split screen in the timeline, or open its comp.";
+    var c = t.comp, ui = splitLayer(c, "Theme \u00b7 controls"), fx = ui.property("ADBE Effect Parade"), f = {}, media = {}, i;
+    for (i = 1; i <= fx.numProperties; i++) f[fx.property(i).name] = fx.property(i).property(1).value;
+    for (i = 0; i < SPLIT_CELLS.length; i++) {
+        var L = splitLayer(c, "Media " + SPLIT_CELLS[i]); if (!L || !L.source || /^Media [ABC][123]$/.test(L.source.name)) continue;
+        var m = splitItemInfo(L.source), ci = splitFx(L, "Clip in (s)"); m.start = ci ? ci.value : 0; media[SPLIT_CELLS[i]] = m;
+    }
+    return "SPLIT:" + js({ what: "read", name: c.name, tplId: String(c.comment).replace(/^nscale-split:/, ""), w: c.width, h: c.height, fields: f, media: media });
+}
+function splitUpdate(p) {
+    var t = splitTarget(); if (!t) return "WARN:Select a split screen in the timeline, or open its comp.";
+    var job = p.job, notes = [], c = t.comp, was = c.duration;
+    if (String(c.comment).indexOf("nscale-split:") === 0 && c.comment !== "nscale-split:" + job.tplId) return "WARN:The selected split screen is a different style. Press Get from selected first, or add this one as new.";
+    app.beginUndoGroup("Nscale: update split screen");
+    try {
+        // the parent layer follows the new length unless it had been trimmed or stretched
+        var L = t.layer, full = L && L.stretch === 100 && !L.timeRemapEnabled && Math.abs(L.outPoint - (L.startTime + was)) < 0.05;
+        socialFillGeneric(c, job, c.name, notes);
+        var d = splitApply(c, job, t.layer ? t.layer.containingComp : null, notes);
+        if (full) L.outPoint = L.startTime + d;
+        return "OK:Updated \u201c" + c.name + "\u201d, " + Math.round(d * 10) / 10 + " s" + (c.usedIn.length > 1 ? " \u00b7 used in " + c.usedIn.length + " comps, all changed" : "") + (notes.length ? " \u00b7 " + notes.join("; ") : "");
+    } catch (e) { return "WARN:Update failed: " + e.toString() + (e.line ? " (line " + e.line + ")" : ""); }
+    finally { app.endUndoGroup(); }
+}
+
 // Add a filled template to the open project as a precomp (and into the active comp at the playhead).
 // The bundled template project is imported once, into a folder called "Nscale templates".
 function socialInsert(p) {
     nsmSetExt(p);
     var job = (p.jobs && p.jobs[0]) || null; if (!job) return "WARN:Nothing to add.";
-    var tplFile = socialTemplateFile(p); if (!tplFile) return "WARN:The template project isn't in this panel (assets/templates.aep).";
-    var FOLDER = "Nscale templates", folder = null, i;
+    // a catalogue entry can name its own small project ("project"), so adding it doesn't bring in every other template
+    var own = job.project && NSM_EXT ? new File(NSM_EXT.fsName + "/" + job.project) : null;
+    if (job.project && !(own && own.exists)) return "WARN:" + job.project + " isn't in this version of the panel.";
+    var tplFile = own || socialTemplateFile(p); if (!tplFile) return "WARN:The template project isn't in this panel (assets/templates.aep).";
+    var FOLDER = own ? "Nscale " + (job.projectName || "templates 2") : "Nscale templates", folder = null, i;
     for (i = 1; i <= app.project.numItems; i++) { var it = app.project.item(i); if (it instanceof FolderItem && it.name === FOLDER) { folder = it; break; } }
+    // brings the template project in as one folder; everything it adds ends up inside that folder
+    function bringIn(name) {
+        var before = {}, k, ni, f; for (k = 1; k <= app.project.numItems; k++) before[app.project.item(k).id] = true;
+        f = app.project.importFile(new ImportOptions(tplFile));
+        if (!(f instanceof FolderItem)) { f = app.project.items.addFolder(name); for (k = app.project.numItems; k >= 1; k--) { ni = app.project.item(k); if (!before[ni.id] && ni !== f && ni.parentFolder === app.project.rootFolder) ni.parentFolder = f; } }
+        f.name = name; if (job.kind === "split") splitRelink(f);
+        return f;
+    }
+    function findIn(f) { for (var k = 1; k <= f.numItems; k++) { var x = f.item(k), y; if (x instanceof CompItem && x.name === job.template) return x; if (x instanceof FolderItem) { y = findIn(x); if (y) return y; } } return null; }
+    var target = app.project.activeItem;   // read before importing: an import can change what is active
     app.beginUndoGroup("Nscale: add " + (job.tplName || job.template));
     try {
-        if (!folder) {
-            var before = {}; for (i = 1; i <= app.project.numItems; i++) before[app.project.item(i).id] = true;
-            var imported = app.project.importFile(new ImportOptions(tplFile));
-            if (imported instanceof FolderItem) { folder = imported; folder.name = FOLDER; }
-            else { folder = app.project.items.addFolder(FOLDER); for (i = 1; i <= app.project.numItems; i++) { var ni = app.project.item(i); if (!before[ni.id] && ni.parentFolder === app.project.rootFolder && ni !== folder) ni.parentFolder = folder; } }
-        }
-        var src = null;
-        for (i = 1; i <= app.project.numItems; i++) { var c = app.project.item(i); if (c instanceof CompItem && c.name === job.template && c.parentFolder === folder) { src = c; break; } }
+        var src = folder ? findIn(folder) : null, fresh = null;
         if (!src) for (i = 1; i <= app.project.numItems; i++) { var c2 = app.project.item(i); if (c2 instanceof CompItem && c2.name === job.template) { src = c2; break; } }
-        if (!src) { app.endUndoGroup(); return "WARN:No comp called \u201c" + job.template + "\u201d in the template project. Build it first."; }
+        if (!src) {   // first use, or templates from an older version of the panel are in the project
+            fresh = bringIn(folder ? FOLDER + " (updated)" : FOLDER); src = findIn(fresh);
+            if (!src) { fresh.remove(); app.endUndoGroup(); return "WARN:No comp called \u201c" + job.template + "\u201d in the template project. Nothing was added."; }
+        }
         var dup = src.duplicate(); dup.name = job.template.replace(/\s*\u00b7.*$/, "") + " \u00b7 " + (job.label || job.name || "post");
         var notes = [];
         if (job.kind === "event") {
@@ -1882,7 +2010,8 @@ function socialInsert(p) {
             var r = socialRun(q); if (r.indexOf("WARN:") === 0) { app.endUndoGroup(); return r; }
         } else socialFillGeneric(dup, job, dup.name, notes);
         socialSetDark(dup, !!(p.dark && !p.light));
-        var target = app.project.activeItem, where = "the project";
+        var where = "the project";
+        if (job.kind === "split") splitApply(dup, job, target instanceof CompItem && target !== dup ? target : null, notes);
         if (target instanceof CompItem && target !== dup && job.place === "layers") {
             // lower thirds go in as layers, not a precomp, so their Blur adjustment layer can see the footage underneath
             var placed = socialPlaceLayers(dup, target, notes); dup.remove();
@@ -1973,6 +2102,9 @@ function nsm_run(action, p) {
         if (action === "chooseFile") { var cf = File.openDialog(p.title || "Choose a file"); return cf ? "PATH:" + cf.fsName : "WARN:No file chosen."; }
         if (action === "socialAME") return socialAME(p);
         if (action === "socialInsert") return socialInsert(p);
+        if (action === "splitSelected") return splitSelected();
+        if (action === "splitRead") return splitRead();
+        if (action === "splitUpdate") return splitUpdate(p);
         if (action === "socialScan") return socialScan(p);
         if (action === "socialTemplates") { var st = getSetting("socialTemplates", ""); return "SOCIAL:" + js({ what: "list", templates: st ? st.split("|") : [] }); }
         if (action === "chooseInbox") { var fd = Folder.selectDialog("Choose the Claude inbox folder in Google Drive"); return fd ? "PATH:" + fd.fsName : "WARN:No folder chosen."; }
