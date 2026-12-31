@@ -389,7 +389,16 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
 .nsp details{border-top:1px solid var(--line);padding-top:var(--s5);margin-bottom:var(--s5)}
 .nsp summary{cursor:pointer;color:var(--sub);font-weight:500;margin-bottom:var(--s5)}
 .nsp-cells{display:grid;gap:3px;height:116px;margin-bottom:var(--s4)}
-.nsp-cells>div{display:grid;gap:3px;min-height:0}
+.nsp-cells>div{display:grid;gap:3px;min-height:0;min-width:0}
+/* a split screen's layout, drawn from its settings, with a small one for every step it passes through */
+.nsp-steps{display:flex;gap:6px;margin-bottom:8px}
+.nsp-step{flex:1 1 0;min-width:0;padding:6px!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;background:var(--raised)!important;color:var(--sub)!important;text-align:center!important;font-size:11px!important;transition:background-color var(--time-colour),border-color var(--time-colour)}
+.nsp-step:hover{background:var(--hover)!important;border-color:var(--line-strong)!important}
+.nsp-step[aria-pressed=true]{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent-text)!important}
+.nsp-step span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nsp-step .nsp-mini{display:flex;gap:2px;overflow:visible;height:26px;max-width:46px;margin:0 auto 5px}.nsp-mini i{flex:1;display:flex;flex-direction:column;gap:2px}.nsp-mini i b{flex:1;background:currentColor;opacity:.55;border-radius:1px}
+.nsp-cells.stage{height:auto;margin:0 auto 8px}
+.nsp-cells.stage .nsp-cell{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .nsp-cell{border:1px dashed var(--line-strong)!important;border-radius:var(--radius-small)!important;color:var(--sub)!important;text-align:center!important;font-size:12px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px!important}
 .nsp-cell:hover{background:var(--hover)!important}
 .nsp-cell.on{border:1px solid var(--accent)!important;background:var(--accent-soft)!important;color:var(--text)!important}
@@ -1438,14 +1447,15 @@ function splitPlan(t, get) {
   const label = { 'Hold 1 (s)': zoom === 'in' ? 'Hold on the grid' : zoom === 'out' ? 'Hold on one screen' : 'Hold on 1 column', 'Hold 2 (s)': 'Hold on 2 columns', 'Hold 3 (s)': 'Hold on 3 columns', 'Final Hold (s)': build || zoom ? 'Final hold' : 'Hold' };
   const hint = { 'Hold 2 (s)': 'seconds · 0 skips this step', 'Hold 3 (s)': 'seconds · 0 skips this step', 'Hold 1 (s)': zoom ? 'seconds' : 'seconds · 0 skips this step' };
   const max = { 'Zoom Column': cols, 'Zoom Row': rows[(send['Zoom Column'] || 1) - 1] };
-  return { cols, rows, cells, send, length, hide, label, hint, max };
+  const stages = shown.map((s, i) => ({ cols: s.cols, rows: s.rows, last: i === shown.length - 1, hold: s === last ? num('Final Hold (s)') : num(s.hold) }));   // what is on screen, in order
+  return { cols, rows, cells, stages, send, length, hide, label, hint, max };
 }
 /* ---------- Templates page: browse, edit, and change what's selected. The same layout as the Premiere panel ---------- */
 const TP = (() => {
   const FORMATS = [['16x9', '16:9', 1920, 1080], ['16x9 4K', '4K', 3840, 2160], ['1x1', '1:1', 1080, 1080], ['4x5', '4:5', 1080, 1350], ['9x16', '9:16', 1080, 1920]].map(([id, label, w, h]) => ({ id, label, w, h }));
   const DARK = { name: 'Dark mode', layer: 'Dark mode', type: 'checkbox', default: true };
   const V = { view: 'browse', design: '', size: '', q: '', filter: 'All', style: store.get('tp.style', {}), values: store.get('tp.values', {}), clips: store.get('tp.clips', {}), recent: store.get('tp.recent', []),
-    comp: null, sel: null, dismissed: '', edits: {}, selClips: null, drafts: {}, handoff: store.get('tp.handoff', null), cell: '', menu: false, sizes: false, more: false, busy: false, msg: null };
+    comp: null, sel: null, dismissed: '', edits: {}, selClips: null, drafts: {}, handoff: store.get('tp.handoff', null), cell: '', stage: -1, time: null, menu: false, sizes: false, more: false, busy: false, msg: null };
   let DESIGNS = [];
   const el = s => $('#tab-social ' + s), key = f => f.layer || f.name, isText = f => !f.type || f.type === 'text';
   const svg = p => `<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`, BACK = svg('<path d="M12 4l-6 6 6 6"/>');
@@ -1524,12 +1534,17 @@ const TP = (() => {
     if (f.type === 'number') return `<div class="${cls}">${head(1)}<input type="number" ${at} min="${f.min === undefined ? '' : f.min}" max="${f.max === undefined ? '' : f.max}" step="${f.step || 1}" value="${val}">${P && hint ? `<small class="nsp-hint">${esc(hint)}</small>` : ''}</div>`;
     return `<div class="${cls}">${head(1)}${f.multiline ? `<textarea ${at}>${val}</textarea>` : `<input type="text" ${at} value="${val}" autocomplete="off">`}</div>`;
   }
-  function cells(c, P) {   // the layout doubles as the clip picker
-    const M = clips(c), has = x => M[x] && M[x].name, btn = x => `<button type="button" class="nsp-cell ${has(x) ? 'on' : ''}" data-cell="${x}" aria-pressed="${V.cell === x}" title="${esc(has(x) ? M[x].path || M[x].name : 'Placeholder')}">${has(x) ? esc(M[x].name) : x + ' · choose'}</button>`;
-    const map = Array.from({ length: P.cols }, (_, k) => `<div>${Array.from({ length: P.rows[k] }, (_, r) => btn('ABC'[k] + (r + 1))).join('')}</div>`).join('');
-    const extra = P.cells.filter(x => !('ABC'.indexOf(x[0]) < P.cols && Number(x[1]) <= P.rows['ABC'.indexOf(x[0])])), x = P.cells.indexOf(V.cell) >= 0 ? V.cell : '', m = M[x] || {};
-    return `<div class="nsp-field ${c.s && clipsChanged(c) ? 'changed' : ''}"><div class="nsp-lab"><span>Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen</span></div><div class="nsp-cells" style="grid-template-columns:repeat(${P.cols},1fr)">${map}</div>
-      ${extra.length ? `<div class="nsp-lab"><span>Also shown on the way</span></div><div class="nsp-extra">${extra.map(btn).join('')}</div>` : ''}
+  const mini = s => `<span class="nsp-mini" aria-hidden="true">${Array.from({ length: s.cols }, (_, k) => `<i>${'<b></b>'.repeat(s.rows[k])}</i>`).join('')}</span>`;
+  function stageAt(P, t) {   // in 0.7 s, then each hold with a 0.7 s move after it; the change of step counts from the middle of the move
+    if (P.stages.length < 2) return -1; let end = .7; for (let i = 0; i < P.stages.length - 1; i++) { end += P.stages[i].hold + .7; if (t < end - .35) return i; } return -1;
+  }
+  function cells(c, P) {   // the layout doubles as the clip picker, one step at a time
+    const M = clips(c), has = x => M[x] && M[x].name, n = P.stages.length, at = V.stage >= 0 && V.stage < n ? V.stage : n - 1, st = P.stages[at], here = [];
+    const btn = x => { here.push(x); return `<button type="button" class="nsp-cell ${has(x) ? 'on' : ''}" data-cell="${x}" aria-pressed="${V.cell === x}" title="${esc(has(x) ? M[x].path || M[x].name : 'Placeholder')}">${has(x) ? esc(M[x].name) : x + ' · choose'}</button>`; };
+    const map = Array.from({ length: st.cols }, (_, k) => `<div>${Array.from({ length: st.rows[k] }, (_, r) => btn('ABC'[k] + (r + 1))).join('')}</div>`).join('');
+    const f = V.size && !c.s ? fmt(V.size) : c.s && c.s.w ? c.s : V.comp || { w: 16, h: 9 }, ratio = f.w / f.h, x = here.indexOf(V.cell) >= 0 ? V.cell : '', m = M[x] || {};
+    const steps = n > 1 ? `<div class="nsp-lab"><span>Steps, in order</span></div><div class="nsp-steps" role="group" aria-label="Steps">${P.stages.map((s, i) => `<button type="button" class="nsp-step" data-stage="${i}" aria-pressed="${i === at}">${mini(s)}<span>${s.last ? 'Final' : s.cols + (s.cols === 1 ? ' column' : ' columns')}</span><span>${f2(s.hold)} s</span></button>`).join('')}</div>` : '';
+    return `<div class="nsp-field ${c.s && clipsChanged(c) ? 'changed' : ''}">${steps}<div class="nsp-lab"><span>Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen</span></div><div class="nsp-cells stage" style="grid-template-columns:repeat(${st.cols},minmax(0,1fr));aspect-ratio:${f.w}/${f.h};width:min(100%,${Math.round(220 * ratio)}px)">${map}</div>
       ${x ? `<div class="nsp-cellbar"><b>${x}</b><button type="button" class="nsp-btn secondary" data-a="pick">Use Project selection</button><button type="button" class="nsp-btn secondary" data-a="file">File…</button>${m.name ? `<label>from <input type="number" id="tpStart" min="0" step="0.1" value="${esc(m.start || 0)}" aria-label="${x}: start from, seconds"> s</label><button type="button" class="nsp-btn quiet" data-a="unpick">Clear</button>` : ''}</div>` : ''}
       <button type="button" class="nsp-btn secondary" data-a="fill" style="width:100%" title="Puts the clips highlighted in the Project panel into the empty cells, in order">Fill from Project panel selection</button><small class="nsp-hint">Length ${f2(P.length)} s, set from the holds. Clips go in without sound.</small></div>`;
   }
@@ -1542,7 +1557,7 @@ const TP = (() => {
     const list = fields(c.t).filter(f => !(P && P.hide[key(f)]) && f !== sfd), main = list.filter(f => !f.more), more = list.filter(f => f.more);
     const styles = sf ? `<div class="nsp-segment">${[[false, sf.off], [true, sf.on]].map(([v, n]) => `<button type="button" class="nsp-choice" data-stylefield="${v}" aria-pressed="${on === v}">${esc(n)}</button>`).join('')}</div>`
       : c.d.styles.length > 1 ? `<div class="nsp-segment">${c.d.styles.map(x => { const p = s ? s.ids.length === 1 && x.list.indexOf(c.t) >= 0 : x === c.st; return `<button type="button" class="nsp-choice" data-style="${esc(x.name)}" aria-pressed="${p}" ${s && !p ? 'disabled title="A placed one keeps its style. Add a new one instead."' : ''}>${esc(x.name)}</button>`; }).join('')}</div>` : '';
-    return `<div class="nsp-back">${back}<b>${s ? (s.count > 1 ? s.count + ' × ' : 'Selected: ') : ''}${esc(c.d.name)}</b>${s ? add : ''}</div><div class="nsp-big">${picture(c.t, 1)}</div>
+    return `<div class="nsp-back">${back}<b>${s ? (s.count > 1 ? s.count + ' × ' : 'Selected: ') : ''}${esc(c.d.name)}</b>${s ? add : ''}</div>${P ? '' : `<div class="nsp-big">${picture(c.t, 1)}</div>`}
       ${styles ? `<div class="nsp-field ${s && sfd && changes(c)[sf.field] !== undefined ? 'changed' : ''}"><div class="nsp-lab"><span>Style</span></div>${styles}</div>` : ''}${P ? cells(c, P) : ''}${main.map(f => field(f, c, P)).join('')}
       ${!list.length ? '<div class="nsp-message">Nothing to fill in: this one goes in as it is.</div>' : ''}${more.length ? `<details ${V.more ? 'open' : ''}><summary data-a="more">More options</summary>${more.map(f => field(f, c, P)).join('')}</details>` : ''}`;
   }
@@ -1586,9 +1601,10 @@ const TP = (() => {
       const now = s ? s.key : ''; V.sel = s;
       if (was !== now) {
         if (was && (Object.keys(V.edits).length || V.selClips)) V.drafts[was] = { edits: V.edits, clips: V.selClips }; else delete V.drafts[was];
-        const d = V.drafts[now] || {}; V.edits = d.edits || {}; V.selClips = d.clips || null; V.dismissed = ''; V.menu = false; V.msg = null; V.cell = '';
+        const d = V.drafts[now] || {}; V.edits = d.edits || {}; V.selClips = d.clips || null; V.stage = -1; V.time = null; V.dismissed = ''; V.menu = false; V.msg = null; V.cell = '';
         if (s && V.handoff && /^\?/.test(s.ids[0]) && selId(s) === V.handoff.id) { if (Date.now() - V.handoff.at < 36e5) V.edits = Object.assign({}, V.handoff.values); V.handoff = null; save('handoff'); }   // settings sent from Premiere in the last hour, for a split screen not updated yet
       }
+      if (s && s.split && s.time !== V.time) { V.time = s.time; const c = current(); if (c.t && c.s) V.stage = stageAt(plan(c), s.time); }   // follow the playhead, until a step is clicked
       draw(was !== now);
     } finally { looking = false; if (again) { again = false; look(); } }
   }
@@ -1639,8 +1655,9 @@ const TP = (() => {
   const root = $('#tab-social');
   root.addEventListener('click', e => {
     const b = e.target.closest('button,summary'); if (!b) { if (V.menu) { V.menu = false; bar(); } return; } const x = b.dataset;
-    if (x.quick) quickAdd(b);
-    else if (x.open) { V.design = x.open; V.view = 'edit'; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
+    if (x.stage) { V.stage = Number(x.stage); V.cell = ''; draw(); }
+    else if (x.quick) quickAdd(b);
+    else if (x.open) { V.design = x.open; V.view = 'edit'; V.stage = -1; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
     else if (x.filter) { V.filter = x.filter; draw(true); }
     else if (x.style !== undefined) { V.style[current().d.key] = x.style; save('style'); draw(); }
     else if (x.stylefield) { put(current().t.styleField.field, x.stylefield === 'true'); draw(); }

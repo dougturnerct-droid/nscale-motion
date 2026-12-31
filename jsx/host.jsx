@@ -2149,7 +2149,7 @@ function tplLook(p) {
         if (L[i].split) continue;   // read in full by splitRead
         try { for (k in T) if (T.hasOwnProperty(k)) { var v = tplValue(view, k, T[k]); if (v === null) continue; if (values[k] === undefined) values[k] = v; else if (values[k] !== v && !seenM["_" + k]) { seenM["_" + k] = 1; mixed.push(k); } } } catch (e) { problem = e.message || e.toString(); }
     }
-    out.selection = { key: keys.join(","), count: L.length, ids: ids, values: values, mixed: mixed, split: !!L[0].split, problem: problem };
+    out.selection = { key: keys.join(","), count: L.length, ids: ids, values: values, mixed: mixed, split: !!L[0].split, time: L[0].split ? (L[0].layer ? a.time - L[0].layer.startTime : a.time) : 0, problem: problem };
     return "TPL:" + js(out);
 }
 // p.fields holds only what was changed; p.key says what the panel was showing, and nothing is written if that has moved on.

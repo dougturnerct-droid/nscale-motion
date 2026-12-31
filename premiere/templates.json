@@ -782,7 +782,7 @@
           "Final Hold (s)"
         ]
       },
-      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, use Edit in After Effects.",
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, choose Open in After Effects from the ··· menu.",
       "link": {
         "comp": "split screen · mosaic",
         "template": "split-mosaic",
@@ -930,7 +930,7 @@
           "Final Hold (s)"
         ]
       },
-      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, use Edit in After Effects.",
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, choose Open in After Effects from the ··· menu.",
       "link": {
         "comp": "split screen · no border",
         "template": "split-no-border",
