@@ -1864,7 +1864,7 @@ function splitIs(c) { return !!(c && c instanceof CompItem && splitLayer(c, "MOS
 function splitFx(L, name) { var f = L.property("ADBE Effect Parade").property(name); return f ? f.property(1) : null; }
 function splitItemInfo(it) {
     var path = ""; try { if (it instanceof FootageItem && it.mainSource instanceof FileSource && it.mainSource.file) path = it.mainSource.file.fsName; } catch (e) {}
-    return { id: it.id, name: it.name, path: path };
+    return { id: it.id, name: it.name, path: path, w: it.width, h: it.height };
 }
 function splitUsable(it) { return (it instanceof CompItem || it instanceof FootageItem) && it.hasVideo && !splitIs(it); }
 // the clips highlighted in the Project panel, in the order After Effects lists them
@@ -1886,16 +1886,42 @@ function splitTimeExpr(cell) {
     return 'var a=Math.max(0,time-thisComp.layer("MOSAIC_CONTROLLER").effect("_T ' + cell + ' (internal)")(1))+Math.max(0,effect("Clip in (s)")(1));' +
         'var d=source.duration;d>0?Math.min(a,Math.max(0,d-source.frameDuration)):0;';
 }
+// Where a clip sits in its cell. fx and fy are its offset as a share of half the footage (-1 to 1), zoom is 100 or more.
+// They are the Position and Scale the rig's own expressions read; the rig stops an offset before it can leave a gap.
+function splitFrame(c, L) {
+    var g = L.property("ADBE Transform Group"), p = g.property("ADBE Position").valueAtTime(0, true), z = g.property("ADBE Scale").valueAtTime(0, true);
+    function r(n) { return Math.round(n * 10000) / 10000; }
+    return { fx: r((p[0] - c.width / 2) / (L.source.width / 2)), fy: r((p[1] - c.height / 2) / (L.source.height / 2)), zoom: Math.round(z[0] * 10) / 10 };
+}
+function splitSetFrame(c, L, m) {
+    var g = L.property("ADBE Transform Group"), P = g.property("ADBE Position"), Z = g.property("ADBE Scale"), z = Math.max(100, parseFloat(m.zoom) || 100), lk = L.locked;
+    if (P.numKeys || Z.numKeys) return "its position is keyframed, so it was left alone";
+    L.locked = false;
+    try { P.setValue([c.width / 2 + (parseFloat(m.fx) || 0) * L.source.width / 2, c.height / 2 + (parseFloat(m.fy) || 0) * L.source.height / 2]); Z.setValue([z, z, 100]); }
+    finally { L.locked = lk; }
+    return "";
+}
+// moves one placed clip straight away: p.cell, p.name (the clip the panel is showing), p.fx, p.fy, p.zoom
+function splitMove(p) {
+    var t = splitTarget(); if (!t || t.comp.id !== p.comp) return "STALE:The selection changed, so nothing was moved. Try again.";
+    var L = splitLayer(t.comp, "Media " + p.cell); if (!L || !L.source || L.source.name !== p.name) return "STALE:That cell has a different clip now, so nothing was moved. Try again.";
+    app.beginUndoGroup("Nscale: move clip " + p.cell);
+    try { var w = splitSetFrame(t.comp, L, p); return w ? "WARN:" + p.cell + ": " + w + "." : "OK:Moved " + p.cell; }
+    catch (e) { return "WARN:Couldn't move " + p.cell + ": " + e.toString(); }
+    finally { app.endUndoGroup(); }
+}
 function splitSetMedia(c, media, notes) {
     for (var k = 0; k < SPLIT_CELLS.length; k++) {
         var cell = SPLIT_CELLS[k], m = media[cell]; if (!m) continue;
         var L = splitLayer(c, "Media " + cell); if (!L) { notes.push("no layer Media " + cell); continue; }
         if (m.name || m.path) {
             var it = splitFind(m); if (!it) { notes.push(cell + ": couldn't find \u201c" + (m.name || m.path) + "\u201d"); continue; }
-            if (L.source !== it) {
+            var fresh = L.source !== it, fw = "";
+            if (fresh) {
                 try { L.replaceSource(it, false); } catch (e) { notes.push(cell + ": " + e.toString()); continue; }
                 L.name = "Media " + cell;
             }
+            if (fresh || m.fx !== undefined || m.zoom !== undefined) { fw = splitSetFrame(c, L, m); if (fw && m.fx) notes.push(cell + ": " + fw); }
             if (it.duration > 0) {
                 if (!L.timeRemapEnabled && L.canSetTimeRemapEnabled) L.timeRemapEnabled = true;
                 if (L.timeRemapEnabled) L.property("ADBE Time Remapping").expression = splitTimeExpr(cell);
@@ -1953,9 +1979,9 @@ function splitRead() {
     for (i = 1; i <= fx.numProperties; i++) f[fx.property(i).name] = fx.property(i).property(1).value;
     for (i = 0; i < SPLIT_CELLS.length; i++) {
         var L = splitLayer(c, "Media " + SPLIT_CELLS[i]); if (!L || !L.source || /^Media [ABC][123]$/.test(L.source.name)) continue;
-        var m = splitItemInfo(L.source), ci = splitFx(L, "Clip in (s)"); m.start = ci ? ci.value : 0; media[SPLIT_CELLS[i]] = m;
+        var m = splitItemInfo(L.source), ci = splitFx(L, "Clip in (s)"); m.start = ci ? ci.value : 0; var fr = splitFrame(c, L); m.fx = fr.fx; m.fy = fr.fy; m.zoom = fr.zoom; media[SPLIT_CELLS[i]] = m;
     }
-    return "SPLIT:" + js({ what: "read", name: c.name, tplId: String(c.comment).replace(/^nscale-split:/, ""), w: c.width, h: c.height, fields: f, media: media });
+    return "SPLIT:" + js({ what: "read", comp: c.id, name: c.name, tplId: String(c.comment).replace(/^nscale-split:/, ""), w: c.width, h: c.height, fields: f, media: media });
 }
 function splitUpdate(p) {
     var t = splitTarget(); if (!t) return "WARN:Select a split screen in the timeline, or open its comp.";
@@ -2189,6 +2215,7 @@ function nsm_run(action, p) {
         if (action === "tplPatch") return tplPatch(p);
         if (action === "splitSelected") return splitSelected();
         if (action === "splitRead") return splitRead();
+        if (action === "splitMove") return splitMove(p);
         if (action === "splitUpdate") return splitUpdate(p);
         if (action === "socialScan") return socialScan(p);
         if (action === "socialTemplates") { var st = getSetting("socialTemplates", ""); return "SOCIAL:" + js({ what: "list", templates: st ? st.split("|") : [] }); }

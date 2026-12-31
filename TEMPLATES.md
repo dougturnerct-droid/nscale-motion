@@ -119,6 +119,8 @@ Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`).
 - **Clips** are the layers `Media A1` to `Media C3` (column A to C, row 1 to 3). Each one scales to fill its cell; moving the
   layer reframes it and can't leave a gap. `Clip in (s)` on the layer is where in the footage it starts. A clip that's too
   short holds its last frame.
+- **Position and zoom** from the panel are the layer's own Position and Scale values, which the rig's expressions read:
+  Position is the offset from the comp centre in footage pixels, Scale is 100 or more (`splitSetFrame` in `jsx/host.jsx`).
 - **`MOSAIC_CONTROLLER`** works everything out from the settings. Don't edit it. `_T A1` etc. are when each cell opens, `_A`
   when the last layout lands, `_X` when the exit starts.
 - The rig follows its comp size, so there's one comp per style, not one per format.

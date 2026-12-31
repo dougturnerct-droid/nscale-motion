@@ -24,6 +24,9 @@ After Effects
 
 - Rendering social posts has its own Posts tab. Template project, Notion connection and building mogrts are in Settings.
 - Updating works on templates added with this version. Split screens added earlier also work.
+- Split screens: click a cell to move its video left, right, up or down, or zoom in. It moves in the comp straight away,
+  and can't leave a gap. The panel draws each step of the layout and follows the playhead.
+- The panel keeps the comp you're working in when you pick clips in the Project panel.
 - Text tab: Productive / Expressive now changes the timing of the moves. Before, only the button changed.
 - Send and Render buttons stay at the bottom of their tabs. Nscale Bar and the Library take the new look.
 

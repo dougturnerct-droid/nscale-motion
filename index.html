@@ -397,6 +397,7 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
 .nsp-step[aria-pressed=true]{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent-text)!important}
 .nsp-step span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsp-step .nsp-mini{display:flex;gap:2px;overflow:visible;height:26px;max-width:46px;margin:0 auto 5px}.nsp-mini i{flex:1;display:flex;flex-direction:column;gap:2px}.nsp-mini i b{flex:1;background:currentColor;opacity:.55;border-radius:1px}
+.nsp-frame{display:flex;align-items:center;gap:8px;width:100%}.nsp-frame label{width:74px;flex:none}.nsp-frame input{flex:1;min-width:0}.nsp-frame input:disabled{opacity:.35}.nsp-frame output{width:40px;flex:none;text-align:right;color:var(--sub);font-size:12px}
 .nsp-cells.stage{height:auto;margin:0 auto 8px}
 .nsp-cells.stage .nsp-cell{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .nsp-cell{border:1px dashed var(--line-strong)!important;border-radius:var(--radius-small)!important;color:var(--sub)!important;text-align:center!important;font-size:12px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px!important}
@@ -1499,7 +1500,9 @@ const TP = (() => {
     const out = {}; fields(c.t).forEach(f => { const k = key(f), v = V.edits[k]; if (v === undefined || (v === '' && isText(f) && !f.optional)) return; if (c.s.mixed.indexOf(k) < 0 && String(v) === String(c.s.values[k])) return; out[k] = v; });
     return out;
   }
-  const clipsChanged = c => !!V.selClips && JSON.stringify(V.selClips) !== JSON.stringify(c.s.clips || {});
+  const n3 = (v, d) => Math.round((v === undefined ? d : Number(v)) * 1000) / 1000;
+  const clipKey = m => m && m.name ? [m.name, m.path || '', n3(m.start, 0), n3(m.fx, 0), n3(m.fy, 0), n3(m.zoom, 100)].join('|') : '';
+  const clipsChanged = c => !!V.selClips && SPLIT_CELLS.some(x => clipKey(V.selClips[x]) !== clipKey((c.s.clips || {})[x]) || (V.selClips[x] && !V.selClips[x].name && (c.s.clips || {})[x]));
   const count = c => Object.keys(changes(c)).length + (clipsChanged(c) ? 1 : 0);
   function filled(c) { const t = c.t.fields.filter(isText); if (!t.length) return true; if (c.t.kind === 'event') return !!String(value(c.t.fields.find(f => key(f) === 'Heading'), c)).trim(); return t.some(f => String(value(f, c)).trim()); }
   function named(f) { const m = /^1 [^,]+, 2 /.test(f.hint || '') && f.hint.split(',').map(x => { const y = x.trim(), i = y.indexOf(' '); return { v: Number(y.slice(0, i)), n: y.slice(i + 1).replace(/^./, a => a.toUpperCase()) }; }); return m || null; }
@@ -1538,6 +1541,19 @@ const TP = (() => {
   function stageAt(P, t) {   // in 0.7 s, then each hold with a 0.7 s move after it; the change of step counts from the middle of the move
     if (P.stages.length < 2) return -1; let end = .7; for (let i = 0; i < P.stages.length - 1; i++) { end += P.stages[i].hold + .7; if (t < end - .35) return i; } return -1;
   }
+  // How far a clip can move inside its cell, as a share of half the footage: the most any step allows. The rig stops it at the edge.
+  function room(c, P, x, m) {
+    const f = V.size && !c.s ? fmt(V.size) : c.s && c.s.w ? c.s : V.comp || { w: 16, h: 9 }, k = 'ABC'.indexOf(x[0]), src = m.w && m.h ? m.w / m.h : 16 / 9, z = Math.max(100, m.zoom || 100) / 100, out = { x: 0, y: 0 };
+    P.stages.forEach(s => { if (k >= s.cols || Number(x[1]) > s.rows[k]) return; const cell = (f.w / s.cols) / (f.h / s.rows[k]), vx = Math.min(1, cell / src) / z, vy = Math.min(1, src / cell) / z; out.x = Math.max(out.x, 1 - vx); out.y = Math.max(out.y, 1 - vy); });
+    return out;
+  }
+  function framing(c, P, x, m) {
+    const r = room(c, P, x, m), pct = (v, a) => a < .01 ? 0 : Math.round(Math.max(-1, Math.min(1, (v || 0) / a)) * 100), z = Math.round(m.zoom || 100), moved = m.fx || m.fy || z > 100;
+    const row = (id, name, v, min, max, off, say) => `<div class="nsp-frame"><label for="${id}">${name}</label><input type="range" id="${id}" data-frame="${id}" min="${min}" max="${max}" value="${v}" ${off ? 'disabled' : ''}><output>${off ? '–' : say(v)}</output></div>`;
+    const sg = v => v > 0 ? '+' + v : String(v), tight = [r.x < .01 && 'left or right', r.y < .01 && 'up or down'].filter(Boolean);
+    return row('tpFx', 'Left · right', pct(m.fx, r.x), -100, 100, r.x < .01, sg) + row('tpFy', 'Up · down', pct(m.fy, r.y), -100, 100, r.y < .01, sg) + row('tpZoom', 'Zoom', z, 100, 300, false, v => v + '%') +
+      `<div class="nsp-row" style="width:100%;align-items:center"><small class="nsp-hint" style="flex:1;margin:0">${tight.length ? 'Zoom in to move it ' + tight.join(' or ') + '.' : c.s ? 'Moves in the comp when you let go.' : 'Goes in with this position.'}</small>${moved ? '<button type="button" class="nsp-btn quiet" data-a="centre">Reset position</button>' : ''}</div>`;
+  }
   function cells(c, P) {   // the layout doubles as the clip picker, one step at a time
     const M = clips(c), has = x => M[x] && M[x].name, n = P.stages.length, at = V.stage >= 0 && V.stage < n ? V.stage : n - 1, st = P.stages[at], here = [];
     const btn = x => { here.push(x); return `<button type="button" class="nsp-cell ${has(x) ? 'on' : ''}" data-cell="${x}" aria-pressed="${V.cell === x}" title="${esc(has(x) ? M[x].path || M[x].name : 'Placeholder')}">${has(x) ? esc(M[x].name) : x + ' · choose'}</button>`; };
@@ -1545,7 +1561,7 @@ const TP = (() => {
     const f = V.size && !c.s ? fmt(V.size) : c.s && c.s.w ? c.s : V.comp || { w: 16, h: 9 }, ratio = f.w / f.h, x = here.indexOf(V.cell) >= 0 ? V.cell : '', m = M[x] || {};
     const steps = n > 1 ? `<div class="nsp-lab"><span>Steps, in order</span></div><div class="nsp-steps" role="group" aria-label="Steps">${P.stages.map((s, i) => `<button type="button" class="nsp-step" data-stage="${i}" aria-pressed="${i === at}">${mini(s)}<span>${s.last ? 'Final' : s.cols + (s.cols === 1 ? ' column' : ' columns')}</span><span>${f2(s.hold)} s</span></button>`).join('')}</div>` : '';
     return `<div class="nsp-field ${c.s && clipsChanged(c) ? 'changed' : ''}">${steps}<div class="nsp-lab"><span>Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen</span></div><div class="nsp-cells stage" style="grid-template-columns:repeat(${st.cols},minmax(0,1fr));aspect-ratio:${f.w}/${f.h};width:min(100%,${Math.round(220 * ratio)}px)">${map}</div>
-      ${x ? `<div class="nsp-cellbar"><b>${x}</b><button type="button" class="nsp-btn secondary" data-a="pick">Use Project selection</button><button type="button" class="nsp-btn secondary" data-a="file">File…</button>${m.name ? `<label>from <input type="number" id="tpStart" min="0" step="0.1" value="${esc(m.start || 0)}" aria-label="${x}: start from, seconds"> s</label><button type="button" class="nsp-btn quiet" data-a="unpick">Clear</button>` : ''}</div>` : ''}
+      ${x ? `<div class="nsp-cellbar"><b>${x}</b><button type="button" class="nsp-btn secondary" data-a="pick">Use Project selection</button><button type="button" class="nsp-btn secondary" data-a="file">File…</button>${m.name ? `<label>from <input type="number" id="tpStart" min="0" step="0.1" value="${esc(m.start || 0)}" aria-label="${x}: start from, seconds"> s</label><button type="button" class="nsp-btn quiet" data-a="unpick">Clear</button>${framing(c, P, x, m)}` : ''}</div>` : ''}
       <button type="button" class="nsp-btn secondary" data-a="fill" style="width:100%" title="Puts the clips highlighted in the Project panel into the empty cells, in order">Fill from Project panel selection</button><small class="nsp-hint">Length ${f2(P.length)} s, set from the holds. Clips go in without sound.</small></div>`;
   }
   function edit() {
@@ -1595,7 +1611,7 @@ const TP = (() => {
       const r = await ask('tplLook', { types: TYPES }); if (r.kind !== 'TPL') { V.msg = { bad: true, title: 'The panel can’t read After Effects', text: (r.body || 'No answer.') + ' Restart After Effects if this stays.' }; draw(); return; }
       const st = JSON.parse(r.body), was = V.sel ? V.sel.key : ''; let s = st.selection, raw = r.body;
       if (s && s.split && s.count === 1) {   // a split screen: all of its settings and clips
-        const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.w = o.w; s.h = o.h; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
+        const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.comp = o.comp; s.w = o.w; s.h = o.h; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
       }
       V.comp = st.comp; if (!force && raw === last) return; last = raw;
       const now = s ? s.key : ''; V.sel = s;
@@ -1639,13 +1655,22 @@ const TP = (() => {
   }
   function put(k, v) { const c = current(); if (c.s) V.edits[k] = v; else { (V.values[c.d.key] = V.values[c.d.key] || {})[k] = v; save('values'); } V.msg = null; }
   function putClips(fn) { const c = current(); if (c.s) { V.selClips = Object.assign({}, clips(c)); fn(V.selClips); } else { fn(clips(c)); save('clips'); } V.msg = null; draw(); }
-  const asClip = i => ({ id: i.id || 0, name: i.name, path: i.path || '', start: 0 });
+  const asClip = i => ({ id: i.id || 0, name: i.name, path: i.path || '', start: 0, w: i.w || 0, h: i.h || 0 });
+  async function moveClip(x, to) {   // a clip that's already in the comp moves straight away; one that isn't yet goes in with its position
+    putClips(m => { m[x] = Object.assign({}, m[x], to); });
+    const c = current(), was = c.s && (c.s.clips || {})[x], now = clips(c)[x]; if (!was || was.name !== now.name || (was.path || '') !== (now.path || '')) return;
+    const r = await ask('splitMove', { comp: c.s.comp, cell: x, name: now.name, fx: now.fx || 0, fy: now.fy || 0, zoom: now.zoom || 100 });
+    if (r.kind === 'OK') { c.s.clips[x] = Object.assign({}, was, { fx: now.fx || 0, fy: now.fy || 0, zoom: now.zoom || 100 }); if (V.selClips && !clipsChanged(c)) V.selClips = null; status(r.body, 'ok'); }
+    else if (bridge.inAE) { V.selClips = null; V.msg = { bad: true, title: 'Not moved', text: r.body || 'After Effects didn’t answer. Try again.' }; last = ''; look(true); }
+    draw();
+  }
   async function picked() { if (!bridge.inAE) return [{ id: 1, name: 'interview.mov' }, { id: 2, name: 'racks.mov' }, { id: 3, name: 'site.mov' }]; const r = await ask('splitSelected', {}); if (r.kind === 'SPLIT') return JSON.parse(r.body).items; V.msg = { title: 'No clip selected', text: r.body }; draw(); return []; }
   const leave = () => { V.view = 'browse'; V.size = ''; V.sizes = V.menu = false; V.msg = null; V.cell = ''; };
   const ACTIONS = {
     go, back() { if (live()) V.dismissed = V.sel.key; leave(); draw(true); }, new() { const c = current(); V.dismissed = V.sel.key; leave(); if (c.d) { V.view = 'edit'; V.design = c.d.key; } draw(true); },
     clear() { V.q = ''; V.filter = 'All'; draw(true); }, menu() { V.menu = !V.menu; bar(); }, sizes() { V.sizes = !V.sizes; bar(); }, more() { V.more = !V.more; }, dismiss() { V.msg = null; draw(); },
     reset() { const c = current(); if (c.s) { V.edits = {}; V.selClips = null; } else { delete V.values[c.d.key]; delete V.clips[c.d.key]; save('values'); save('clips'); } V.menu = false; draw(); },
+    centre() { moveClip(V.cell, { fx: 0, fy: 0, zoom: 100 }); },
     async pick() { const x = V.cell, i = await picked(); if (i.length) putClips(m => { m[x] = asClip(i[0]); }); },
     async file() { const x = V.cell, r = await ask('chooseFile', { title: 'Choose a clip for ' + x }); if (r.kind === 'PATH') putClips(m => { m[x] = { name: r.body.split('/').pop(), path: r.body, start: 0 }; }); },
     unpick() { const x = V.cell; putClips(m => { if (live()) m[x] = { name: '', path: '', start: 0 }; else delete m[x]; }); },
@@ -1667,10 +1692,15 @@ const TP = (() => {
     else if (ACTIONS[x.a]) ACTIONS[x.a]();
   });
   root.addEventListener('input', e => {
-    const t = e.target; if (t.id === 'tpq') { V.q = t.value; $('#tpResults').innerHTML = results(); return; } if (!t.dataset.in) return;
+    const t = e.target; if (t.dataset.frame) { t.nextElementSibling.textContent = t.id === 'tpZoom' ? t.value + '%' : (t.value > 0 ? '+' : '') + t.value; return; } if (t.id === 'tpq') { V.q = t.value; $('#tpResults').innerHTML = results(); return; } if (!t.dataset.in) return;
     put(t.dataset.in, t.type === 'checkbox' ? t.checked : /range|number/.test(t.type) && t.value !== '' ? Number(t.value) : t.value);
     const c = current(), box = t.closest('.nsp-field'); if (c.s) box.classList.toggle('changed', changes(c)[t.dataset.in] !== undefined);
     if (t.type === 'range') box.querySelector('label span').textContent = fields(c.t).find(f => key(f) === t.dataset.in).name + ' · ' + t.value; bar();
+  });
+  root.addEventListener('change', e => {
+    if (!e.target.dataset.frame) return; const c = current(), x = V.cell, P = plan(c), m = Object.assign({}, clips(c)[x]), v = Number(e.target.value), q = n => Math.round(n * 10000) / 10000;
+    if (e.target.id === 'tpZoom') m.zoom = v; const r = room(c, P, x, m), hold = (n, a) => q(Math.max(-a, Math.min(a, n || 0)));   // zooming out leaves less room
+    m.fx = e.target.id === 'tpFx' ? q(v / 100 * r.x) : hold(m.fx, r.x); m.fy = e.target.id === 'tpFy' ? q(v / 100 * r.y) : hold(m.fy, r.y); moveClip(x, { fx: m.fx, fy: m.fy, zoom: m.zoom || 100 });
   });
   root.addEventListener('change', e => { if (e.target.id === 'tpStart') { const x = V.cell, v = Math.max(0, Number(e.target.value) || 0); putClips(m => { m[x] = Object.assign({}, m[x], { start: v }); }); } else if (e.target.dataset.in && isSplit(current().t)) draw(); });   // a split screen's length and rows depend on its boxes
   root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text][data-in],input[type=number][data-in]')) { const b = el('.nsp-foot [data-a=go]'); if (b && !b.disabled) go(); } if (e.key === 'Escape' && V.menu) { V.menu = false; bar(); } });
