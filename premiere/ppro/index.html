@@ -402,7 +402,8 @@ async function toAE() {
   if (S.busy) return; S.busy = true; S.menu = false; bar();
   const c = current(), t = c.t.ae || c.t.link ? c.t : c.d.styles.find(x => x.ae || x.link), vals = {}; t.fields.forEach(f => { vals[f.param] = value(f, c); });
   const f = c.s ? c.s.formats[0] || docSize() : size();
-  const r = t.link ? await call('edit', { id: t.id, values: vals, track: Number(S.track) }) : await call('handoff', { template: String(t.ae).replace('{format}', AE_FMT[f] || '1920'), fields: vals });
+  const op = t.fields.find(x => x.param === 'Box opacity'), sent = Object.assign({}, vals); if (op && Number(sent['Box opacity']) === op.default) delete sent['Box opacity'];   // 40% is for Premiere's flat box; the blurred one has its own default
+  const r = t.link ? await call('edit', { id: t.id, values: vals, track: Number(S.track) }) : await call('handoff', { template: String(t.ae).replace('{format}', AE_FMT[f] || '1920'), fields: sent });
   S.msg = r.kind === 'OK' ? { title: 'Ready in After Effects', text: t.link ? r.body : 'Right-click the clip and choose Replace With After Effects Composition. The Nscale panel there opens on this template: press Add to open comp.' } : { bad: true, title: 'Couldn’t hand it over', text: r.body };
   S.busy = false; draw();
 }
