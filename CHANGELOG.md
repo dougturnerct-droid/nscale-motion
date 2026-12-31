@@ -18,6 +18,7 @@ Both panels
 Premiere
 
 - Changing the style of a placed clip replaces it: its text stays, Motion settings and effects start fresh.
+- Split screens offer Open in After Effects for moving or zooming a video in its cell, which Premiere's own version can't do.
 - Track is in the ··· menu; templates folder and installed sizes are in Settings.
 
 After Effects

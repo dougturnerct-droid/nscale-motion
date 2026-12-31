@@ -281,7 +281,7 @@ function layout(c) {   // the cells a split screen will have, drawn from its set
   const f = p => c.t.fields.find(x => x.param === p), build = !f('Columns'), n = p => Number(value(f(p) || {}, c)) || 1, at = S.stage >= 0 ? S.stage : 3;
   const st = build ? BUILD[at] : { cols: n('Columns'), rows: ['A', 'B', 'C'].map(k => n('Col ' + k + ' Rows')) }, z = S.cat.formats.find(x => x.id === (c.s ? c.s.formats[0] || docSize() : size())) || { w: 16, h: 9 };
   const steps = build ? `<div class="nsp-lab"><span>Steps, in order</span></div><div class="nsp-steps" role="group" aria-label="Steps">${BUILD.map((s, i) => `<button type="button" class="nsp-step" data-stage="${i}" aria-pressed="${i === at}">${mini(s)}<span>${s.name}</span></button>`).join('')}</div>` : '<div class="nsp-lab"><span>Layout</span></div>';
-  return `<div class="nsp-field">${steps}<div class="nsp-cells stage" aria-hidden="true" style="grid-template-columns:repeat(${st.cols},minmax(0,1fr));aspect-ratio:${z.w}/${z.h};width:min(100%,${Math.round(200 * z.w / z.h)}px)">${'ABC'.slice(0, st.cols).split('').map((k, i) => `<div>${Array.from({ length: st.rows[i] }, (_, r) => `<div class="nsp-cell" style="display:grid;place-items:center">${k}${r + 1}</div>`).join('')}</div>`).join('')}</div><small style="color:var(--sub);font-size:12px">To move a video inside its cell, choose Open in After Effects from the ··· menu.</small></div>`;
+  return `<div class="nsp-field">${steps}<div class="nsp-cells stage" aria-hidden="true" style="grid-template-columns:repeat(${st.cols},minmax(0,1fr));aspect-ratio:${z.w}/${z.h};width:min(100%,${Math.round(200 * z.w / z.h)}px)">${'ABC'.slice(0, st.cols).split('').map((k, i) => `<div>${Array.from({ length: st.rows[i] }, (_, r) => `<div class="nsp-cell" style="display:grid;place-items:center" title="Drop footage for ${k}${r + 1} on its Media slot in Properties. To move or zoom it, open this in After Effects.">${k}${r + 1}</div>`).join('')}</div>`).join('')}</div>${c.t.link ? `<div class="nsp-message"><b>Need to move or zoom a video in its cell?</b>${c.s ? 'That’s done in After Effects. This adds a linked version at the playhead as a new clip, so delete this one afterwards.' : 'That’s done in After Effects. Start there instead: this adds a linked version at the playhead with these settings.'}<div class="nsp-row"><button type="button" class="nsp-btn secondary" data-a="ae">Open in After Effects</button></div></div>` : ''}</div>`;
 }
 const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 function edit() {
@@ -386,11 +386,12 @@ async function go(quick) {
 }
 const AE_FMT = { '16x9': '1920', '16x9 4K': '4K', '1x1': '1080', '4x5': '4x5', '9x16': '9x16' };
 async function toAE() {
+  if (S.busy) return; S.busy = true; S.menu = false; bar();
   const c = current(), t = c.t.ae || c.t.link ? c.t : c.d.styles.find(x => x.ae || x.link), vals = {}; t.fields.forEach(f => { vals[f.param] = value(f, c); });
   const f = c.s ? c.s.formats[0] || docSize() : size();
   const r = t.link ? await call('edit', { id: t.id, values: vals, track: Number(S.track) }) : await call('handoff', { template: String(t.ae).replace('{format}', AE_FMT[f] || '1920'), fields: vals });
   S.msg = r.kind === 'OK' ? { title: 'Ready in After Effects', text: t.link ? r.body : 'Right-click the clip and choose Replace With After Effects Composition. The Nscale panel there opens on this template: press Add to open comp.' } : { bad: true, title: 'Couldn’t hand it over', text: r.body };
-  draw();
+  S.busy = false; draw();
 }
 const leave = () => { S.view = 'browse'; S.size = ''; S.sizes = S.menu = false; S.msg = null; };
 async function quickAdd(b) {   // stays on Browse; uses the design's last style and settings
