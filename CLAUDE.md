@@ -39,6 +39,13 @@ Work in this repo on whichever Mac is open; git is the only sync between the min
 - Mogrts: Templates tab → Build cluster cards runs `scripts/nscale_cluster_to_mogrt.jsx`; save into `premiere/Mogrts/` and commit. Name = "Nscale - <template name> - 1x1" (file-safe, no colons).
 - Notion: "Social posts" database under Motion System (data source `41dcaf6b-fadc-81cb-8c96-000bbbbbfd8d`). Template select names = `notion` in `templates.json`. Page body = either `### Field` headings with the copy under them, or a Field | Word count | Copy table. Rows titled `TEMPLATE …` are examples and never render. The panel pulls Status = Ready, renders via Media Encoder, writes back Output / Rendered by / Rendered at.
 
+## Templates page (both panels)
+- After Effects: the `TP` module in `index.html` draws `#tab-social`; `renderSocial` is only the Posts tab. Premiere: the whole of `premiere/ppro/index.html`. The `.nsp` styles are the same in both files: change them together.
+- Catalogue keys it uses: `design` + `style` (templates on one card), `about`, `category`, `more` on a field, `styleField` (AE). Without them a card uses `title`, `sub` and the folder.
+- AE marks what it places: comp comment `nscale-template:<id>`, or `[nscale-template <id> <placement> <layer>]` on each layer. Updating depends on these: don't clear them.
+- Updates send only changed fields plus the selection's key, and the host refuses if the selection has moved (`nspPatch`, `tplPatch`).
+- The panels run Chromium 99: no `light-dark()`, `:has()`, popover, `color-mix()` or `@starting-style`.
+
 ## Review loop
 - Doug sends a comp from the panel's Send tab to Drive "Claude inbox" (folder `1G5DWYizOq3DJAvg0N1HMmN_xv8tPqlUK`) and says "inbox". Read the newest `<comp>_vNN.json` (the dump carries his note), the `_sheet.png` contact sheet (2040×1656, 4×3 cells of 510×552, comp inside a cell at x 18–496, y 57–535, bg (20,20,20) alpha 0) and the mp4. Don't trust the cached `latest.txt`.
 - Thumbnails: crop cell row 1 col 1 (fully in) of the last sheet.

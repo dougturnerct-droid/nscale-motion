@@ -4,27 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nscale Motion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style>
 /* page around the mockup follows the viewer's theme; the panel itself is always dark, like After Effects */
 :root{
   --page:#DDE3EF; --page-text:#040E27; --page-muted:#3B404D;
-  --sans:'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono:'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* panel tokens, from the Nscale design system */
-  --base:#040E27; --s1:#081634; --s2:#0C1D44; --s3:#12285A; --line:#1E2D55; --line2:#2A3B68;
-  --text:#FDFFF8; --muted:#C0C3C9; --dim:#828793; --signal:#0F41F3; --signal2:#3F68FF; --mint:#00DF99;
+  --sans:-apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Creative Ops neutrals and violet, so the panel never looks like the work. Curve colours match the keyframe labels: keep them */
+  --base:#0f0f11; --s1:#131316; --s2:#17171a; --s3:#25233a; --line:#2a2a30; --line2:#55555e;
+  --text:#ececee; --muted:#b9b9c0; --dim:#9a9aa3; --signal:#7c5fe0; --signal2:#8568e4; --mint:#b5a6f2; --good:#6cc98a;
   --c-enter:#3FD08A; --c-exit:#F06B5B; --c-move:#6E8DFF; --c-line:#F2C94C; --c-settle:#3CCFE0; --c-prop:#FF9A3C;
-  --b-idle:#12285A; --b-idle-line:#1E2D55; --b-hover:#0F41F3; --b-hover-line:#7391FF; --b-hover-line-t:#3F68FF; --b-active:#3F68FF; --b-active-line:#00DF99; --b-sub:#C7D8FA; --b-r:4px;
-  --hi:inset 0 1px 0 rgba(255,255,255,.06); --drop:0 10px 30px rgba(0,0,0,.45);
+  --b-idle:#17171a; --b-idle-line:#2a2a30; --b-hover:#232329; --b-hover-line:#55555e; --b-hover-line-t:#55555e; --b-active:#25233a; --b-active-line:#7c5fe0; --b-sub:#9a9aa3; --b-r:8px;
+  --hi:0 0 transparent; --drop:0 10px 30px rgba(0,0,0,.45);
   color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --page:#0B1020; --page-text:#FDFFF8; --page-muted:#C0C3C9; color-scheme:dark; } }
 :root[data-theme="dark"]{ --page:#0B1020; --page-text:#FDFFF8; --page-muted:#C0C3C9; color-scheme:dark; }
 *,*::before,*::after{box-sizing:inherit}
-html,body{height:100%}body{margin:0;background:#040E27;color:var(--text);font-family:var(--sans);overflow:hidden}
+html,body{height:100%}body{margin:0;background:var(--base);color:var(--text);font-family:var(--sans);overflow:hidden}
 .stagewrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;max-width:1180px;margin:0 auto;padding:40px clamp(16px,4vw,40px) 60px;align-items:start}
 @media (max-width:960px){.stagewrap{grid-template-columns:1fr}}
 .intro h1{font-weight:500;font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;margin:0 0 10px}
@@ -37,12 +35,12 @@ html,body{height:100%}body{margin:0;background:#040E27;color:var(--text);font-fa
 .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-radius:9px;border:0;background:transparent;color:var(--dim);font:500 12.5px var(--sans);cursor:pointer}
 .tab svg{width:17px;height:17px}
 .tab:hover{color:var(--muted);background:rgba(255,255,255,.03)}
-.tab[aria-selected="true"]{background:var(--s3);color:var(--text);box-shadow:var(--hi),0 2px 8px rgba(0,0,0,.35)}
-.tab[aria-selected="true"] svg{color:var(--signal2)}
+.tab[aria-selected="true"]{background:var(--s3);color:var(--mint)}
 .body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .body::-webkit-scrollbar{width:8px}.body::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
-.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:12px;box-shadow:var(--hi),0 6px 18px rgba(0,0,0,.25);padding:12px}
-.label{font:500 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.card{border-bottom:1px solid var(--line);padding:2px 0 14px}
+.card:last-child{border-bottom:0}
+.label{font:600 12px var(--sans);color:var(--dim);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
 .seg{display:flex;background:var(--base);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
 .seg button{flex:1;height:30px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:500 12.5px var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .seg button small{font:400 10px var(--mono);color:var(--dim)}
@@ -57,19 +55,19 @@ html,body{height:100%}body{margin:0;background:#040E27;color:var(--text);font-fa
 .seg.steps button[aria-pressed="true"] small{color:var(--b-sub)}
 .seg.beats button{height:30px;flex-direction:row;gap:4px;font-size:12px}
 .seg.beats button small{font-size:9.5px}
-.beatlabel{font:500 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 6px}
+.beatlabel{font:500 10.5px var(--sans);letter-spacing:0;color:var(--dim);margin:12px 0 6px}
 .beatlabel span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px}
-.seg.signal button[aria-pressed="true"]{background:var(--signal);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 10px rgba(15,65,243,.45)}
+.seg.signal button[aria-pressed="true"]{background:var(--signal);color:#fff}
 /* curve editor */
 .curvehead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
 .curvehead .t{font:500 15px var(--sans)}
-.curvehead .role{font:500 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.curvehead .role{font:500 10.5px var(--sans);letter-spacing:0;color:var(--dim)}
 .edited{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font:400 11px var(--mono);color:var(--mint)}
 .edited[hidden]{display:none}
 .iconbtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--s1);color:var(--muted);display:grid;place-items:center;cursor:pointer;box-shadow:var(--hi)}
 .iconbtn:hover{color:var(--text);border-color:var(--line2)}
 .iconbtn svg{width:15px;height:15px}
-.iconbtn[aria-pressed="true"]{color:var(--mint);border-color:rgba(0,223,153,.4)}
+.iconbtn[aria-pressed="true"]{color:var(--mint);border-color:var(--signal)}
 .editor{position:relative;background:var(--base);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .editor svg{display:block;width:100%;height:auto;touch-action:none}
 .vals{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:6px;margin-top:8px;align-items:center}
@@ -79,7 +77,7 @@ html,body{height:100%}body{margin:0;background:#040E27;color:var(--text);font-fa
 .btn:hover{border-color:var(--line2);background:var(--s3)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn svg{width:14px;height:14px}
-.btn.primary{background:var(--signal);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(15,65,243,.4);height:40px;font-size:13.5px}
+.btn.primary{background:var(--signal);border-color:transparent;color:#fff;height:40px;font-size:13.5px}
 .btn.primary:hover{background:var(--signal2)}
 /* curve list */
 .clist{display:flex;flex-direction:column;gap:3px}
@@ -93,7 +91,7 @@ html,body{height:100%}body{margin:0;background:#040E27;color:var(--text);font-fa
 .crow .n em{font:400 10.5px var(--sans);font-style:normal;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
 .crow .v{font:400 10.5px var(--mono);color:var(--dim)}
 .crow .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;margin-left:4px}
-.disclose{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--dim);font:500 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;padding:6px 8px}
+.disclose{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--dim);font:500 11px var(--sans);letter-spacing:0;cursor:pointer;padding:6px 8px}
 .disclose svg{width:12px;height:12px;transition:transform .15s}
 .disclose[aria-expanded="true"] svg{transform:rotate(90deg)}
 .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -133,7 +131,7 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .hist div{display:flex;justify-content:space-between;font:400 11.5px var(--mono);color:var(--muted);padding:6px 8px;border-radius:7px;background:var(--base);border:1px solid var(--line)}
 .hist div span:last-child{color:var(--dim)}
 /* status */
-.actrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actrow{display:grid;gap:8px}
 .actrow .runbtn{width:auto}
 .actrow{align-items:stretch}
 .actrow>.btn{min-width:0;overflow:hidden;height:auto;min-height:54px;padding:12px 14px;border-radius:8px;justify-content:flex-start;gap:12px;font-size:12px}
@@ -143,7 +141,7 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .sendtop b{font:500 13.5px var(--sans)}
 .sendtop small{font:400 11px var(--sans);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:330px){.actrow{grid-template-columns:1fr}}
-.runbtn{width:100%;height:auto;padding:12px 14px;justify-content:flex-start;gap:12px;text-align:left;background:linear-gradient(180deg,var(--s3),var(--s2));border-color:var(--line2);box-shadow:var(--hi),0 6px 18px rgba(0,0,0,.3)}
+.runbtn{width:100%;height:auto;padding:12px 14px;justify-content:flex-start;gap:12px;text-align:left;background:var(--s2)}
 .runbtn:hover{border-color:var(--signal2)}
 .runbtn svg{width:16px;height:16px;flex:none;color:var(--mint)}
 .runbtn span{display:flex;flex-direction:column;line-height:1.3;min-width:0}
@@ -152,7 +150,7 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .flabel{font:400 11px var(--sans);color:var(--dim);margin:0 0 4px}
 .status{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--s1);border-top:1px solid var(--line);font:400 11.5px var(--sans);color:var(--muted);min-height:38px}
 .status i{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
-.status.ok i{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.status.ok i{background:var(--good)}
 .status.warn i{background:var(--c-prop)}
 .status .ghost+.ghost{margin-left:4px}
 .status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
@@ -163,10 +161,10 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .loader.done{opacity:0;pointer-events:none}
 .loader svg{width:78%;height:auto}
 @media (prefers-reduced-motion: reduce){.loader{display:none}}
-:focus-visible{outline:2px solid var(--signal2);outline-offset:2px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 /* quick tools: null and cloner, always in reach */
 .quick{display:flex;gap:6px;padding:8px 8px 0;background:var(--base)}
-.qbtn{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:linear-gradient(180deg,var(--s2),var(--s1));color:var(--text);font:500 12.5px var(--sans);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--hi)}
+.qbtn{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--text);font:500 12.5px var(--sans);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--hi)}
 .qbtn:hover{border-color:var(--line2);background:var(--s3)}
 .qbtn svg{width:16px;height:16px;color:var(--signal2);flex:none}
 .quick .iconbtn{width:34px;height:34px;flex:none}
@@ -174,13 +172,13 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .qopts .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .qopts .grid3 label{display:flex;flex-direction:column;gap:3px;font:400 10.5px var(--sans);color:var(--dim)}
 .qopts .grid3 input{width:100%;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--base);color:var(--text);font:400 12px var(--mono);text-align:center}
-.qopts .sub{font:500 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.qopts .sub{font:500 10.5px var(--sans);letter-spacing:0;color:var(--dim)}
 .qopts .seg button{height:26px;font-size:11.5px}
 /* library tab: the motion library page fills the tab */
 .body.lib{padding:0;gap:0}
 .libbar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--s1);font:500 12px var(--sans);color:var(--muted)}
 .libbar span{flex:1}
-.libframe{flex:1;width:100%;border:0;background:#030A1E;min-height:0}
+.libframe{flex:1;width:100%;border:0;background:var(--base);min-height:0}
 @media (max-width:380px){.tab span{display:none}}
 /* ---------- 2.3: home, toolkit, sheets, notes, render ---------- */
 .hint{text-transform:none;letter-spacing:0;font-weight:400;color:var(--dim)}
@@ -208,16 +206,16 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .box.step small{font:400 10px var(--mono);color:var(--b-sub);opacity:.8}
 .box.step[aria-pressed="true"] small{color:var(--b-sub)}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.tool{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,var(--s2),var(--s1));color:var(--text);cursor:pointer;box-shadow:var(--hi);font:500 12.5px var(--sans);text-align:left;min-width:0}
+.tool{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--text);cursor:pointer;box-shadow:var(--hi);font:500 12.5px var(--sans);text-align:left;min-width:0}
 .tool:hover{border-color:var(--line2);background:var(--s3)}
 .tool svg{width:18px;height:18px;flex:none;color:var(--signal2)}
 .tool span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .tool small{font:400 10.5px var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:400px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.boxes{grid-template-columns:repeat(3,minmax(0,1fr))}.boxes.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* sheets: tool windows over the panel */
-.scrim{position:absolute;inset:0;background:rgba(2,6,18,.6);z-index:8;opacity:0;transition:opacity 217ms cubic-bezier(.2,.8,.3,1)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:8;opacity:0;transition:opacity 217ms cubic-bezier(.2,.8,.3,1)}
 .scrim.on{opacity:1}
-.sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 60px);z-index:9;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6),var(--hi);transform:translateY(24px);opacity:0;transition:transform 350ms cubic-bezier(.2,.8,.3,1),opacity 217ms cubic-bezier(.2,.8,.3,1)}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:calc(100% - 60px);z-index:9;display:flex;flex-direction:column;background:var(--s2);border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6),var(--hi);transform:translateY(24px);opacity:0;transition:transform 350ms cubic-bezier(.2,.8,.3,1),opacity 217ms cubic-bezier(.2,.8,.3,1)}
 .sheet.on{transform:none;opacity:1}
 .sheethead{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
 .sheethead svg.t{width:18px;height:18px;color:var(--signal2)}
@@ -245,7 +243,7 @@ textarea.field{height:110px;padding:8px 10px;resize:vertical;line-height:1.45}
 .checks input:checked::after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
 .tokens{display:flex;flex-direction:column;gap:4px}
 .tok{display:grid;grid-template-columns:1fr 92px 92px;gap:6px;align-items:center}
-.tok.head{font:500 10px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tok.head{font:500 10px var(--sans);letter-spacing:0;color:var(--dim)}
 .tok .nm{font:500 12px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw2{display:flex;align-items:center;gap:5px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--base);padding:0 6px}
 .sw2 i{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
@@ -288,14 +286,14 @@ textarea.field.short{height:62px;resize:none}
 .preset[aria-pressed="true"]{background:var(--s3);border-color:var(--signal2);box-shadow:var(--hi)}
 .preset .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--dim);cursor:pointer;font:400 13px var(--sans);padding:0 2px}
 .preset .x:hover{color:var(--c-exit)}
-select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23828793' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
+select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239a9aa3' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:28px}
 .readinfo{display:flex;gap:8px;align-items:center;margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--base);border:1px dashed var(--line2);font:400 11px var(--mono);color:var(--muted)}
 .readinfo span{flex:1;min-width:0;line-height:1.4}
 .readinfo b{font-weight:500;color:var(--text)}
 .tab{gap:5px;font-size:12px;padding:0 4px;min-width:0}.tab svg{width:15px;height:15px;flex:none}
 @media (max-width:400px){.tab span{display:none}}
-@media (max-width:560px){.tab span{display:none}.tab[aria-selected="true"] span{display:inline}.tab[aria-selected="true"]{flex:1.8}}
-@media (max-width:330px){.tab[aria-selected="true"] span{display:none}.tab[aria-selected="true"]{flex:1}}
+@media (max-width:560px){.tab span{display:none}.tab[aria-selected="true"] span{display:inline}.tab[aria-selected="true"]{flex:0 0 auto;padding:0 9px}}
+@media (max-width:330px){.tab{gap:0}.tab[aria-selected="true"] span{display:none}.tab[aria-selected="true"]{flex:1;padding:0}}
 [hidden]{display:none!important}
 
 /* update notice: shown above the status bar when version.json on GitHub is newer than this panel */
@@ -305,20 +303,157 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
 .update small{color:var(--dim);font-weight:400}
 .update button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:var(--signal);color:#fff;font:500 12px var(--sans);cursor:pointer;white-space:nowrap}
 .update button.quiet{background:transparent;color:var(--dim);border-color:transparent}
+
+/* ---------- shared with the Premiere panel ---------- */
+/* Nscale Motion panels: shared look. Values from Creative Ops studio/tokens.css (dark side).
+   Adobe's panels run Chromium 99, so no light-dark(), :has(), popover, color-mix() or @starting-style. */
+.nsp{
+  color-scheme:dark;
+  --page:#0f0f11; --side:#131316; --raised:#17171a; --soft:#1e1e23; --hover:#232329; --pressed:#101013;
+  --line:#2a2a30; --line-strong:#55555e; --text:#ececee; --sub:#9a9aa3; --inverse:#ececee; --on-inverse:#0f0f11;
+  --accent:#7c5fe0; --accent-hover:#8568e4; --accent-pressed:#6a4fd0; --on-accent:#fff;
+  --accent-soft:#25233a; --accent-text:#b5a6f2; --focus:#b5a6f2;
+  --flag:#ff7a6e; --flag-soft:#2a1715; --good:#6cc98a;
+  --s1:2px; --s2:4px; --s3:6px; --s4:8px; --s5:12px; --s6:16px;
+  --radius-small:6px; --radius:8px;
+  --time-colour:120ms; --time-move:180ms; --ease:cubic-bezier(.2,.8,.2,1);
+  display:flex; flex-direction:column; position:relative; overflow:hidden; height:100%;
+  background:var(--page); color:var(--text); font:13px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+@media(prefers-reduced-motion:reduce){.nsp{--time-colour:0ms;--time-move:0ms}}
+.nsp *{box-sizing:border-box}
+.nsp [hidden]{display:none!important}
+.nsp button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
+.nsp :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.nsp svg{display:block;flex:none}
+
+/* Top bar */
+.nsp-top{display:flex;align-items:center;gap:var(--s2);height:44px;padding:0 var(--s4) 0 var(--s5);background:var(--side);border-bottom:1px solid var(--line);flex:none}
+.nsp-top b{font-weight:600;white-space:nowrap}
+.nsp-size{margin-left:auto;color:var(--sub);font-size:12px;white-space:nowrap}
+.nsp-icon{width:30px;height:30px;display:grid!important;place-items:center;border-radius:var(--radius-small);color:var(--sub)!important;flex:none;transition:background-color var(--time-colour),color var(--time-colour)}
+.nsp-icon:hover{background:var(--hover)!important;color:var(--text)!important}
+.nsp-icon[aria-selected=true],.nsp-icon[aria-pressed=true]{background:var(--accent-soft)!important;color:var(--accent-text)!important}
+.nsp-tabs{display:flex;flex:1;gap:1px;min-width:0}
+.nsp-tabs .nsp-icon{flex:1 1 30px;min-width:26px}
+.nsp-tabs .nsp-icon[aria-selected=true]{display:flex!important;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:0 10px;font-weight:600;width:auto}
+
+/* Page */
+.nsp-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s5);min-height:0}
+.nsp-body::-webkit-scrollbar{width:8px}.nsp-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.nsp input[type=text],.nsp input[type=number],.nsp input[type=search]{width:100%;height:34px;font:inherit;font-size:14px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);padding:0 var(--s5);transition:border-color var(--time-colour)}
+.nsp input:hover{border-color:var(--line-strong)}
+.nsp input::placeholder{color:var(--sub)}
+.nsp-chips{display:flex;gap:var(--s1);margin:var(--s4) 0 var(--s5);overflow-x:auto;scrollbar-width:none}
+.nsp-chips::-webkit-scrollbar{display:none}
+.nsp-choice{border-radius:var(--radius)!important;padding:var(--s3) 10px!important;font-weight:500!important;white-space:nowrap;color:var(--sub)!important;transition:background-color var(--time-colour),color var(--time-colour)}
+.nsp-choice:hover{background:var(--hover)!important;color:var(--text)!important}
+.nsp-choice[aria-pressed=true]{background:var(--accent-soft)!important;color:var(--accent-text)!important;font-weight:600!important}
+.nsp-choice:disabled{opacity:.45;cursor:not-allowed}
+.nsp-segment{display:flex;gap:var(--s1);padding:var(--s1);background:var(--soft);border-radius:var(--radius)}
+.nsp-segment .nsp-choice{flex:1;text-align:center!important;border-radius:var(--radius-small)!important}
+.nsp h3{margin:0 0 var(--s4);font-size:12px;font-weight:600;color:var(--sub)}
+.nsp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s4);margin-bottom:var(--s6)}
+.nsp-card{display:block;width:100%;min-width:0;border:1px solid var(--line)!important;border-radius:var(--radius)!important;background:var(--raised)!important;overflow:hidden;transition:background-color var(--time-colour),border-color var(--time-colour)}
+.nsp-card:hover{background:var(--hover)!important;border-color:var(--line-strong)!important}
+.nsp-card:active{background:var(--pressed)!important}
+.nsp-pic{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:#040a20;overflow:hidden;color:#fff}
+.nsp-pic img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
+.nsp-pic.low img{object-fit:cover;object-position:50% 72%}
+.nsp-pic span{font-size:19px;font-weight:700;padding:0 10px;text-align:center;line-height:1.15}
+.nsp-card>div:last-child{padding:var(--s4) 10px}
+.nsp-card b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsp-card small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsp-card.off .nsp-pic{opacity:.45}
+.nsp-empty{color:var(--sub);text-align:center;padding:32px 12px}
+
+/* Edit */
+.nsp-back{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s5)}
+.nsp-back b{font-size:14px;font-weight:600}
+.nsp-big{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--s5)}
+.nsp-big .nsp-pic{aspect-ratio:auto;height:150px}
+.nsp-field{margin-bottom:var(--s5)}
+.nsp-field>label,.nsp-lab{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub);margin-bottom:var(--s2)}
+.nsp-field.changed>label:after,.nsp-field.changed>.nsp-lab:after{content:"Changed";color:var(--accent-text);font-weight:600}
+.nsp-two{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s4)}
+.nsp-switch{display:flex!important;align-items:center;justify-content:space-between;color:var(--text)!important;font-size:13px!important;margin:0!important;min-height:30px;cursor:pointer}
+.nsp-switch input{appearance:none;-webkit-appearance:none;flex:none;width:33px;height:19px;margin:0;padding:3px;border-radius:99px;background:var(--line-strong);cursor:pointer;transition:background-color var(--time-colour)}
+.nsp-switch input:before{content:"";display:block;width:13px;height:13px;border-radius:99px;background:#fff;transition:transform var(--time-move) var(--ease)}
+.nsp-switch input:checked{background:var(--accent)}
+.nsp-switch input:checked:before{transform:translateX(14px)}
+.nsp input[type=range]{width:100%;margin:4px 0;accent-color:var(--accent)}
+.nsp details{border-top:1px solid var(--line);padding-top:var(--s5);margin-bottom:var(--s5)}
+.nsp summary{cursor:pointer;color:var(--sub);font-weight:500;margin-bottom:var(--s5)}
+.nsp-cells{display:grid;gap:3px;height:116px;margin-bottom:var(--s4)}
+.nsp-cells>div{display:grid;gap:3px;min-height:0}
+.nsp-cell{border:1px dashed var(--line-strong)!important;border-radius:var(--radius-small)!important;color:var(--sub)!important;text-align:center!important;font-size:12px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px!important}
+.nsp-cell:hover{background:var(--hover)!important}
+.nsp-cell.on{border:1px solid var(--accent)!important;background:var(--accent-soft)!important;color:var(--text)!important}
+
+/* Buttons */
+.nsp-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:1px solid transparent!important;border-radius:var(--radius)!important;padding:var(--s3) var(--s5)!important;font-weight:500!important;transition:background-color var(--time-colour),transform var(--time-colour)}
+.nsp-btn:active{transform:scale(.97)}
+.nsp-btn.main{flex:1;height:38px;background:var(--accent)!important;color:var(--on-accent)!important;font-weight:600!important}
+.nsp-btn.main:hover{background:var(--accent-hover)!important}
+.nsp-btn.main:active{background:var(--accent-pressed)!important}
+.nsp-btn.secondary{background:var(--raised)!important;border-color:var(--line)!important}
+.nsp-btn.secondary:hover{background:var(--hover)!important;border-color:var(--line-strong)!important}
+.nsp-btn.quiet{color:var(--sub)!important;padding-inline:var(--s4)!important}
+.nsp-btn.quiet:hover{background:var(--hover)!important;color:var(--text)!important}
+.nsp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Bottom bar: never scrolls */
+.nsp-foot{flex:none;padding:var(--s4) var(--s5) var(--s5);background:var(--side);border-top:1px solid var(--line)}
+.nsp-line{display:flex;align-items:center;gap:var(--s2);min-height:30px;color:var(--sub);font-size:12px;margin-bottom:var(--s2)}
+.nsp-line strong{color:var(--text);font-weight:600}
+.nsp-line .nsp-btn{margin-left:auto;font-size:12px}
+.nsp-row{display:flex;gap:var(--s3)}
+.nsp-message{border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);color:var(--sub);padding:var(--s4) var(--s5);margin-bottom:var(--s4);line-height:1.5}
+.nsp-message b{display:block;color:var(--text)}
+.nsp-message.blocking{background:var(--flag-soft);border-color:var(--flag);border-left-width:4px;color:var(--text)}
+.nsp-message.blocking b{color:var(--flag)}
+.nsp-message .nsp-row{margin-top:var(--s4);flex-wrap:wrap}
+.nsp-menu{position:absolute;right:12px;bottom:58px;min-width:230px;padding:var(--s2);background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px #000000a0;z-index:3}
+.nsp-menu .nsp-lab{padding:var(--s3) var(--s4) 0;margin:0}
+.nsp-item{display:block;width:100%;border-radius:var(--radius-small)!important;padding:var(--s3) var(--s4)!important}
+.nsp-item:hover{background:var(--hover)!important}
+.nsp-toast{position:absolute;left:50%;bottom:118px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--inverse);color:var(--on-inverse);border-radius:var(--radius);padding:var(--s4) var(--s5);box-shadow:0 8px 24px #000000a0;transition:opacity var(--time-move),transform var(--time-move) var(--ease);width:max-content;max-width:90%;z-index:4}
+.nsp-toast.on{opacity:1;transform:translate(-50%,0)}
+.nsp-set{border-bottom:1px solid var(--line);padding:var(--s5) 0;display:flex;align-items:center;gap:var(--s5)}
+.nsp-set div{flex:1;min-width:0}.nsp-set b{font-weight:500}.nsp-set small{display:block;color:var(--sub);font-size:12px}
+
+/* ---------- Templates page parts that are only in this panel, and the bar that stays at the bottom of a tab ---------- */
+.nsp{flex:1;min-height:0;height:auto}
+.nsp textarea{display:block;width:100%;min-height:60px;resize:vertical;font:inherit;font-size:14px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4) var(--s5)}
+.nsp textarea:hover{border-color:var(--line-strong)}.nsp textarea::placeholder{color:var(--sub)}
+.nsp input,.nsp textarea{user-select:text}
+.nsp-hint{display:block;color:var(--sub);font-size:12px;margin-top:4px}
+.nsp-cell[aria-pressed=true]{border:1px solid var(--focus)!important}
+.nsp-extra{display:flex;gap:3px;margin-bottom:8px}.nsp-extra .nsp-cell{flex:1;height:30px}
+.nsp-cellbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;margin-bottom:8px;background:var(--soft);border-radius:var(--radius)}
+.nsp-cellbar label{color:var(--sub);font-size:12px}.nsp-cellbar input[type=number]{display:inline-block;width:58px;height:28px;padding:0 6px}
+.nsp-btn[aria-busy=true]{color:transparent!important;position:relative;cursor:progress}
+.nsp-btn[aria-busy=true]:after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:99px;animation:nsp-spin .7s linear infinite}
+@keyframes nsp-spin{to{transform:rotate(1turn)}}
+.fixbar{position:sticky;bottom:-12px;margin:auto -12px -12px;padding:10px 12px 12px;background:var(--s1);border-top:1px solid var(--line);display:flex;gap:8px;z-index:2}
+.fixbar .btn{flex:1;height:38px}
+#tab-posts .tlist img{display:none}
 </style>
 </head>
 <body>
   <section class="panel" aria-label="Nscale Motion panel">
     <div class="loader" id="loader" aria-hidden="true"><svg id="loaderSvg" viewBox="30 300 750 180"></svg></div>
     <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-tab="home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg><span>Home</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="timing"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16C7 16 8 4 17 4"/><circle cx="3" cy="16" r="1.6" fill="currentColor"/><circle cx="17" cy="4" r="1.6" fill="currentColor"/></svg><span>Timing</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="text"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5V3.5h12V5M10 3.5v13M7.5 16.5h5"/></svg><span>Text</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="social"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="13" height="13" rx="1.5"/><path d="M6.5 8h7M6.5 11h4.5"/><rect x="6.5" y="13" width="4" height="1.6" fill="currentColor" stroke="none"/></svg><span>Templates</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="send"><svg viewBox="0 0 20 20" fill="currentColor" stroke="none" aria-hidden="true"><g transform="translate(10 10)"><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(40)"/><path d="M-0.8 -7.2 L0.8 -7.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(78)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(118)"/><path d="M-0.8 -7 L0.8 -7 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(160)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(200)"/><path d="M-0.8 -7.4 L0.8 -7.4 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(242)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(282)"/><path d="M-0.8 -7.1 L0.8 -7.1 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(322)"/><circle r="1.6"/></g></svg><span>Send</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3z"/><path d="M13 4.2l2.8-.7 2.6 12.6-2.8.7z"/></svg><span>Library</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="notes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h7l3 3v11H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg><span>Notes</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="render"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="M8.5 8v4l3.5-2z" fill="currentColor"/></svg><span>Render</span></button>
+      <button class="tab" role="tab" aria-selected="true" data-tab="home" title="Home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg><span>Home</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="timing" title="Timing"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16C7 16 8 4 17 4"/><circle cx="3" cy="16" r="1.6" fill="currentColor"/><circle cx="17" cy="4" r="1.6" fill="currentColor"/></svg><span>Timing</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="text" title="Text"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5V3.5h12V5M10 3.5v13M7.5 16.5h5"/></svg><span>Text</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="social" title="Templates"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="13" height="13" rx="1.5"/><path d="M6.5 8h7M6.5 11h4.5"/><rect x="6.5" y="13" width="4" height="1.6" fill="currentColor" stroke="none"/></svg><span>Templates</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="posts" title="Posts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="3" width="11" height="11" rx="1.5"/><path d="M3 6.5V17h10.5"/></svg><span>Posts</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="send" title="Send"><svg viewBox="0 0 20 20" fill="currentColor" stroke="none" aria-hidden="true"><g transform="translate(10 10)"><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(40)"/><path d="M-0.8 -7.2 L0.8 -7.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(78)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(118)"/><path d="M-0.8 -7 L0.8 -7 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(160)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(200)"/><path d="M-0.8 -7.4 L0.8 -7.4 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(242)"/><path d="M-0.9 -8.2 L0.9 -8.2 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(282)"/><path d="M-0.8 -7.1 L0.8 -7.1 L0.45 -1.2 L-0.45 -1.2 Z" transform="rotate(322)"/><circle r="1.6"/></g></svg><span>Send</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="library" title="Library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3.5h3v13H4zM8.5 3.5h3v13h-3z"/><path d="M13 4.2l2.8-.7 2.6 12.6-2.8.7z"/></svg><span>Library</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="notes" title="Notes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h7l3 3v11H5z"/><path d="M8 9h5M8 12h5M8 15h3"/></svg><span>Notes</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="render" title="Render"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="M8.5 8v4l3.5-2z" fill="currentColor"/></svg><span>Render</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="settings" title="Settings"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v3M10 14.5v3M2.5 10h3M14.5 10h3M4.7 4.7l2.1 2.1M13.2 13.2l2.1 2.1M15.3 4.7l-2.1 2.1M6.8 13.2l-2.1 2.1"/></svg><span>Settings</span></button>
     </nav>
 
     <!-- ===== Home ===== -->
@@ -439,12 +574,15 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <div class="row"><select class="field" id="rTpl" style="flex:1"><option value="">Load templates first</option></select><button class="btn" id="rLoad">Load</button></div>
         <div class="row" style="margin-top:6px"><input class="field" id="rPName" placeholder="Preset name" style="flex:1"><button class="btn" id="rSave">Save preset</button></div>
       </div>
-      <button class="btn primary" id="rGo">Render</button>
+      <div class="fixbar"><button class="btn primary" id="rGo">Render</button></div>
     </div>
 
-    <!-- ===== Event social ===== -->
-    <div class="body" id="tab-social" hidden>
-      <div class="card"><div class="label">Templates <span class="hint" id="tHint"></span></div>
+    <!-- ===== Templates: drawn by TP ===== -->
+    <div class="nsp" id="tab-social" hidden><div class="nsp-body"></div><div class="nsp-footwrap"></div><div class="nsp-menuwrap"></div><div class="nsp-toast" role="status"></div></div>
+
+    <!-- ===== Posts: render templates as files ===== -->
+    <div class="body" id="tab-posts" hidden>
+      <div class="card"><div class="label">What to render <span class="hint" id="tHint"></span></div>
         <div class="tbrowse">
           <div class="tfolders" id="tFolder" role="group" aria-label="Folder"></div>
           <div class="tlist" id="tList"></div>
@@ -460,22 +598,12 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <label class="sw" id="sClearRow" title="Looks at the glass element through the whole animation and lowers it until it is clear of the event name.">Keep the glass element clear of the event name <input type="checkbox" id="sClear"></label>
         <label class="sw" id="sDropRow" title="Lowers the glass element by at least this much, whatever the check finds.">Lower the glass element by at least <span class="pxin"><input class="field" id="sDrop" type="number" min="0" max="600" step="10" aria-label="Minimum drop in pixels"> px</span></label>
       </div>
-      <details class="card" style="padding:10px 12px"><summary class="flabel" style="cursor:pointer">Template project</summary>
-        <div class="path" style="margin-top:8px"><code id="sTplFile">Built-in template project</code><button class="btn" id="sTplChoose" title="Use another .aep instead of the bundled one">Choose</button><button class="btn" id="sTplBuiltin" title="Back to the bundled template project">Built-in</button><button class="btn" id="sScan" title="Opens the template project for a moment, lists which template comps exist, and reopens your project.">Scan</button></div>
-        <div class="flabel" id="sTplHint" style="margin:6px 0 0"></div>
-      </details>
       <div class="card" id="sPrevCard" hidden><div class="label">Preview <span class="hint" id="sPrevHint"></span></div><div class="sprev" id="sPrev"></div></div>
       <div class="card" id="sNotesCard" hidden><div class="label">From the last run</div><ul class="snotes" id="sNotes"></ul></div>
-      <button class="btn" id="sInsert" style="width:100%;margin-bottom:8px" title="Imports the template project once, duplicates this template comp, fills it, and adds it to the open comp at the playhead so you can sequence and animate the cards together. Lower thirds go in as layers (above the selected layer) so the blur can see the footage.">Add to open comp</button>
       <div class="row"><button class="btn" id="sPreview" title="Saves a still of each version at the moment the glass element comes closest to the event name. The comp is put back afterwards.">Preview stills</button><button class="btn" id="sApply" title="Leaves this post in the comp so you can adjust it by hand. One undo puts it back.">Apply to comp</button></div>
       <div class="card"><div class="label">Notion <span class="hint" id="nHint">rows marked Ready in Social posts</span></div>
         <div class="row"><button class="btn" id="nPull" title="Loads every row with Status = Ready into the batch">Pull Ready rows</button><button class="btn" id="nOpen" title="Opens the Social posts database">Open database</button></div>
         <div class="flabel" id="nState" style="margin:6px 0 0"></div>
-        <details id="nSetup" style="margin-top:8px"><summary class="flabel" style="cursor:pointer">Connection</summary>
-          <div class="flabel" style="margin:6px 0 4px">Integration token · shared by Doug, paste once. Stored on this Mac only.</div>
-          <input class="field" id="nToken" type="password" placeholder="ntn_…" autocomplete="off">
-          <div class="row" style="margin-top:6px"><button class="btn" id="nSave">Save</button><button class="btn" id="nTest">Test</button></div>
-        </details>
       </div>
       <div class="card"><div class="label">Batch <span class="hint">Render takes these plus the form</span></div>
         <div class="sbatch" id="sBatch"></div>
@@ -485,13 +613,7 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <div class="path"><code id="sFolder"></code><button class="btn" id="sChoose">Choose</button></div>
         <div class="flabel" style="margin:6px 0 0">Not set: Drive › Motion › motion finals › socials. H.264, work area.</div>
       </div>
-      <button class="btn primary" id="sAME" title="Saves your project, fills the template in a temporary copy, hands each file to Media Encoder, reopens your project. After Effects is free while Media Encoder renders.">Send to Media Encoder</button>
-      <button class="btn" id="sGo" title="Renders in After Effects' own queue from the comp that is open in this project. After Effects is busy until it finishes.">Render here instead</button>
-      <div class="card"><div class="label">Premiere <span class="hint">export as .mogrt for the Premiere panel</span></div>
-        <p class="hint" style="margin:0 0 10px">Rebuilds the .mogrt files from their comps, in five sizes (16:9, 16:9 4K, 1:1, 4:5, 9:16). Open the project that holds the comp first, then choose the shared Mogrts folder.</p>
-        <div class="row"><button class="btn" data-bundled="nscale_lower_third_to_mogrt.jsx" data-what="lower thirds">Build lower thirds…</button><button class="btn" data-bundled="nscale_title_to_mogrt.jsx" data-what="titles">Build titles…</button></div>
-        <div class="row" style="margin-top:8px"><button class="btn" data-bundled="nscale_cluster_to_mogrt.jsx" data-what="cluster cards (open templates.aep first)">Build cluster cards…</button><button class="btn" data-bundled="nscale_text_moves_to_mogrt.jsx" data-what="text moves">Build text moves…</button></div>
-        <p class="hint" style="margin:8px 0 0">Cluster cards need assets/templates.aep open; they export 1:1 with the catalogue's fields. Text moves build their own comps in the open project, one per move, in 16:9, 1:1 and 9:16. Both go into the repo's premiere/Mogrts folder to ship with the Premiere panel.</p></div>
+      <div class="fixbar"><button class="btn primary" id="sAME" title="Saves your project, fills the template in a temporary copy, hands each file to Media Encoder, reopens your project. After Effects is free while Media Encoder renders.">Send to Media Encoder</button><button class="btn" id="sGo" title="Renders in After Effects' own queue from the comp that is open in this project. After Effects is busy until it finishes.">Render here instead</button></div>
     </div>
 
     <!-- ===== Send to Claude ===== -->
@@ -501,7 +623,6 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4.5v11l9-5.5z"/></svg>
         <span><b>Run latest script</b><small id="runHint">From your Scripts folder</small></span>
       </button>
-        <button class="btn primary sendtop" id="sendBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l14-6-5 14-2.5-5.5L3 10z"/></svg><span><b>Send to Claude</b><small>Notes and options below</small></span></button>
       </div>
       <div class="card"><div class="label">Notes for Claude</div><textarea class="field" id="notes" placeholder="What are you trying? What feels off?"></textarea></div>
       <div class="card"><div class="label">Send</div>
@@ -517,6 +638,25 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
         <div class="flabel" style="margin-top:10px">Scripts</div>
         <div class="path"><code id="scriptsPath">Google Drive / Motion / Scripts</code><button class="btn" id="chooseScripts">Choose</button></div>
       </div>
+      <div class="fixbar"><button class="btn primary" id="sendBtn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l14-6-5 14-2.5-5.5L3 10z"/></svg><span><b>Send to Claude</b></span></button></div>
+    </div>
+
+    <!-- ===== Settings ===== -->
+    <div class="body" id="tab-settings" hidden>
+      <div class="card"><div class="label">Template project</div>
+        <div class="path"><code id="sTplFile">Built-in template project</code><button class="btn" id="sTplChoose" title="Use another .aep instead of the bundled one">Choose</button><button class="btn" id="sTplBuiltin" title="Back to the bundled template project">Built-in</button><button class="btn" id="sScan" title="Opens the template project for a moment, lists which template comps exist, and reopens your project.">Scan</button></div>
+        <div class="flabel" id="sTplHint" style="margin:6px 0 0"></div>
+      </div>
+        <div class="card" id="nSetup"><div class="label">Notion connection</div>
+          <div class="flabel" style="margin:6px 0 4px">Integration token · shared by Doug, paste once. Stored on this Mac only.</div>
+          <input class="field" id="nToken" type="password" placeholder="ntn_…" autocomplete="off">
+          <div class="row" style="margin-top:6px"><button class="btn" id="nSave">Save</button><button class="btn" id="nTest">Test</button></div>
+        <div class="flabel" id="nState2" style="margin:6px 0 0"></div></div>
+      <div class="card"><div class="label">Build files for Premiere <span class="hint">.mogrt</span></div>
+        <p class="hint" style="margin:0 0 10px">Rebuilds the .mogrt files from their comps, in five sizes (16:9, 16:9 4K, 1:1, 4:5, 9:16). Open the project that holds the comp first, then choose the shared Mogrts folder.</p>
+        <div class="row"><button class="btn" data-bundled="nscale_lower_third_to_mogrt.jsx" data-what="lower thirds">Build lower thirds…</button><button class="btn" data-bundled="nscale_title_to_mogrt.jsx" data-what="titles">Build titles…</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" data-bundled="nscale_cluster_to_mogrt.jsx" data-what="cluster cards (open templates.aep first)">Build cluster cards…</button><button class="btn" data-bundled="nscale_text_moves_to_mogrt.jsx" data-what="text moves">Build text moves…</button></div>
+        <p class="hint" style="margin:8px 0 0">Cluster cards need assets/templates.aep open; they export 1:1 with the catalogue's fields. Text moves build their own comps in the open project, one per move, in 16:9, 1:1 and 9:16. Both go into the repo's premiere/Mogrts folder to ship with the Premiere panel.</p></div>
     </div>
 
     <!-- ===== Library ===== -->
@@ -681,7 +821,8 @@ const LABEL_INDEX = { enter: 9, exit: 1, move: 8, line: 2, settle: 14, prop: 11 
 const curvePayload = () => ({ mode: S.mode, bez: bez(S.curve), curveName: curveLabel(), snap: $('#snap').checked, colour: $('#colour').checked, label: LABEL_INDEX[isProp(S.curve) ? 'prop' : S.curve] });
 
 /* ---------- tabs ---------- */
-const TABS = ['home', 'timing', 'text', 'social', 'send', 'library', 'notes', 'render'];
+const TABS = ['home', 'timing', 'text', 'social', 'posts', 'send', 'library', 'notes', 'render', 'settings'];
+const openTab = id => $(`.tab[data-tab="${id}"]`).click();
 $$('.tab').forEach(t => t.onclick = () => {
   const tab = t.dataset.tab;
   $$('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
@@ -691,7 +832,8 @@ $$('.tab').forEach(t => t.onclick = () => {
   if (tab === 'timing') readKeys(true);
   if (tab === 'notes') { loadNotes(); startNotesPoll(); } else stopNotesPoll();
   if (tab === 'render') renderRender();
-  if (tab === 'social') renderSocial();
+  if (tab === 'social') TP.show();
+  if (tab === 'posts') renderSocial();
 });
 
 /* ---------- text moves ---------- */
@@ -719,7 +861,7 @@ $$('[data-tm]').forEach(b => b.onclick = () => {
 });
 
 /* ---------- moment ---------- */
-$$('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; store.set('mode', S.mode); render(); status(`Moment: ${S.mode === 'productive' ? 'Productive' : 'Expressive'}`); });
+$$('[data-mode]').filter(b => !b.closest('#tmMode')).forEach(b => b.onclick = () => { S.mode = b.dataset.mode; store.set('mode', S.mode); render(); status(`Moment: ${S.mode === 'productive' ? 'Productive' : 'Expressive'}`); });
 
 /* ---------- curve editor ---------- */
 const ED = { x0: 40, x1: 360, y0: 190, y1: 40 };
@@ -730,21 +872,21 @@ function drawEditor() {
   for (let i = 0; i <= 64; i++) { const u = i / 64; p += (i ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(bezY(b, u)).toFixed(1); }
   if (edited(S.curve)) { const o = def(S.curve).bez; for (let i = 0; i <= 64; i++) { const u = i / 64; ghost += (i ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(bezY(o, u)).toFixed(1); } }
   let rp = ''; if (S.read) for (let i = 0; i <= 64; i++) { const u = i / 64; rp += (i ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(bezY(S.read.bez, u)).toFixed(1); }
-  let grid = ''; for (let i = 1; i < 4; i++) { grid += `<line x1="${X(i / 4)}" y1="${ED.y1}" x2="${X(i / 4)}" y2="${ED.y0}" stroke="#14244A"/><line x1="${ED.x0}" y1="${Y(i / 4)}" x2="${ED.x1}" y2="${Y(i / 4)}" stroke="#14244A"/>`; }
-  const h = S.locked ? '#5B6A8E' : '#FDFFF8';
+  let grid = ''; for (let i = 1; i < 4; i++) { grid += `<line x1="${X(i / 4)}" y1="${ED.y1}" x2="${X(i / 4)}" y2="${ED.y0}" stroke="#232329"/><line x1="${ED.x0}" y1="${Y(i / 4)}" x2="${ED.x1}" y2="${Y(i / 4)}" stroke="#232329"/>`; }
+  const h = S.locked ? '#77777f' : '#ececee';
   $('#ed').innerHTML = `<defs><linearGradient id="glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity=".18"/></linearGradient></defs>
-    <rect x="${ED.x0}" y="${ED.y1}" width="${ED.x1 - ED.x0}" height="${ED.y0 - ED.y1}" fill="none" stroke="#1E2D55"/>${grid}
+    <rect x="${ED.x0}" y="${ED.y1}" width="${ED.x1 - ED.x0}" height="${ED.y0 - ED.y1}" fill="none" stroke="#2a2a30"/>${grid}
     <path d="${p} L${ED.x1} ${ED.y0} L${ED.x0} ${ED.y0} Z" fill="url(#glow)"/>
-    ${ghost ? `<path d="${ghost}" fill="none" stroke="#5B6A8E" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
+    ${ghost ? `<path d="${ghost}" fill="none" stroke="#77777f" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
     ${rp ? `<path d="${rp}" fill="none" stroke="#FDFFF8" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>` : ''}
     <line x1="${X(0)}" y1="${Y(0)}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${h}" stroke-opacity=".5"/>
     <line x1="${X(1)}" y1="${Y(1)}" x2="${X(b[2])}" y2="${Y(b[3])}" stroke="${h}" stroke-opacity=".5"/>
     <path d="${p}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
     <circle cx="${X(0)}" cy="${Y(0)}" r="3.5" fill="#FDFFF8"/><circle cx="${X(1)}" cy="${Y(1)}" r="3.5" fill="#FDFFF8"/>
-    <circle class="h" data-h="0" cx="${X(b[0])}" cy="${Y(b[1])}" r="${S.locked ? 5 : 7}" fill="${S.locked ? '#5B6A8E' : col}" stroke="#040E27" stroke-width="2" style="cursor:${S.locked ? 'default' : 'grab'}"/>
-    <circle class="h" data-h="1" cx="${X(b[2])}" cy="${Y(b[3])}" r="${S.locked ? 5 : 7}" fill="${S.locked ? '#5B6A8E' : col}" stroke="#040E27" stroke-width="2" style="cursor:${S.locked ? 'default' : 'grab'}"/>
-    <text x="${ED.x0}" y="${ED.y0 + 24}" fill="#828793" font-family="DM Mono, monospace" font-size="11">time</text>
-    <text x="${ED.x0 - 8}" y="${ED.y1 - 12}" fill="#828793" font-family="DM Mono, monospace" font-size="11">value</text>`;
+    <circle class="h" data-h="0" cx="${X(b[0])}" cy="${Y(b[1])}" r="${S.locked ? 5 : 7}" fill="${S.locked ? '#77777f' : col}" stroke="#0f0f11" stroke-width="2" style="cursor:${S.locked ? 'default' : 'grab'}"/>
+    <circle class="h" data-h="1" cx="${X(b[2])}" cy="${Y(b[3])}" r="${S.locked ? 5 : 7}" fill="${S.locked ? '#77777f' : col}" stroke="#0f0f11" stroke-width="2" style="cursor:${S.locked ? 'default' : 'grab'}"/>
+    <text x="${ED.x0}" y="${ED.y0 + 24}" fill="#9a9aa3" font-family="ui-monospace, Menlo, monospace" font-size="11">time</text>
+    <text x="${ED.x0 - 8}" y="${ED.y1 - 12}" fill="#9a9aa3" font-family="ui-monospace, Menlo, monospace" font-size="11">value</text>`;
 }
 let drag = -1;
 const edPt = e => { const m = $('#ed').getScreenCTM(); const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [(q.x - ED.x0) / (ED.x1 - ED.x0), (q.y - ED.y0) / (ED.y1 - ED.y0)]; };
@@ -788,7 +930,7 @@ $('#propToggle').onclick = () => { S.showProps = !S.showProps; store.set('showPr
 
 /* ---------- render timing tab ---------- */
 function render() {
-  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  $$('[data-mode]').filter(b => !b.closest('#tmMode')).forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));   // the Text tab keeps its own moment
   const d = def(S.curve), b = bez(S.curve);
   $('#cRole').textContent = d.role + (isProp(S.curve) ? ' · not in v1.0' : '');
   $('#cName').textContent = d.name;
@@ -823,7 +965,7 @@ function drawStagger() {
   renderSteps($('#stSteps'), S.st.step, k => { S.st.step = k; store.set('st', S.st); drawStagger(); });
   chipGroup($('#stOrder'), ORDERS, 'order'); chipGroup($('#stSpacing'), SPACINGS, 'spacing'); segGroup($('#stApply'), 'apply'); segGroup($('#stStart'), 'start'); $('#stRev').checked = S.st.rev;
   const n = 6, off = offsets(n), max = Math.max(...off) + FR[S.mode].l, sx = 300 / max; let s = '';
-  off.forEach((o, i) => { const y = 14 + i * 21; s += `<rect x="${60 + o * sx}" y="${y}" width="${FR[S.mode].l * sx}" height="13" rx="3" fill="#12285A" stroke="#2A3B68"/><rect x="${60 + o * sx}" y="${y}" width="3" height="13" rx="1.5" fill="#3F68FF"/><text x="8" y="${y + 10}" fill="#828793" font-family="DM Mono, monospace" font-size="10">${S.st.rev ? 'L' + (n - i) : 'L' + (i + 1)}  +${o}f</text>`; });
+  off.forEach((o, i) => { const y = 14 + i * 21; s += `<rect x="${60 + o * sx}" y="${y}" width="${FR[S.mode].l * sx}" height="13" rx="3" fill="#25233a" stroke="#55555e"/><rect x="${60 + o * sx}" y="${y}" width="3" height="13" rx="1.5" fill="#7c5fe0"/><text x="8" y="${y + 10}" fill="#9a9aa3" font-family="ui-monospace, Menlo, monospace" font-size="10">${S.st.rev ? 'L' + (n - i) : 'L' + (i + 1)}  +${o}f</text>`; });
   $('#stPrev').innerHTML = s;
   if (typeof renderHome === 'function') renderHome();
 }
@@ -869,7 +1011,7 @@ $('#nullParent').onchange = e => { Q.parent = e.target.checked; store.set('q', Q
 const LIBRARY_URL = 'https://claude.ai/artifact/DDnXbWJU8q7JQuXTmTNmiF';
 $('#libOpen').onclick = () => { if (window.cep && cep.util) cep.util.openURLInDefaultBrowser(LIBRARY_URL); else window.open(LIBRARY_URL, '_blank', 'noopener'); };
 // match the panel: the library follows the system theme, so set it to dark once it has loaded
-$('#libFrame').addEventListener('load', () => { try { $('#libFrame').contentDocument.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} });
+$('#libFrame').addEventListener('load', () => { try { $('#libFrame').contentDocument.documentElement.setAttribute('data-theme', 'dark'); const st = $('#libFrame').contentDocument.createElement('style'); st.textContent = ':root[data-theme="dark"]{--canvas:#0f0f11;--bg:#0f0f11;--side:#131316;--surface:#17171a;--raise:#1e1e23;--graph:#131316;--text:#ececee;--muted:#b9b9c0;--dim:#9a9aa3;--rule:#55555e;--pill:#7c5fe0;--accent:#b5a6f2;--focus:#b5a6f2;--sans:-apple-system,Arial,sans-serif}'; $('#libFrame').contentDocument.head.appendChild(st); } catch (e) {} });
 $('#libReload').onclick = () => { $('#libFrame').src = 'library/index.html?' + Date.now(); };
 
 /* ---------- sync with Nscale Bar ----------
@@ -1251,29 +1393,27 @@ function catFlatten() {
     (f.folders || []).forEach(sub => walk(sub, path.concat(sub.name), ids.concat(sub.id)));
   })(CAT, [], []);
 }
-function catFolders() { const seen = {}, out = []; CAT_FLAT.forEach(t => { if (!seen[t.folderId]) { seen[t.folderId] = 1; out.push({ id: t.folderId, name: t.folderPath }); } }); return out; }
+function catFolders() { const seen = {}, out = []; CAT_FLAT.forEach(t => { if (t.kind !== 'split' && !seen[t.folderId]) { seen[t.folderId] = 1; out.push({ id: t.folderId, name: t.folderPath }); } }); return out; }
 const tpl = () => CAT_FLAT.find(t => t.id === SO.tplId) || CAT_FLAT[0] || null;
 const tplById = id => CAT_FLAT.find(t => t.id === id);
 const tplByNotion = name => CAT_FLAT.find(t => t.notion === name || t.name === name || t.id === name);
 const tplVals = t => (SO.values[t.id] = SO.values[t.id] || {});
 const fieldVal = (t, f) => { const v = tplVals(t)[f.name]; return v !== undefined ? v : (f.default !== undefined ? f.default : ''); };
 
-function catLoaded(j) { CAT = j; catFlatten(); if (!tplById(SO.tplId) && CAT_FLAT[0]) { SO.tplId = CAT_FLAT[0].id; } renderSocial(); }
+function catLoaded(j) { CAT = j; catFlatten(); const t = tplById(SO.tplId); if ((!t || t.kind === 'split') && CAT_FLAT[0]) { SO.tplId = CAT_FLAT[0].id; SO.folderId = CAT_FLAT[0].folderId; } renderSocial(); TP.ready(); }
 function catLoadNode() {   // fallback: read the file through the panel's Node layer (file:// fetch can be refused)
   try { const fs = require('fs'), path = require('path'); return JSON.parse(fs.readFileSync(path.join(EXT_ROOT, 'assets', 'templates.json'), 'utf8')); } catch (e) { return null; }
 }
 fetch('assets/templates.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .catch(() => catLoadNode() || Promise.reject(new Error('could not read assets/templates.json')))
-  .then(j => { try { catLoaded(j); } catch (e) { $('#tHint').textContent = 'panel error: ' + e.message; } })
+  .then(j => { try { catLoaded(j); } catch (e) { $('#tHint').textContent = 'panel error: ' + e.message; status('Panel error: ' + e.message, 'warn'); console.error(e); } })
   .catch(e => { $('#tHint').textContent = e.message; });
 
 /* ---------- split screens: the form, the cell map and the clips ---------- */
 const SPLIT_CELLS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
-const SPLIT_SIZES = [['match', 'Match comp'], ['1920x1080', '16:9'], ['3840x2160', '4K'], ['1080x1080', '1:1'], ['1080x1350', '4:5'], ['1080x1920', '9:16']];
-const splitState = t => { SO.split = SO.split || {}; return (SO.split[t.id] = SO.split[t.id] || { size: 'match', media: {} }); };
 // What the settings add up to: the layouts it passes through, the cells that will show, which fields matter, the length
-function splitPlan(t) {
-  const F = {}; t.fields.forEach(f => { F[f.layer || f.name] = fieldVal(t, f); });
+function splitPlan(t, get) {
+  const F = {}; t.fields.forEach(f => { F[f.layer || f.name] = get(f); });
   const num = k => Number(F[k]) || 0, clamp3 = n => Math.max(1, Math.min(3, Math.round(n) || 1));
   const cols = clamp3(num('Columns')), rows = [clamp3(num('Col A Rows')), cols > 1 ? clamp3(num('Col B Rows')) : 1, cols > 2 ? clamp3(num('Col C Rows')) : 1];
   const zoom = (t.split || {}).zoom || '', build = !zoom && (F['Auto Sequence'] === true || F['Auto Sequence'] === 'true');
@@ -1294,59 +1434,230 @@ function splitPlan(t) {
   const max = { 'Zoom Column': cols, 'Zoom Row': rows[(send['Zoom Column'] || 1) - 1] };
   return { cols, rows, cells, send, length, hide, label, hint, max };
 }
-function splitHtml(t) {
-  const P = splitPlan(t), S1 = splitState(t), has = c => S1.media[c] && S1.media[c].name;
-  const map = Array.from({ length: P.cols }, (_, k) => `<div>${Array.from({ length: P.rows[k] }, (_, r) => { const c = 'ABC'[k] + (r + 1); return `<span class="${has(c) ? 'on' : ''}">${c}</span>`; }).join('')}</div>`).join('');
-  const extra = P.cells.filter(c => !('ABC'.indexOf(c[0]) < P.cols && Number(c[1]) <= P.rows['ABC'.indexOf(c[0])]));
-  return `<div><div class="flabel">Size</div><div class="seg" id="spSize">${SPLIT_SIZES.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div></div>
-    <div class="spmap" aria-hidden="true">${map}</div>
-    <div><div class="flabel">Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen${extra.length ? ' · ' + extra.join(', ') + ' shows on the way' : ''}</div>
-      <button type="button" class="btn" id="spFill" style="width:100%" title="Puts the clips highlighted in the Project panel into the cells, in order. With more than one cell to fill, empty cells go first.">Use the clips selected in the Project panel</button></div>
-    ${P.cells.map(c => { const m = S1.media[c] || {}; return `<div class="spclip" data-cell="${c}"><b>${c}</b><code title="${esc(m.path || m.name || '')}">${esc(m.name || 'Placeholder')}</code>
-      <button type="button" class="btn" data-act="sel" title="Use the clip selected in the Project panel">Selected</button><button type="button" class="btn" data-act="file" title="Choose a file">File…</button>
-      <label title="Where in the clip to start, in seconds">from <input class="field" type="number" min="0" step="0.1" value="${esc(String(m.start || 0))}" ${m.name ? '' : 'disabled'} aria-label="${c}: start from, seconds"> s</label>
-      <button type="button" class="btn" data-act="clear" ${m.name ? '' : 'disabled'} title="Clear this cell" aria-label="Clear ${c}">✕</button></div>`; }).join('')}
-    <div class="flabel" id="spLen">Length ${f2(P.length)} s, set for you · clips go in without sound</div>
-    <div class="row"><button type="button" class="btn" id="spRead" title="Loads the settings and clips of the split screen selected in the timeline">Get from selected</button><button type="button" class="btn" id="spUpdate" title="Changes the split screen selected in the timeline to these settings">Update selected</button></div>`;
-}
-function splitBind(t) {
-  const S1 = splitState(t), again = () => { saveSO(); renderSocial(); };
-  segBind($('#spSize'), () => S1.size, v => { S1.size = v; again(); });
-  const picked = cb => bridge.run('splitSelected', {}, 'Uses the clips selected in the Project panel.', (k, body) => { if (k !== 'SPLIT') return; const items = JSON.parse(body).items; cb(items); again(); });
-  const put = (c, it) => { S1.media[c] = { id: it.id || 0, name: it.name, path: it.path || '', start: 0 }; };
-  $('#spFill').onclick = () => picked(items => {
-    const cells = splitPlan(t).cells, empty = cells.filter(c => !(S1.media[c] && S1.media[c].name)), into = empty.length ? empty : cells, n = Math.min(into.length, items.length);
-    into.slice(0, n).forEach((c, i) => put(c, items[i]));
-    status(`${n} clip${n === 1 ? '' : 's'} placed${items.length > n ? `, ${items.length - n} left over` : ''}.`, 'ok');
-  });
-  $$('#tFields .spclip').forEach(row => {
-    const c = row.dataset.cell, act = a => row.querySelector(`[data-act="${a}"]`);
-    act('sel').onclick = () => picked(items => { put(c, items[0]); status(`${c}: ${items[0].name}`, 'ok'); });
-    act('file').onclick = () => bridge.run('chooseFile', { title: 'Choose a clip for ' + c }, 'Opens a file picker in After Effects.', (k, body) => { if (k !== 'PATH') return; put(c, { name: body.split('/').pop(), path: body }); again(); status(`${c}: ${S1.media[c].name}`, 'ok'); });
-    act('clear').onclick = () => { delete S1.media[c]; again(); };
-    row.querySelector('input').onchange = e => { if (S1.media[c]) { S1.media[c].start = Math.max(0, Number(e.target.value) || 0); saveSO(); } };
-  });
-  $('#spRead').onclick = () => bridge.run('splitRead', {}, 'Reads the split screen selected in the timeline.', (k, body) => {
-    if (k !== 'SPLIT') return; const r = JSON.parse(body), tt = tplById(r.tplId);
-    if (!tt || tt.kind !== 'split') { status('That split screen wasn’t made by this panel, so its style isn’t known.', 'warn'); return; }
-    const vals = SO.values[tt.id] = {}; tt.fields.forEach(f => { const v = r.fields[f.layer || f.name]; if (v !== undefined) vals[f.name] = f.type === 'checkbox' ? !!v : v; });
-    const size = `${r.w}x${r.h}`; SO.split = SO.split || {}; SO.split[tt.id] = { size: SPLIT_SIZES.some(s => s[0] === size) ? size : 'match', media: r.media };
-    SO.tplId = tt.id; SO.folderId = tt.folderId; again(); status('Loaded from ' + r.name + '.', 'ok');
-  });
-  $('#spUpdate').onclick = () => bridge.run('splitUpdate', { root: EXT_ROOT, job: soJob() }, 'Updates the split screen selected in the timeline.');
-}
-// what the host needs on top of the usual job
-function splitJob(t, job) {
-  const P = splitPlan(t), S1 = splitState(t), media = {}, wh = S1.size.split('x');
-  P.cells.forEach(c => { if (S1.media[c] && S1.media[c].name) media[c] = S1.media[c]; });
-  job.fields = P.send; job.label = t.title + ' ' + P.cells.length + ' screens';
-  job.split = { match: S1.size === 'match', w: S1.size === 'match' ? 0 : Number(wh[0]), h: S1.size === 'match' ? 0 : Number(wh[1]), media };
-  return job;
-}
+/* ---------- Templates page: browse, edit, and change what's selected. The same layout as the Premiere panel ---------- */
+const TP = (() => {
+  const FORMATS = [['16x9', '16:9', 1920, 1080], ['16x9 4K', '4K', 3840, 2160], ['1x1', '1:1', 1080, 1080], ['4x5', '4:5', 1080, 1350], ['9x16', '9:16', 1080, 1920]].map(([id, label, w, h]) => ({ id, label, w, h }));
+  const DARK = { name: 'Dark mode', layer: 'Dark mode', type: 'checkbox', default: true };
+  const V = { view: 'browse', design: '', size: '', q: '', filter: 'All', style: store.get('tp.style', {}), values: store.get('tp.values', {}), clips: store.get('tp.clips', {}), recent: store.get('tp.recent', []),
+    comp: null, sel: null, dismissed: '', edits: {}, selClips: null, drafts: {}, handoff: null, cell: '', menu: false, sizes: false, more: false, busy: false, msg: null };
+  let DESIGNS = [];
+  const el = s => $('#tab-social ' + s), key = f => f.layer || f.name, isText = f => !f.type || f.type === 'text';
+  const svg = p => `<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`, BACK = svg('<path d="M12 4l-6 6 6 6"/>');
+  const save = k => store.set('tp.' + k, V[k]);
 
+  function group() {   // one card per design; inside it styles, and inside each style the sizes
+    const by = {}; DESIGNS = [];
+    CAT_FLAT.filter(t => t.built !== false).forEach(t => {
+      const cat = t.category || t.folderPath, name = t.design || t.title || t.name, k = cat + '/' + name;
+      if (!by[k]) { by[k] = { key: k, name, cat, about: t.about || t.sub || '', styles: [] }; DESIGNS.push(by[k]); }
+      let s = by[k].styles.find(x => x.name === (t.style || '')); if (!s) by[k].styles.push(s = { name: t.style || '', list: [] }); s.list.push(t);
+    });
+  }
+  const designOf = id => DESIGNS.find(d => d.styles.some(s => s.list.some(t => t.id === id)));
+  const fmt = id => FORMATS.find(f => f.id === id) || { label: id };
+  const near = (w, h) => FORMATS.slice().sort((a, b) => { const d = f => Math.abs(Math.log((w / h) / (f.w / f.h))) + Math.abs(Math.log(w / f.w)) * .1; return d(a) - d(b); })[0].id;
+  const docSize = () => V.comp ? near(V.comp.w, V.comp.h) : '16x9';
+  const exact = () => { const f = V.comp && fmt(docSize()); return !f || Math.abs(V.comp.w / V.comp.h - f.w / f.h) < .02; };
+  const size = () => V.size || docSize();
+  const sized = d => d.styles[0].list.length > 1;         // comes in several sizes (lower thirds)
+  const isSplit = t => t.kind === 'split';
+
+  const live = () => V.sel && !V.sel.many && V.sel.key !== V.dismissed ? V.sel : null;
+  const selId = s => /^\?/.test(s.ids[0]) ? (CAT_FLAT.find(t => t.comp === s.ids[0].slice(1)) || {}).id : s.ids[0];   // a split screen opened from Premiere is known by its comp name
+  function current() {
+    const s = live();
+    if (s) { const id = selId(s), d = id && designOf(id); return d && s.ids.every(i => i === s.ids[0] || designOf(i) === d) ? { s, d, t: tplById(id) } : { s }; }
+    const d = DESIGNS.find(x => x.key === V.design); if (!d) return {};
+    const st = d.styles.find(x => x.name === V.style[d.key]) || d.styles[0];
+    return { d, st, t: sized(d) ? st.list.find(t => t.size === size()) || st.list[0] : st.list[0] };
+  }
+  const fields = t => t.fields.concat(t.dark && t.kind !== 'split' ? [DARK] : []);
+  function value(f, c) {
+    const k = key(f), d = f.default !== undefined ? f.default : '';
+    if (c.s) return V.edits[k] !== undefined ? V.edits[k] : c.s.values[k] !== undefined ? c.s.values[k] : d;
+    const v = (V.values[c.d.key] || {})[k]; return v !== undefined ? v : d;
+  }
+  const plan = c => splitPlan(c.t, f => value(f, c));
+  const clips = c => c.s ? V.selClips || c.s.clips || {} : (V.clips[c.d.key] = V.clips[c.d.key] || {});
+  function changes(c) {
+    const out = {}; fields(c.t).forEach(f => { const k = key(f), v = V.edits[k]; if (v === undefined || (v === '' && isText(f) && !f.optional)) return; if (c.s.mixed.indexOf(k) < 0 && String(v) === String(c.s.values[k])) return; out[k] = v; });
+    return out;
+  }
+  const clipsChanged = c => !!V.selClips && JSON.stringify(V.selClips) !== JSON.stringify(c.s.clips || {});
+  const count = c => Object.keys(changes(c)).length + (clipsChanged(c) ? 1 : 0);
+  function filled(c) { const t = c.t.fields.filter(isText); if (!t.length) return true; if (c.t.kind === 'event') return !!String(value(c.t.fields.find(f => key(f) === 'Heading'), c)).trim(); return t.some(f => String(value(f, c)).trim()); }
+  function named(f) { const m = /^1 [^,]+, 2 /.test(f.hint || '') && f.hint.split(',').map(x => { const y = x.trim(), i = y.indexOf(' '); return { v: Number(y.slice(0, i)), n: y.slice(i + 1).replace(/^./, a => a.toUpperCase()) }; }); return m || null; }
+
+  /* drawing */
+  const thumb = t => t.thumb || 'assets/thumbs/' + t.id + '.png';
+  const picture = (t, big) => `<div class="nsp-pic ${/lower-third/.test(t.id) && !big ? 'low' : ''}"><img src="${esc(thumb(t))}" alt=""></div>`;
+  const card = d => `<button type="button" class="nsp-card" data-open="${esc(d.key)}">${picture(d.styles[0].list[0])}<div><b>${esc(d.name)}</b><small>${esc(d.about)}</small></div></button>`;
+  function results() {
+    const q = V.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = DESIGNS.filter(d => { const hay = [d.name, d.about, d.cat].concat(d.styles.map(s => s.name)).join(' ').toLowerCase(); return (V.filter === 'All' || d.cat === V.filter) && q.every(w => hay.indexOf(w) >= 0); });
+    const rec = V.recent.map(k => DESIGNS.find(d => d.key === k)).filter(Boolean);
+    if (!hit.length) return `<div class="nsp-empty">No template matches “${esc(V.q)}”${V.filter === 'All' ? '' : ' in ' + esc(V.filter)}.<br><button type="button" class="nsp-btn secondary" data-a="clear" style="margin-top:10px">Clear search</button></div>`;
+    return (!q.length && V.filter === 'All' && rec.length ? `<h3>Recent</h3><div class="nsp-grid">${rec.map(card).join('')}</div><h3>All templates</h3>` : '') + `<div class="nsp-grid">${hit.map(card).join('')}</div>`;
+  }
+  function browse() {
+    const cats = ['All'].concat(DESIGNS.map(d => d.cat).filter((c, i, a) => a.indexOf(c) === i));
+    return message() + (V.sel && V.sel.many ? `<div class="nsp-message"><b>${V.sel.count} layers selected</b>Select fewer than 60 to change templates here.</div>` : '') + `<input type="search" id="tpq" placeholder="Search templates" value="${esc(V.q)}" aria-label="Search templates">
+      <div class="nsp-chips" role="group" aria-label="Filter">${cats.map(c => `<button type="button" class="nsp-choice" aria-pressed="${c === V.filter}" data-filter="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="tpResults">${results()}</div>`;
+  }
+  const buttons = (k, opts, on) => `<div class="nsp-segment">${opts.map(o => `<button type="button" class="nsp-choice" data-set="${esc(k)}" data-v="${o.v}" aria-pressed="${on(o.v)}">${esc(o.n)}</button>`).join('')}</div>`;
+  function field(f, c, P) {
+    const k = key(f), mixed = c.s && V.edits[k] === undefined && c.s.mixed.indexOf(k) >= 0, v = P && P.max[k] ? P.send[k] : value(f, c), id = 'tp-' + k.replace(/[^A-Za-z0-9]/g, '_'), nm = named(f);
+    const lab = P && P.label[k] || f.name, hint = P && P.hint[k] || (nm ? '' : f.hint), cls = 'nsp-field' + (c.s && changes(c)[k] !== undefined ? ' changed' : '');
+    const head = tag => tag ? `<label for="${id}"><span>${esc(lab)}${f.optional ? ' · optional' : ''}</span></label>` : `<div class="nsp-lab"><span>${esc(lab)}${mixed ? ' · mixed' : ''}</span></div>`, tip = hint ? `title="${esc(hint)}"` : '';
+    if (nm) return `<div class="${cls}">${head()}${buttons(k, nm, o => !mixed && Number(v) === o)}</div>`;
+    if (f.type === 'choice') return `<div class="${cls}">${head()}${buttons(k, f.options.filter(o => !(P && P.max[k]) || o <= P.max[k]).map(o => ({ v: o, n: o })), o => !mixed && Number(v) === o)}</div>`;
+    if (f.type === 'checkbox') return `<div class="${cls}"><label class="nsp-switch" ${tip}><span>${esc(lab)}${mixed ? ' · mixed' : ''}</span><input type="checkbox" id="${id}" data-in="${esc(k)}" ${v === true || v === 'true' || v === 1 ? 'checked' : ''}></label></div>`;
+    if (f.type === 'slider') return `<div class="${cls}" ${tip}><label for="${id}"><span>${esc(lab)} · ${mixed ? 'mixed' : esc(v)}</span></label><input type="range" id="${id}" data-in="${esc(k)}" min="${f.min || 0}" max="${f.max === undefined ? 100 : f.max}" step="${f.step || 1}" value="${esc(v)}"></div>`;
+    const ph = mixed ? 'Mixed · left alone unless you type' : f.placeholder || '', val = mixed ? '' : esc(v), at = `id="${id}" data-in="${esc(k)}" placeholder="${esc(ph)}" ${tip}`;
+    if (f.type === 'number') return `<div class="${cls}">${head(1)}<input type="number" ${at} min="${f.min === undefined ? '' : f.min}" max="${f.max === undefined ? '' : f.max}" step="${f.step || 1}" value="${val}">${P && hint ? `<small class="nsp-hint">${esc(hint)}</small>` : ''}</div>`;
+    return `<div class="${cls}">${head(1)}${f.multiline ? `<textarea ${at}>${val}</textarea>` : `<input type="text" ${at} value="${val}" autocomplete="off">`}</div>`;
+  }
+  function cells(c, P) {   // the layout doubles as the clip picker
+    const M = clips(c), has = x => M[x] && M[x].name, btn = x => `<button type="button" class="nsp-cell ${has(x) ? 'on' : ''}" data-cell="${x}" aria-pressed="${V.cell === x}" title="${esc(has(x) ? M[x].path || M[x].name : 'Placeholder')}">${has(x) ? esc(M[x].name) : x + ' · choose'}</button>`;
+    const map = Array.from({ length: P.cols }, (_, k) => `<div>${Array.from({ length: P.rows[k] }, (_, r) => btn('ABC'[k] + (r + 1))).join('')}</div>`).join('');
+    const extra = P.cells.filter(x => !('ABC'.indexOf(x[0]) < P.cols && Number(x[1]) <= P.rows['ABC'.indexOf(x[0])])), x = P.cells.indexOf(V.cell) >= 0 ? V.cell : '', m = M[x] || {};
+    return `<div class="nsp-field ${c.s && clipsChanged(c) ? 'changed' : ''}"><div class="nsp-lab"><span>Clips · ${P.cells.filter(has).length} of ${P.cells.length} chosen</span></div><div class="nsp-cells" style="grid-template-columns:repeat(${P.cols},1fr)">${map}</div>
+      ${extra.length ? `<div class="nsp-lab"><span>Also shown on the way</span></div><div class="nsp-extra">${extra.map(btn).join('')}</div>` : ''}
+      ${x ? `<div class="nsp-cellbar"><b>${x}</b><button type="button" class="nsp-btn secondary" data-a="pick">Use Project selection</button><button type="button" class="nsp-btn secondary" data-a="file">File…</button>${m.name ? `<label>from <input type="number" id="tpStart" min="0" step="0.1" value="${esc(m.start || 0)}" aria-label="${x}: start from, seconds"> s</label><button type="button" class="nsp-btn quiet" data-a="unpick">Clear</button>` : ''}</div>` : ''}
+      <button type="button" class="nsp-btn secondary" data-a="fill" style="width:100%" title="Puts the clips highlighted in the Project panel into the empty cells, in order">Fill from Project panel selection</button><small class="nsp-hint">Length ${f2(P.length)} s, set from the holds. Clips go in without sound.</small></div>`;
+  }
+  function edit() {
+    const c = current(), s = c.s;
+    const back = `<button type="button" class="nsp-icon" data-a="back" title="All templates" aria-label="All templates">${BACK}</button>`, add = '<button type="button" class="nsp-btn quiet" data-a="new" style="margin-left:auto">Add new instead</button>';
+    if (s && (!c.d || (s.split && s.count > 1))) return `<div class="nsp-back">${back}<b>${s.count} template${s.count === 1 ? '' : 's'} selected</b></div><div class="nsp-message"><b>${!c.d && s.count === 1 ? 'This one can’t be changed here' : 'Select one kind at a time'}</b>${!c.d && s.count === 1 ? 'The panel doesn’t know which template it came from.' : 'Several lower thirds or cards of one kind can be changed together. Split screens are changed one at a time.'}</div>`;
+    if (s && s.problem) return `<div class="nsp-back">${back}<b>Selected: ${esc(c.d.name)}</b>${add}</div><div class="nsp-message blocking"><b>These can’t be changed here</b>${esc(s.problem.replace(/^./, a => a.toUpperCase()))}.</div>`;
+    const P = isSplit(c.t) ? plan(c) : null, sf = c.t.styleField, sfd = sf && c.t.fields.find(f => key(f) === sf.field), on = sfd && [true, 'true', 1].indexOf(value(sfd, c)) >= 0;
+    const list = fields(c.t).filter(f => !(P && P.hide[key(f)]) && f !== sfd), main = list.filter(f => !f.more), more = list.filter(f => f.more);
+    const styles = sf ? `<div class="nsp-segment">${[[false, sf.off], [true, sf.on]].map(([v, n]) => `<button type="button" class="nsp-choice" data-stylefield="${v}" aria-pressed="${on === v}">${esc(n)}</button>`).join('')}</div>`
+      : c.d.styles.length > 1 ? `<div class="nsp-segment">${c.d.styles.map(x => { const p = s ? s.ids.length === 1 && x.list.indexOf(c.t) >= 0 : x === c.st; return `<button type="button" class="nsp-choice" data-style="${esc(x.name)}" aria-pressed="${p}" ${s && !p ? 'disabled title="A placed one keeps its style. Add a new one instead."' : ''}>${esc(x.name)}</button>`; }).join('')}</div>` : '';
+    return `<div class="nsp-back">${back}<b>${s ? (s.count > 1 ? s.count + ' × ' : 'Selected: ') : ''}${esc(c.d.name)}</b>${s ? add : ''}</div><div class="nsp-big">${picture(c.t, 1)}</div>
+      ${styles ? `<div class="nsp-field ${s && sfd && changes(c)[sf.field] !== undefined ? 'changed' : ''}"><div class="nsp-lab"><span>Style</span></div>${styles}</div>` : ''}${P ? cells(c, P) : ''}${main.map(f => field(f, c, P)).join('')}
+      ${!list.length ? '<div class="nsp-message">Nothing to fill in: this one goes in as it is.</div>' : ''}${more.length ? `<details ${V.more ? 'open' : ''}><summary data-a="more">More options</summary>${more.map(f => field(f, c, P)).join('')}</details>` : ''}`;
+  }
+  const message = () => { const m = V.msg; return !m ? '' : `<div class="nsp-message ${m.bad ? 'blocking' : ''}" role="${m.bad ? 'alert' : 'note'}">${m.title ? `<b>${esc(m.title)}</b>` : ''}${esc(m.text)}<div class="nsp-row"><button type="button" class="nsp-btn quiet" data-a="dismiss">Dismiss</button></div></div>`; };
+  const usable = c => c.d && !(c.s && (c.s.problem || (c.s.split && c.s.count > 1)));
+  function foot() {
+    const c = current(); if ((!c.s && V.view !== 'edit') || !usable(c)) return ''; const s = c.s;
+    const busy = V.busy ? 'aria-busy="true" disabled' : '', more = `<button type="button" class="nsp-btn secondary" data-a="menu" aria-label="More" aria-expanded="${V.menu}">···</button>`;
+    if (s) { const n = count(c), what = isSplit(c.t) ? 'split screen' : 'template'; return `<footer class="nsp-foot">${message()}<div class="nsp-line"><span>${n ? `<strong>${n} ${n === 1 ? 'change' : 'changes'}</strong> · everything else stays as it is` : 'Change something, then update'}</span></div><div class="nsp-row"><button type="button" class="nsp-btn main" data-a="go" ${busy || (n ? '' : 'disabled title="Change something first"')}>Update ${s.count > 1 ? s.count + ' ' + what + 's' : what}</button>${more}</div></footer>`; }
+    const many = sized(c.d) || isSplit(c.t), z = size(), comp = V.comp, text = filled(c), own = fmt(c.t.size).label;
+    const lack = sized(c.d) && !c.st.list.some(t => t.size === z), stop = lack ? `<div class="nsp-message blocking" role="alert"><b>${esc(c.d.name)} has no ${esc(fmt(z).label)} version yet</b><div class="nsp-row">${c.st.list.slice(0, 2).map(t => `<button type="button" class="nsp-btn secondary" data-size="${t.size}">Use ${esc(fmt(t.size).label)}</button>`).join('')}</div></div>` : '';
+    const where = !comp ? `<strong>${esc(many ? fmt(z).label : own)}</strong> · no comp open, so it opens on its own` : !many ? `<strong>${esc(own)}</strong> · goes into “${esc(comp.name)}”` : V.size ? `<strong>${esc(fmt(z).label)}</strong> · until you leave this template` : isSplit(c.t) ? `<strong>${comp.w} × ${comp.h}</strong> · matches your comp` : `<strong>${esc(fmt(z).label)}</strong> · ${exact() ? 'matches' : 'closest to'} your comp`;
+    const pick = V.sizes && many ? `<div class="nsp-segment" style="margin-bottom:8px">${FORMATS.map(f => `<button type="button" class="nsp-choice" style="padding-inline:4px!important" data-size="${f.id}" aria-pressed="${f.id === z}" ${sized(c.d) && !c.st.list.some(t => t.size === f.id) ? 'disabled' : ''}>${f.label}</button>`).join('')}</div>` : '';
+    return `<footer class="nsp-foot">${message() || stop}<div class="nsp-line"><span>${text ? '' : 'Type some text first · '}${where}</span>${many ? `<button type="button" class="nsp-btn quiet" data-a="sizes">${V.sizes ? 'Close' : 'Change'}</button>` : ''}</div>${pick}<div class="nsp-row"><button type="button" class="nsp-btn main" data-a="go" ${busy || (text && !lack ? '' : 'disabled')}>${comp ? 'Add to comp' : 'Open as a comp'}</button>${more}</div></footer>`;
+  }
+  function menu() { const c = current(); return !V.menu || !c.d ? '' : `<div class="nsp-menu">${!isSplit(c.t) ? '<button type="button" class="nsp-item" data-a="post">Render as a post…</button>' : ''}<button type="button" class="nsp-item" data-a="reset">${c.s ? 'Undo my changes in these boxes' : 'Clear the boxes'}</button></div>`; }
+  function bar() { el('.nsp-footwrap').innerHTML = foot(); el('.nsp-menuwrap').innerHTML = menu(); }
+  function draw(top) {
+    if (!DESIGNS.length) return;
+    const body = el('.nsp-body'), y = body.scrollTop, a = document.activeElement, id = a && el('.nsp-body').contains(a) && a.id, caret = id && (/^(text|search)$/.test(a.type || '') || a.tagName === 'TEXTAREA') ? [a.selectionStart, a.selectionEnd] : null;
+    body.innerHTML = live() || V.view === 'edit' ? edit() : browse(); bar(); body.scrollTop = top ? 0 : y;
+    if (id && !top) { const n = document.getElementById(id); if (n) { n.focus({ preventScroll: true }); if (caret) try { n.setSelectionRange(caret[0], caret[1]); } catch (e) {} } }
+  }
+  let timer; function toast(t) { const x = el('.nsp-toast'); x.textContent = t; x.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => x.classList.remove('on'), t.length > 60 ? 8000 : 4000); status(t, 'ok'); }
+  function report(r, title) { if (r.kind === 'OK') { V.msg = null; toast(r.body); return true; } V.msg = { bad: true, title: r.kind === 'STALE' ? 'Not updated' : title, text: r.body || 'Something went wrong in After Effects. Try again.' }; return false; }
+
+  /* After Effects */
+  const ask = (action, payload) => new Promise(done => { if (!bridge.inAE) done({ kind: '', body: '' }); else quiet(action, payload, (kind, body) => done({ kind, body })); });
+  const TYPES = {}; const typeMap = t => { const o = {}; fields(t).forEach(f => { o[key(f)] = f.type || 'text'; }); return o; };
+  let looking = false, again = false, last = '';
+  async function look(force) {   // runs when the pointer or focus comes to the panel; After Effects doesn't announce selections
+    if (!bridge.inAE || !DESIGNS.length || $('#tab-social').hidden) return; if (looking) { again = true; return; } looking = true;
+    try {
+      const r = await ask('tplLook', { types: TYPES }); if (r.kind !== 'TPL') return;
+      const st = JSON.parse(r.body), was = V.sel ? V.sel.key : ''; let s = st.selection, raw = r.body;
+      if (s && s.split && s.count === 1) {   // a split screen: all of its settings and clips
+        const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.w = o.w; s.h = o.h; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
+      }
+      V.comp = st.comp; if (!force && raw === last) return; last = raw;
+      const now = s ? s.key : ''; V.sel = s;
+      if (was !== now) {
+        if (was && (Object.keys(V.edits).length || V.selClips)) V.drafts[was] = { edits: V.edits, clips: V.selClips }; else delete V.drafts[was];
+        const d = V.drafts[now] || {}; V.edits = d.edits || {}; V.selClips = d.clips || null; V.dismissed = ''; V.menu = false; V.msg = null; V.cell = '';
+        if (s && V.handoff && selId(s) === V.handoff.id) { V.edits = Object.assign({}, V.handoff.values); V.handoff = null; }   // settings sent from Premiere
+      }
+      draw(was !== now);
+    } finally { looking = false; if (again) { again = false; look(); } }
+  }
+  function job(c) {
+    const t = c.t, F = {}, types = typeMap(t); fields(t).forEach(f => { if (f !== DARK) F[key(f)] = value(f, c); }); delete types['Dark mode'];
+    const first = t.fields.length ? String(value(t.fields[0], c)) : t.name;
+    const j = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: '', label: (first || t.name).replace(/\s*\n\s*/g, ' '), fields: F, types, alpha: !!t.alpha, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
+    if (t.kind === 'event') { const g = k => String(F[k] || '').trim(); j.top = g('Top line'); j.hero = g('Heading'); j.date = g('Date chip'); j.loc = g('Location chip'); j.label = j.hero.replace(/\s*\n\s*/g, ' '); }
+    if (isSplit(t)) {
+      const P = plan(c), M = clips(c), media = {}, f = V.size && fmt(V.size); P.cells.forEach(x => { if (M[x] && M[x].name) media[x] = M[x]; });
+      j.fields = P.send; j.label = t.title + ' ' + P.cells.length + ' screens'; j.split = c.s ? { match: false, w: c.s.w, h: c.s.h, media } : { match: !f, w: f ? f.w : 0, h: f ? f.h : 0, media };
+    }
+    return j;
+  }
+  async function go() {
+    let c = current(); if (!usable(c) || V.busy) return; V.busy = true; V.menu = V.sizes = false; bar(); let r; const was = c.s && c.s.key;
+    try {
+      if (!bridge.inAE) { toast(c.s ? 'Updates only what you changed.' : `Adds ${c.d.name} to the open comp.`); return; }
+      await look(); c = current();   // the selection or comp may have changed since the panel last looked
+      if ((c.s ? c.s.key : undefined) !== (was || undefined)) { V.msg = { bad: true, title: was ? 'Not updated' : 'Not added', text: 'The selection changed, so nothing was done. Check the boxes and try again.' }; return; }
+      if (c.s) {
+        r = isSplit(c.t) ? await ask('splitUpdate', { root: EXT_ROOT, job: job(c) }) : await ask('tplPatch', { key: c.s.key, fields: changes(c), types: typeMap(c.t) });
+        if (report(r, 'Couldn’t update')) { V.edits = {}; V.selClips = null; delete V.drafts[c.s.key]; }
+      } else {
+        const dark = c.t.dark && value(DARK, c); r = await ask('socialInsert', { root: EXT_ROOT, templateFile: SO.templateFile, jobs: [job(c)], light: !dark, dark: !!dark, clear: true, minDrop: SO.minDrop });
+        if (report(r, 'Couldn’t add it')) { V.recent = [c.d.key].concat(V.recent.filter(k => k !== c.d.key)).slice(0, 4); save('recent'); }
+      }
+    } finally { V.busy = false; draw(); look(true); }
+  }
+  function put(k, v) { const c = current(); if (c.s) V.edits[k] = v; else { (V.values[c.d.key] = V.values[c.d.key] || {})[k] = v; save('values'); } V.msg = null; }
+  function putClips(fn) { const c = current(); if (c.s) { V.selClips = Object.assign({}, clips(c)); fn(V.selClips); } else { fn(clips(c)); save('clips'); } V.msg = null; draw(); }
+  const asClip = i => ({ id: i.id || 0, name: i.name, path: i.path || '', start: 0 });
+  async function picked() { if (!bridge.inAE) return [{ id: 1, name: 'interview.mov' }, { id: 2, name: 'racks.mov' }, { id: 3, name: 'site.mov' }]; const r = await ask('splitSelected', {}); if (r.kind === 'SPLIT') return JSON.parse(r.body).items; V.msg = { title: 'No clip selected', text: r.body }; draw(); return []; }
+  const leave = () => { V.view = 'browse'; V.size = ''; V.sizes = V.menu = false; V.msg = null; V.cell = ''; };
+  const ACTIONS = {
+    go, back() { if (live()) V.dismissed = V.sel.key; leave(); draw(true); }, new() { const c = current(); V.dismissed = V.sel.key; leave(); if (c.d) { V.view = 'edit'; V.design = c.d.key; } draw(true); },
+    clear() { V.q = ''; V.filter = 'All'; draw(true); }, menu() { V.menu = !V.menu; bar(); }, sizes() { V.sizes = !V.sizes; bar(); }, more() { V.more = !V.more; }, dismiss() { V.msg = null; draw(); },
+    reset() { const c = current(); if (c.s) { V.edits = {}; V.selClips = null; } else { delete V.values[c.d.key]; delete V.clips[c.d.key]; save('values'); save('clips'); } V.menu = false; draw(); },
+    async pick() { const x = V.cell, i = await picked(); if (i.length) putClips(m => { m[x] = asClip(i[0]); }); },
+    async file() { const x = V.cell, r = await ask('chooseFile', { title: 'Choose a clip for ' + x }); if (r.kind === 'PATH') putClips(m => { m[x] = { name: r.body.split('/').pop(), path: r.body, start: 0 }; }); },
+    unpick() { const x = V.cell; putClips(m => { if (live()) m[x] = { name: '', path: '', start: 0 }; else delete m[x]; }); },
+    async fill() { const i = await picked(); if (!i.length) return; const c = current(), all = plan(c).cells, M = clips(c), empty = all.filter(x => !(M[x] && M[x].name)), into = empty.length ? empty : all, n = Math.min(into.length, i.length); putClips(m => into.slice(0, n).forEach((x, k) => { m[x] = asClip(i[k]); })); toast(`${n} clip${n === 1 ? '' : 's'} placed${i.length > n ? `, ${i.length - n} left over` : ''}`); },
+    post() { const c = current(), t = c.t, o = SO.values[t.id] = {}; t.fields.forEach(f => { o[f.name] = value(f, c); }); SO.tplId = t.id; SO.folderId = t.folderId; saveSO(); V.menu = false; bar(); openTab('posts'); }
+  };
+  const root = $('#tab-social');
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button,summary'); if (!b) { if (V.menu) { V.menu = false; bar(); } return; } const x = b.dataset;
+    if (x.open) { V.design = x.open; V.view = 'edit'; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
+    else if (x.filter) { V.filter = x.filter; draw(true); }
+    else if (x.style !== undefined) { V.style[current().d.key] = x.style; save('style'); draw(); }
+    else if (x.stylefield) { put(current().t.styleField.field, x.stylefield === 'true'); draw(); }
+    else if (x.set) { put(x.set, Number(x.v)); draw(); }
+    else if (x.size) { V.size = x.size === docSize() && exact() ? '' : x.size; V.sizes = false; V.msg = null; bar(); }
+    else if (x.cell) { V.cell = V.cell === x.cell ? '' : x.cell; V.msg = null; draw(); const M = clips(current()); if (V.cell && !(M[x.cell] && M[x.cell].name)) ACTIONS.pick(); }
+    else if (ACTIONS[x.a]) ACTIONS[x.a]();
+  });
+  root.addEventListener('input', e => {
+    const t = e.target; if (t.id === 'tpq') { V.q = t.value; $('#tpResults').innerHTML = results(); return; } if (!t.dataset.in) return;
+    put(t.dataset.in, t.type === 'checkbox' ? t.checked : /range|number/.test(t.type) && t.value !== '' ? Number(t.value) : t.value);
+    const c = current(), box = t.closest('.nsp-field'); if (c.s) box.classList.toggle('changed', changes(c)[t.dataset.in] !== undefined);
+    if (t.type === 'range') box.querySelector('label span').textContent = fields(c.t).find(f => key(f) === t.dataset.in).name + ' · ' + t.value; bar();
+  });
+  root.addEventListener('change', e => { if (e.target.id === 'tpStart') { const x = V.cell, v = Math.max(0, Number(e.target.value) || 0); putClips(m => { m[x] = Object.assign({}, m[x], { start: v }); }); } else if (e.target.dataset.in && isSplit(current().t)) draw(); });   // a split screen's length and rows depend on its boxes
+  root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[type=text][data-in],input[type=number][data-in]')) { const b = el('.nsp-foot [data-a=go]'); if (b && !b.disabled) go(); } if (e.key === 'Escape' && V.menu) { V.menu = false; bar(); } });
+  window.addEventListener('focus', () => look()); document.documentElement.addEventListener('mouseenter', () => look());
+  return {
+    ready() { group(); CAT_FLAT.forEach(t => { TYPES[t.id] = typeMap(t); }); draw(true); look(true); }, show() { draw(); look(true); }, V, look, current,
+    fromPremiere(t, values, split) {   // text goes in the boxes; a split screen's settings wait for its comp to be opened
+      const d = designOf(t.id); if (split) V.handoff = { id: t.id, values }; else V.values[d.key] = Object.assign({}, V.values[d.key] || {}, values); save('values');
+      if (t.style) { V.style[d.key] = t.style; save('style'); } leave(); V.view = 'edit'; V.design = d.key; if (V.sel) V.dismissed = split ? '' : V.sel.key; if (split) { V.sel = null; last = ''; } openTab('social');
+    }
+  };
+})();
+
+/* ---------- Posts: the form, the batch and rendering ---------- */
 function renderSocial() {
   const t = tpl(); if (!t) return;
-  const isSplit = t.kind === 'split', P = isSplit ? splitPlan(t) : null;
   if (!SO.folderId || !catFolders().some(f => f.id === SO.folderId)) SO.folderId = t.folderId;
   // folder picker + template buttons
   $('#tFolder').innerHTML = catFolders().map(f => `<button type="button" data-f="${esc(f.id)}" aria-pressed="${f.id === SO.folderId}">${esc(f.name)}</button>`).join('');
@@ -1358,25 +1669,20 @@ function renderSocial() {
   $('#tName').textContent = t.name; $('#tComp').textContent = t.comp + (t.built === false ? ' · comp not built yet' : '');
   const vals = tplVals(t);
   $('#tFields').innerHTML = (t.fields.map((f, i) => {
-    const key = f.layer || f.name; if (P && P.hide[key]) return '';
-    const hint = (P && P.hint[key]) || f.hint, v = fieldVal(t, f), id = 'tf' + i, lab = esc((P && P.label[key]) || f.name) + (hint ? ' · ' + esc(hint) : '');
-    if (f.type === 'choice') return `<div><div class="flabel">${lab}</div><div class="seg" data-choice="${esc(f.name)}">${f.options.filter(o => !(P && P.max[key]) || o <= P.max[key]).map(o => `<button type="button" data-v="${o}">${o}</button>`).join('')}</div></div>`;
+    const hint = f.hint, v = fieldVal(t, f), id = 'tf' + i, lab = esc(f.name) + (hint ? ' · ' + esc(hint) : '');
     if (f.type === 'checkbox') return `<label class="sw" style="margin:4px 0">${esc(f.name)} <input type="checkbox" id="${id}" data-f="${esc(f.name)}" data-type="checkbox" ${v === true || v === 'true' ? 'checked' : ''}></label>`;
     if (f.type === 'number') return `<div><div class="flabel">${lab}</div><input class="field" type="number" id="${id}" data-f="${esc(f.name)}" data-type="number" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 1}" value="${esc(String(v))}"></div>`;
     if (f.type === 'slider') return `<div><div class="flabel">${lab}</div><div class="fnum"><input type="range" id="${id}" data-f="${esc(f.name)}" data-type="${f.type}" min="${f.min ?? 0}" max="${f.max ?? 100}" step="${f.step ?? 1}" value="${esc(String(v))}"><output for="${id}">${esc(String(v))}</output></div></div>`;
     if (f.multiline) return `<div><div class="flabel">${lab}</div><textarea class="field short" id="${id}" data-f="${esc(f.name)}" placeholder="${esc(f.placeholder || '')}">${esc(String(v))}</textarea></div>`;
     return `<div><div class="flabel">${lab}</div><input class="field" id="${id}" data-f="${esc(f.name)}" placeholder="${esc(f.placeholder || '')}" value="${esc(String(v))}" autocomplete="off"></div>`;
-  }).join('') || '<div class="flabel">No fields: this template renders as-is.</div>') + (isSplit ? splitHtml(t) : '');
+  }).join('') || '<div class="flabel">No fields: this template renders as-is.</div>');
   $$('#tFields [data-f]').forEach(inp => {
     const upd = () => { vals[inp.dataset.f] = inp.dataset.type === 'checkbox' ? inp.checked : (inp.dataset.type ? Number(inp.value) : inp.value); const o = inp.parentElement.querySelector('output'); if (o) o.textContent = inp.value; saveSO(); soLabel(); };
-    inp.oninput = upd; inp.onchange = isSplit ? () => { upd(); renderSocial(); } : upd;   // a split screen's other fields depend on it
+    inp.oninput = upd; inp.onchange = upd;
   });
-  $$('#tFields [data-choice]').forEach(el => segBind(el, () => { const f = t.fields.find(x => x.name === el.dataset.choice), k = f.layer || f.name; return P && P.max[k] ? P.send[k] : fieldVal(t, f); }, v => { vals[el.dataset.choice] = Number(v); saveSO(); renderSocial(); }));
-  if (isSplit) splitBind(t);
-  // split screens are placed in a comp, not rendered as posts
-  [['#sName', 'div'], ['#sLight', '.card'], ['#sPreview', '.row'], ['#nPull', '.card'], ['#sBatch', '.card'], ['#sFolder', '.card'], ['#sAME', '.btn'], ['#sGo', '.btn']].forEach(([q, up]) => { $(q).closest(up).hidden = isSplit; });
   $('#sName').value = SO.name;
   const isEvent = t.kind === 'event';
+  $('#sPreview').closest('.row').hidden = !isEvent;
   $('#sClearRow').hidden = !isEvent; $('#sDropRow').hidden = !isEvent;
   $('#sLight').checked = SO.light; $('#sDark').checked = SO.dark; $('#sClear').checked = SO.clear; $('#sDrop').value = SO.minDrop || 0;
   $('#sDark').disabled = t.dark === false; if (t.dark === false) { $('#sDark').checked = false; }
@@ -1410,7 +1716,6 @@ function soJob() {
   const first = t.fields.length ? String(fieldVal(t, t.fields[0])) : t.name;
   const job = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: SO.name.trim(), label: first.replace(/\s*\n\s*/g, ' '), fields, types, alpha: !!t.alpha, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
   if (t.kind === 'event') { const v = tplVals(t); job.top = (v['Top line'] || '').trim(); job.hero = (v['Event name'] || '').trim(); job.date = (v['Date chip'] || '').trim(); job.loc = (v['Location chip'] || '').trim(); job.label = job.hero.replace(/\s*\n\s*/g, ' '); }
-  if (t.kind === 'split') splitJob(t, job);
   return job;
 }
 const soFormFilled = () => { const t = tpl(); if (!t) return false; if (!t.fields.length) return true; if (t.kind === 'event') return !!(tplVals(t)['Event name'] || '').trim(); return t.fields.some(f => f.type === 'text' && String(fieldVal(t, f)).trim()); };
@@ -1454,7 +1759,7 @@ function soShow(r) {
 function soRun(what) {
   const jobs = what === 'render' ? soJobs() : (soFormFilled() ? [soJob()] : []);
   if (!jobs.length) { status('Fill in the template first.', 'warn'); return; }
-  if (what !== 'render' && tpl().kind !== 'event') { status('Preview and Apply work on the event template for now. Use Send to Media Encoder.', 'warn'); return; }
+  if (what !== 'render' && tpl().kind !== 'event') { status('Preview and Apply only work on the event post. Use Send to Media Encoder.', 'warn'); return; }
   if (!soCount()) { status('Tick Light, Dark or both.', 'warn'); return; }
   const say = what === 'render' ? `Renders ${jobs.length * soCount()} file${jobs.length * soCount() === 1 ? '' : 's'} from the social-asset comp and puts the comp back`
     : what === 'preview' ? 'Saves a still of each version and shows it here' : 'Puts this post into the social-asset comp as one undo step';
@@ -1492,7 +1797,7 @@ const NOTION = {
   saveToken(t) { const f = this.tokenFile(); this.node.fs.mkdirSync(this.node.path.dirname(f), { recursive: true }); this.node.fs.writeFileSync(f, JSON.stringify({ token: t }), { mode: 0o600 }); },
   call(method, path, body) {
     return new Promise((resolve, reject) => {
-      const tok = this.token(); if (!tok) return reject(new Error('No Notion token saved. Open Connection below and paste it.'));
+      const tok = this.token(); if (!tok) return reject(new Error('No Notion token saved. Open Settings and paste it.'));
       const data = body ? JSON.stringify(body) : null;
       const req = this.node.https.request({ hostname: 'api.notion.com', path, method, headers: { 'Authorization': 'Bearer ' + tok, 'Notion-Version': this.version, 'Content-Type': 'application/json', ...(data ? { 'Content-Length': Buffer.byteLength(data) } : {}) } }, res => {
         let out = ''; res.on('data', c => out += c); res.on('end', () => { let j = {}; try { j = JSON.parse(out); } catch (e) {} if (res.statusCode >= 200 && res.statusCode < 300) resolve(j); else reject(new Error(j.message || ('Notion said ' + res.statusCode))); });
@@ -1556,9 +1861,9 @@ const NOTION = {
     return this.call('PATCH', `/v1/pages/${id}`, { properties: props });
   }
 };
-function nState(msg, kind) { $('#nState').textContent = msg; $('#nState').style.color = kind === 'warn' ? 'var(--c-exit)' : kind === 'ok' ? 'var(--mint)' : ''; }
+function nState(msg, kind) { ['#nState', '#nState2'].forEach(q => { $(q).textContent = msg; $(q).style.color = kind === 'warn' ? 'var(--c-exit)' : kind === 'ok' ? 'var(--good)' : ''; }); }
 if (!NOTION.node) { nState('Notion needs Node in the panel; this build has it off.', 'warn'); }
-else if (!NOTION.token()) nState('No token saved yet. Open Connection, paste the shared token, Save.');
+else if (!NOTION.token()) nState('No token saved yet. Open Settings, paste the shared token, Save.');
 else nState('Connected (token saved on this Mac).');
 $('#nSave').onclick = () => { const t = $('#nToken').value.trim(); if (!t) { nState('Paste the token first.', 'warn'); return; } try { NOTION.saveToken(t); $('#nToken').value = ''; nState('Token saved. Press Test.', 'ok'); } catch (e) { nState('Could not save: ' + e.message, 'warn'); } };
 $('#nTest').onclick = async () => { nState('Testing…'); try { const rows = await NOTION.ready(); nState(`Connected. ${rows.length} row${rows.length === 1 ? '' : 's'} marked Ready.`, 'ok'); } catch (e) { nState(e.message, 'warn'); } };
@@ -1604,11 +1909,6 @@ async function notionAfterAME(jobs, r) {
   // rows that went out are done: drop them from the batch
   SO.batch = SO.batch.filter(b => !b.notion); saveSO(); renderSocial();
 }
-$('#sInsert').onclick = () => {
-  if (tpl().kind !== 'split' && !soFormFilled()) { status('Fill in the template first.', 'warn'); return; }
-  const j = soJob();
-  bridge.run('socialInsert', { root: EXT_ROOT, templateFile: SO.templateFile, jobs: [j], light: SO.light, dark: SO.dark, clear: SO.clear, minDrop: SO.minDrop }, `Adds ${j.tplName} to the open comp as a precomp`);
-};
 // Hand-off from the Premiere panel: pick the template, fill its fields, open the Templates tab
 function checkHandoff() {
   if (!bridge.inAE) return;
@@ -1616,15 +1916,10 @@ function checkHandoff() {
     if (k !== 'HANDOFF') return;
     let h = null; try { h = JSON.parse(body); } catch (e) { return; }
     const t = h && tplById(h.template); if (!t) { status('Premiere sent \u201c' + (h && h.template) + '\u201d but this panel has no such template.', 'warn'); return; }
-    if (t.kind === 'split') {   // a linked split screen: its settings, matched by control name; the clips are chosen here
-      const vals = SO.values[t.id] = {}, L = h.byLayer || {}; t.fields.forEach(f => { const k = f.layer || f.name; if (L[k] !== undefined) vals[f.name] = L[k]; });
-      SO.split = SO.split || {}; SO.split[t.id] = { size: SPLIT_SIZES.some(x => x[0] === h.size) ? h.size : 'match', media: {} }; SO.tplId = t.id; SO.folderId = t.folderId; saveSO();
-      $$('.tab').forEach(x => { if (x.dataset.tab === 'social') x.click(); });
-      status('From Premiere: ' + t.name + '. Open its comp, choose your clips and press Update selected.', 'ok'); return;
-    }
-    SO.tplId = t.id; SO.values[t.id] = Object.assign({}, SO.values[t.id] || {}, h.fields || {}); SO.light = true; SO.dark = false; saveSO();
-    $$('.tab').forEach(x => { if (x.dataset.tab === 'social') x.click(); });
-    status('From Premiere: ' + t.name + '. Select the clip in your comp and press Add to open comp.', 'ok');
+const L = h.byLayer || {}, vals = {}, split = t.kind === 'split';
+    t.fields.forEach(f => { const k = f.layer || f.name, v = split ? L[k] : (h.fields || {})[f.name]; if (v !== undefined) vals[k] = v; });
+    TP.fromPremiere(t, vals, split);
+    status('From Premiere: ' + t.name + (split ? '. Open its comp, choose your clips and press Update.' : '. Select the clip in your comp and press Add to comp.'), 'ok');
   });
 }
 window.addEventListener('focus', checkHandoff);

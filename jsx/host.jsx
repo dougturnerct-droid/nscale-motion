@@ -2010,11 +2010,12 @@ function socialInsert(p) {
             var r = socialRun(q); if (r.indexOf("WARN:") === 0) { app.endUndoGroup(); return r; }
         } else socialFillGeneric(dup, job, dup.name, notes);
         socialSetDark(dup, !!(p.dark && !p.light));
+        if (job.tplId && job.kind !== "split" && job.kind !== "event" && job.place !== "layers") dup.comment = "nscale-template:" + job.tplId;
         var where = "the project";
         if (job.kind === "split") splitApply(dup, job, target instanceof CompItem && target !== dup ? target : null, notes);
         if (target instanceof CompItem && target !== dup && job.place === "layers") {
             // lower thirds go in as layers, not a precomp, so their Blur adjustment layer can see the footage underneath
-            var placed = socialPlaceLayers(dup, target, notes); dup.remove();
+            var placed = socialPlaceLayers(dup, target, notes, job.tplId); dup.remove();
             app.endUndoGroup();
             return "OK:Placed " + placed + " layers of \u201c" + (job.tplName || job.template) + "\u201d in \u201c" + target.name + "\u201d at the playhead" + (notes.length ? " \u00b7 " + notes.join("; ") : "");
         }
@@ -2029,7 +2030,8 @@ function socialInsert(p) {
 // Copy a template comp's layers into the target comp at the playhead, above the selected layer (or on top).
 // Layer names that already exist in the target get " \u00b7 2" (3, 4...) and every expression on the copied layers is
 // rewritten to the new names, so two lower thirds in one comp keep their own controls. Track mattes are re-linked.
-function socialPlaceLayers(src, target, notes) {
+function socialPlaceLayers(src, target, notes, tplId) {
+    var uid = String(new Date().getTime()).slice(-9);   // marks these layers as one placed template, so the panel can change it later
     var i, j, n = src.numLayers, names = {}, exists = {}, suffix = 0;
     for (i = 1; i <= target.numLayers; i++) exists[target.layer(i).name] = true;
     for (i = 1; i <= n; i++) if (exists[src.layer(i).name]) { suffix = 2; break; }
@@ -2046,6 +2048,7 @@ function socialPlaceLayers(src, target, notes) {
         var oldName = L.name; L.name = names[oldName];
         L.copyToComp(target);
         var C = target.layer(1); C.startTime += t0; copied.push(C);
+        if (tplId) C.comment = (C.comment ? C.comment + " " : "") + "[nscale-template " + tplId + " " + uid + " " + oldName + "]";
         if (ml) mattes[C.name] = { matte: names[ml.name], type: L.trackMatteType };
         L.name = oldName;
     }
@@ -2084,6 +2087,68 @@ function socialAME(p) {
     function has(arr, v) { for (var i = 0; i < arr.length; i++) if (arr[i] === v) return true; return false; }
 }
 
+// ---------- Placed templates: what is selected, and changing only what the editor changed ----------
+// A template added as a precomp carries "nscale-template:<id>" in its comp comment; one placed as layers (lower thirds)
+// carries "[nscale-template <id> <placement> <layer name in the template>]" in each layer's comment.
+function tplTag(L) { var m = /\[nscale-template (\S+) (\S+) ([^\]]+)\]/.exec(String(L.comment || "")); return m ? { id: m[1], uid: m[2], name: m[3] } : null; }
+function tplPlaced(comp) {
+    var sel = comp.selectedLayers, out = [], seen = {}, i, k;
+    function add(key, o) { if (seen["_" + key]) return; seen["_" + key] = 1; o.key = key; out.push(o); }
+    function ofComp(c, L) {
+        if (!(c instanceof CompItem)) return;
+        if (splitIs(c)) { if (!/^Nscale /.test(c.parentFolder ? c.parentFolder.name : "") || String(c.comment).length > 13) add("s" + c.id, { id: String(c.comment).indexOf("nscale-split:") === 0 ? String(c.comment).substr(13) : "", split: true, comp: c, layer: L }); return; }
+        var m = /^nscale-template:(\S+)$/.exec(String(c.comment || "")); if (m) add("c" + c.id, { id: m[1], comp: c, layer: L });
+    }
+    for (i = 0; i < sel.length; i++) { var t = tplTag(sel[i]); if (t) add("l" + comp.id + "-" + t.uid, { id: t.id, uid: t.uid, within: comp }); else if (sel[i].source) ofComp(sel[i].source, sel[i]); }
+    if (!out.length) ofComp(comp, null);   // the template's own comp is open
+    return out;
+}
+// Looks like a comp to the fill and read functions: layer(name) finds the template's layer by its original name.
+function tplView(o) {
+    if (o.comp) return { name: o.comp.name, layer: function (n) { return splitLayer(o.comp, n); } };
+    var by = {}, L, t; for (var i = 1; i <= o.within.numLayers; i++) { L = o.within.layer(i); t = tplTag(L); if (t && t.uid === o.uid) { if (!by["_" + t.name]) by["_" + t.name] = []; by["_" + t.name].push(L); } }
+    return { name: o.within.name, layer: function (n) {
+        var a = by["_" + n] || [], on = []; if (a.length < 2) return a[0] || null;
+        for (var j = 0; j < a.length; j++) if (a[j].selected) on.push(a[j]);   // duplicated by hand: only the selected copy can be meant
+        if (on.length === 1) return on[0]; throw new Error("these layers were duplicated by hand, so the panel can't tell the copies apart. Add a new one from the panel instead");
+    } };
+}
+function tplValue(view, key, type) {
+    var L; if (type === "text") { L = view.layer(key); if (!L || !(L instanceof TextLayer)) return null; return String(L.property("ADBE Text Properties").property("ADBE Text Document").value.text).replace(/\r/g, "\n"); }
+    L = view.layer("Theme \u00b7 controls"); var pr = L ? splitFx(L, key) : null; if (!pr) return null;
+    var v = pr.numKeys ? pr.keyValue(pr.numKeys) : pr.value; return type === "checkbox" ? !!v : Math.round(v * 100) / 100;
+}
+// p.types: { templateId: { layerOrControl: type } }. Returns "TPL:{json}": the open comp, and what is selected in it.
+function tplLook(p) {
+    var a = app.project.activeItem, out = { comp: null, selection: null }; if (!(a instanceof CompItem)) return "TPL:" + js(out);
+    out.comp = { name: a.name, w: a.width, h: a.height };
+    if (a.selectedLayers.length > 60) { out.selection = { key: "many", many: true, count: a.selectedLayers.length, ids: [], values: {}, mixed: [] }; return "TPL:" + js(out); }
+    var L = tplPlaced(a); if (!L.length) return "TPL:" + js(out);
+    var ids = [], keys = [], values = {}, mixed = [], seenM = {}, seenId = {}, problem = "", i, k;
+    for (i = 0; i < L.length; i++) {
+        var id = L[i].id || (L[i].split ? "?" + L[i].comp.name : ""), T = (p.types || {})[id] || {}, view = tplView(L[i]);
+        keys.push(L[i].key); if (!seenId["_" + id]) { seenId["_" + id] = 1; ids.push(id); }
+        if (L[i].split) continue;   // read in full by splitRead
+        try { for (k in T) if (T.hasOwnProperty(k)) { var v = tplValue(view, k, T[k]); if (v === null) continue; if (values[k] === undefined) values[k] = v; else if (values[k] !== v && !seenM["_" + k]) { seenM["_" + k] = 1; mixed.push(k); } } } catch (e) { problem = e.message || e.toString(); }
+    }
+    out.selection = { key: keys.join(","), count: L.length, ids: ids, values: values, mixed: mixed, split: !!L[0].split, problem: problem };
+    return "TPL:" + js(out);
+}
+// p.fields holds only what was changed; p.key says what the panel was showing, and nothing is written if that has moved on.
+function tplPatch(p) {
+    var a = app.project.activeItem, L = a instanceof CompItem ? tplPlaced(a) : [], keys = [], notes = [], i, k, shared = 0;
+    for (i = 0; i < L.length; i++) keys.push(L[i].key);
+    if (!L.length || keys.join(",") !== String(p.key)) return "STALE:The selection changed, so nothing was updated. Check the boxes and press Update again.";
+    app.beginUndoGroup("Nscale: update template");
+    try {
+        // find every layer first, so a problem with one stops before anything is written
+        var views = []; for (i = 0; i < L.length; i++) { views.push(tplView(L[i])); for (k in p.fields) if (p.fields.hasOwnProperty(k)) views[i].layer((p.types || {})[k] === "text" ? k : "Theme \u00b7 controls"); }
+        for (i = 0; i < L.length; i++) { socialFillGeneric(views[i], { fields: p.fields, types: p.types }, "Update", notes); if (L[i].comp && L[i].comp.usedIn.length > 1) shared = L[i].comp.usedIn.length; }
+        return "OK:Updated " + L.length + " template" + (L.length === 1 ? "" : "s") + (shared ? " \u00b7 used in " + shared + " comps, all changed" : "") + (notes.length ? " \u00b7 " + notes.join("; ") : "");
+    } catch (e) { return "WARN:Nothing was updated: " + (e.message || e.toString()) + "."; }
+    finally { app.endUndoGroup(); }
+}
+
 // ---------- Dispatcher: the HTML panel calls nsm_run(action, payload) ----------
 // Returns "OK:message", "WARN:message", "PATH:folder", "STEP:key|message", "SENT:name|what|problems",
 // "CURVE:x1,y1,x2,y2|where|frames", "THEME:{json}", "NOTES:{json}", "COMP:id|name", "TEMPLATES:[json]" or "SOCIAL:{json}".
@@ -2102,6 +2167,8 @@ function nsm_run(action, p) {
         if (action === "chooseFile") { var cf = File.openDialog(p.title || "Choose a file"); return cf ? "PATH:" + cf.fsName : "WARN:No file chosen."; }
         if (action === "socialAME") return socialAME(p);
         if (action === "socialInsert") return socialInsert(p);
+        if (action === "tplLook") return tplLook(p);
+        if (action === "tplPatch") return tplPatch(p);
         if (action === "splitSelected") return splitSelected();
         if (action === "splitRead") return splitRead();
         if (action === "splitUpdate") return splitUpdate(p);

@@ -3,6 +3,28 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
+## Next (branch m16-templates-page, not released, version to be set at release)
+
+Both panels
+
+- Templates page rewritten, the same in Premiere and After Effects: search, filters, recents and one card per
+  design. Style and size are choices inside it, and the size follows the open sequence or comp. The main button is always in view.
+- Select a placed template and its text loads. Update writes only what was changed, so several lower thirds can
+  change accent and keep their names. If the selection has moved on, nothing is written.
+- New look: neutral greys and violet, so the panel doesn't look like the work.
+
+Premiere
+
+- Changing the style of a placed clip replaces it: its text stays, Motion settings and effects start fresh.
+- Track is in the ··· menu; templates folder and installed sizes are in Settings.
+
+After Effects
+
+- Rendering social posts has its own Posts tab. Template project, Notion connection and building mogrts are in Settings.
+- Updating works on templates added with this version. Split screens added earlier also work.
+- Text tab: Productive / Expressive now changes the timing of the moves. Before, only the button changed.
+- Send and Render buttons stay at the bottom of their tabs. Nscale Bar and the Library take the new look.
+
 ## 2.10.0 — 18 Dec 2026
 
 After Effects panel 2.10.0 · Premiere panel 1.7.0

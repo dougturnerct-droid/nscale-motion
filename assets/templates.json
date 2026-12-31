@@ -1,5 +1,5 @@
 {
-  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds). 'place: layers' makes Add to open comp copy the comp's layers in (above the selected layer) instead of nesting a precomp. 'type: choice' is a row of buttons from 'options'. 'kind: split' is a split screen: the panel adds the size, the clips and Update selected, and sets the comp length; 'split.zoom' marks the two grid zooms. 'project' names a separate template project to import instead of templates.aep; 'projectName' names its folder in the editor's project.",
+  "_about": "Templates offered in the After Effects panel's Templates tab. Each template is a comp in assets/templates.aep. Text fields fill the text layer of the same 'layer' name; number/slider/checkbox fields set the effect control of that name on the 'Theme - controls' layer. 'kind: event' uses the event pipeline (hero line split, glass clearance). 'title'/'sub' are the card labels in the Templates tab and 'thumb' its picture (assets/thumbs/<id>.png by default). 'alpha: true' renders a ProRes 4444 .mov with alpha instead of H.264 (lower thirds). 'place: layers' makes Add to open comp copy the comp's layers in (above the selected layer) instead of nesting a precomp. 'type: choice' is a row of buttons from 'options'. 'kind: split' is a split screen: the panel adds the size, the clips and Update selected, and sets the comp length; 'split.zoom' marks the two grid zooms. 'project' names a separate template project to import instead of templates.aep; 'projectName' names its folder in the editor's project. On the Templates page, 'design' puts templates on one card, with 'style' as the choice inside it and the size picked from the open comp; 'about' is the line under the name, 'category' the filter, 'styleField' a checkbox shown as two styles, and 'more' on a field folds it under More options.",
   "folders": [
     {
       "id": "data-centres",
@@ -52,7 +52,10 @@
               "built": true,
               "title": "Cluster 01",
               "sub": "stat card",
-              "thumb": "assets/thumbs/cluster-01.png"
+              "thumb": "assets/thumbs/cluster-01.png",
+              "design": "Stat card",
+              "about": "Cluster handover",
+              "category": "Cards"
             },
             {
               "id": "cluster-02",
@@ -132,7 +135,10 @@
               ],
               "title": "Cluster 02",
               "sub": "rack grid",
-              "thumb": "assets/thumbs/cluster-02.png"
+              "thumb": "assets/thumbs/cluster-02.png",
+              "design": "Rack grid",
+              "about": "Cluster handover",
+              "category": "Cards"
             },
             {
               "id": "cluster-03",
@@ -226,7 +232,10 @@
               ],
               "title": "Cluster 03",
               "sub": "spec table",
-              "thumb": "assets/thumbs/cluster-03.png"
+              "thumb": "assets/thumbs/cluster-03.png",
+              "design": "Spec table",
+              "about": "Cluster handover",
+              "category": "Cards"
             },
             {
               "id": "cluster-04",
@@ -300,7 +309,10 @@
               ],
               "title": "Cluster 04",
               "sub": "test results",
-              "thumb": "assets/thumbs/cluster-04.png"
+              "thumb": "assets/thumbs/cluster-04.png",
+              "design": "Test results",
+              "about": "Cluster handover",
+              "category": "Cards"
             },
             {
               "id": "cluster-05",
@@ -352,7 +364,10 @@
               "built": true,
               "title": "Cluster 05",
               "sub": "handover",
-              "thumb": "assets/thumbs/cluster-05.png"
+              "thumb": "assets/thumbs/cluster-05.png",
+              "design": "Handover",
+              "about": "Cluster handover",
+              "category": "Cards"
             }
           ]
         }
@@ -400,13 +415,16 @@
                   "layer": "Location chip",
                   "type": "text",
                   "placeholder": "Las Vegas",
-                  "hint": "blank hides it"
+                  "hint": "blank hides it",
+                  "optional": true
                 }
               ],
               "built": true,
               "title": "Event post",
               "sub": "sponsor card",
-              "thumb": "assets/thumbs/event-post.png"
+              "thumb": "assets/thumbs/event-post.png",
+              "category": "Cards",
+              "about": "Sponsor card"
             }
           ]
         }
@@ -431,7 +449,9 @@
               "fields": [],
               "title": "End card",
               "sub": "logo sign-off",
-              "thumb": "assets/thumbs/end-card.png"
+              "thumb": "assets/thumbs/end-card.png",
+              "category": "Brand",
+              "about": "Logo sign-off"
             }
           ]
         }
@@ -470,7 +490,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -488,14 +509,19 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "16:9 · no background",
               "thumb": "assets/thumbs/lower-third-1920.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "No background",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-1920-box",
@@ -522,7 +548,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -540,13 +567,15 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 },
                 {
                   "name": "Blur",
                   "layer": "Blur",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Box opacity",
@@ -555,14 +584,19 @@
                   "min": 0,
                   "max": 100,
                   "default": 8,
-                  "hint": "8 with blur (Figma); ~40 without"
+                  "hint": "8 with blur (Figma); ~40 without",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "16:9 · faded dark box",
               "thumb": "assets/thumbs/lower-third-1920-box.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "Dark box",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-1080",
@@ -589,7 +623,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -607,14 +642,19 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "1:1 · no background",
               "thumb": "assets/thumbs/lower-third-1080.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "No background",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-1080-box",
@@ -641,7 +681,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -659,13 +700,15 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 },
                 {
                   "name": "Blur",
                   "layer": "Blur",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Box opacity",
@@ -674,14 +717,19 @@
                   "min": 0,
                   "max": 100,
                   "default": 8,
-                  "hint": "8 with blur (Figma); ~40 without"
+                  "hint": "8 with blur (Figma); ~40 without",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "1:1 · faded dark box",
               "thumb": "assets/thumbs/lower-third-1080-box.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "Dark box",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-9x16",
@@ -708,7 +756,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -726,14 +775,19 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "9:16 · no background",
               "thumb": "assets/thumbs/lower-third-9x16.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "No background",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-9x16-box",
@@ -760,7 +814,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -778,13 +833,15 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 },
                 {
                   "name": "Blur",
                   "layer": "Blur",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Box opacity",
@@ -793,14 +850,19 @@
                   "min": 0,
                   "max": 100,
                   "default": 8,
-                  "hint": "8 with blur (Figma); ~40 without"
+                  "hint": "8 with blur (Figma); ~40 without",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "9:16 · faded dark box",
               "thumb": "assets/thumbs/lower-third-9x16-box.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "Dark box",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-4x5",
@@ -827,7 +889,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -845,14 +908,19 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "4:5 · no background",
               "thumb": "assets/thumbs/lower-third-4x5.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "No background",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-4x5-box",
@@ -879,7 +947,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -897,13 +966,15 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 },
                 {
                   "name": "Blur",
                   "layer": "Blur",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Box opacity",
@@ -912,14 +983,19 @@
                   "min": 0,
                   "max": 100,
                   "default": 8,
-                  "hint": "8 with blur (Figma); ~40 without"
+                  "hint": "8 with blur (Figma); ~40 without",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "4:5 · faded dark box",
               "thumb": "assets/thumbs/lower-third-4x5-box.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "Dark box",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-4K",
@@ -946,7 +1022,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -964,14 +1041,19 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "16:9 4K · no background",
               "thumb": "assets/thumbs/lower-third-4K.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "No background",
+              "about": "Name and role",
+              "category": "Titles"
             },
             {
               "id": "lower-third-4K-box",
@@ -998,7 +1080,8 @@
                   "layer": "Role 2",
                   "type": "text",
                   "placeholder": "",
-                  "hint": "optional second line; blank keeps one line"
+                  "hint": "optional second line; blank keeps one line",
+                  "optional": true
                 },
                 {
                   "name": "Accent",
@@ -1016,13 +1099,15 @@
                   "min": 1,
                   "max": 3,
                   "default": 1,
-                  "hint": "1 default, 2 alternative, 3 flush"
+                  "hint": "1 default, 2 alternative, 3 flush",
+                  "more": true
                 },
                 {
                   "name": "Blur",
                   "layer": "Blur",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Box opacity",
@@ -1031,14 +1116,19 @@
                   "min": 0,
                   "max": 100,
                   "default": 8,
-                  "hint": "8 with blur (Figma); ~40 without"
+                  "hint": "8 with blur (Figma); ~40 without",
+                  "more": true
                 }
               ],
               "built": true,
               "title": "Lower third",
               "sub": "16:9 4K · faded dark box",
               "thumb": "assets/thumbs/lower-third-4K-box.png",
-              "place": "layers"
+              "place": "layers",
+              "design": "Lower third",
+              "style": "Dark box",
+              "about": "Name and role",
+              "category": "Titles"
             }
           ]
         },
@@ -1151,19 +1241,28 @@
                   "name": "Outer border",
                   "layer": "Outer Border",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 },
                 {
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 }
               ],
               "built": true,
               "thumb": "assets/thumbs/split-mosaic.png",
               "project": "assets/split-screens.aep",
-              "projectName": "split screens"
+              "projectName": "split screens",
+              "category": "Split screens",
+              "about": "Split screen · grid lines",
+              "styleField": {
+                "field": "Auto Sequence",
+                "off": "All at once",
+                "on": "One by one"
+              }
             },
             {
               "id": "split-no-border",
@@ -1270,13 +1369,21 @@
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 }
               ],
               "built": true,
               "thumb": "assets/thumbs/split-no-border.png",
               "project": "assets/split-screens.aep",
-              "projectName": "split screens"
+              "projectName": "split screens",
+              "category": "Split screens",
+              "about": "Split screen · no lines",
+              "styleField": {
+                "field": "Auto Sequence",
+                "off": "All at once",
+                "on": "One by one"
+              }
             },
             {
               "id": "split-grid-in",
@@ -1379,7 +1486,8 @@
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 }
               ],
               "built": true,
@@ -1388,7 +1496,9 @@
                 "zoom": "in"
               },
               "project": "assets/split-screens.aep",
-              "projectName": "split screens"
+              "projectName": "split screens",
+              "category": "Split screens",
+              "about": "Grid to one screen"
             },
             {
               "id": "split-grid-out",
@@ -1491,7 +1601,8 @@
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
-                  "default": true
+                  "default": true,
+                  "more": true
                 }
               ],
               "built": true,
@@ -1500,7 +1611,9 @@
                 "zoom": "out"
               },
               "project": "assets/split-screens.aep",
-              "projectName": "split screens"
+              "projectName": "split screens",
+              "category": "Split screens",
+              "about": "One screen to grid"
             }
           ]
         }
