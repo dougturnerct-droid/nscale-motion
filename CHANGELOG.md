@@ -17,12 +17,16 @@ Both panels
 - Logo stinger: a new card under Brand, in 16:9, 16:9 4K, 1:1, 4:5 and 9:16. The logo builds, holds and leaves in 5.6 s.
   Animate out off keeps the logo to the last frame. Blue background off puts it over footage. In Premiere, dragging the
   end of the clip changes only the hold.
+- Brand transition: a new card under Brand, Long (4.6 s) and Short (1.6 s), in 16:9, 16:9 4K, 1:1, 4:5 and 9:16. Put the
+  playhead on your cut and add it: the middle of the transition lands on the cut. Show logo off is plain blue with a shorter hold.
+  Pull lines back makes the lines leave the way they came.
 
 Premiere
 
 - Changing the style of a placed clip replaces it: its text stays, Motion settings and effects start fresh.
 - Split screens offer Open in After Effects for moving or zooming a video in its cell, which Premiere's own version can't do.
 - Track is in the ··· menu; templates folder and installed sizes are in Settings.
+- The panel now recognises the size of a placed clip from its name (it only knew the older 16:9 style, not 16x9).
 
 After Effects
 

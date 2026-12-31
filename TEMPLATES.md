@@ -123,6 +123,26 @@ Ilkay's v5 and are built by `dev/build-logo-stinger.jsx`. An interim version: no
   `assets/logo-stinger.aep`. For Premiere, run `scripts/nscale_stinger_to_mogrt.jsx` on a copy, save, run it again.
 - Posts (Render as a post) only renders from `templates.aep`, so templates with a `project` aren't offered there.
 
+## Brand transition
+
+Ten comps, `brand transition · <long|short> · <size>`, in their own project `assets/brand-transition.aep`. They come from Ilkay's
+two v2 wipes and are built by `dev/build-brand-transition.jsx`. An interim version.
+
+- **It sits over a cut.** Transparent before and after, fully blue at the cut, and the cut is always the exact middle of the comp
+  (2.333 s in long, 0.9 s in short), whatever the switches say. `Cut (s)` holds it: don't change it on its own.
+- **`cutAt`** in both catalogues is that time in seconds. The panels use it to put the cut on the playhead. In Premiere, `span` is
+  the empty track it needs, and changing Long to Short keeps the cut where it is.
+- **Switches** on `Theme · controls`: `Show logo` (off: plain blue, held for step s) and `Pull lines back` (off: the lines leave
+  the way they were going; on: they go back the way they came, last one first).
+- **No keyframes.** Every move is worked out from the token steps chosen on `Theme · controls`: Expressive in long,
+  Productive in short. So there are no keyframe labels, and `add-exit-reverse.jsx` doesn't apply.
+- **Not as the storyboard** (Figma `118:788`), agreed by Doug on 31 Dec 2026: it has the logo, it runs longer (long 4.6 s, not 2.5 s),
+  the lines speed up as they draw, and by default they don't leave in reverse.
+- To update the panel: from a version of the working copy, remove every comp outside the `Brand transition` folder, then use Remove
+  Unused Footage. Don't delete `Null` items by hand: that takes the controls with it. Copy the result to `assets/brand-transition.aep`.
+- For Premiere, run `scripts/nscale_transition_to_mogrt.jsx` on a copy, save, run it again. Only a few frames of blue around the cut can
+  stretch, so a longer clip means longer blue.
+
 ## Split screens (`kind: split`)
 
 Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`). The catalogue entries point there with

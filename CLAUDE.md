@@ -36,6 +36,7 @@ Work in this repo on whichever Mac is open; git is the only sync between the min
 ## Templates
 - Split screens are separate: `assets/split-screens.aep` + `assets/split-media/`, catalogue `kind: split`. See TEMPLATES.md before touching the rig.
 - The logo stinger is separate too: `assets/logo-stinger.aep`, built by `dev/build-logo-stinger.jsx`.
+- So is the brand transition: `assets/brand-transition.aep`, built by `dev/build-brand-transition.jsx`. `cutAt` in the catalogues puts its cut on the playhead.
 - Cluster cards 01–05 (1080×1080, transparent, 60 fps) and the end card live in `templates.aep`. Fields in `templates.json` map to text layers of the same name, or effect controls on "Theme · controls". Stat count-ups read the "Count" slider; the panel re-keys it to the typed number.
 - Mogrts: Templates tab → Build cluster cards runs `scripts/nscale_cluster_to_mogrt.jsx`; save into `premiere/Mogrts/` and commit. Name = "Nscale - <template name> - 1x1" (file-safe, no colons).
 - Notion: "Social posts" database under Motion System (data source `41dcaf6b-fadc-81cb-8c96-000bbbbbfd8d`). Template select names = `notion` in `templates.json`. Page body = either `### Field` headings with the copy under them, or a Field | Word count | Copy table. Rows titled `TEMPLATE …` are examples and never render. The panel pulls Status = Ready, renders via Media Encoder, writes back Output / Rendered by / Rendered at.

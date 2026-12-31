@@ -603,6 +603,84 @@
       "category": "Brand"
     },
     {
+      "id": "brand-transition-long",
+      "name": "Brand transition long",
+      "use": "Lines draw in, brand blue wipes across with the logo, and clears to the next shot.",
+      "file": "Nscale - Brand transition long - {format}.mogrt",
+      "match": "Brand transition long",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "fields": [
+        {
+          "label": "Show logo",
+          "param": "Show logo",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "label": "Pull lines back",
+          "param": "Pull lines back",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "folder": "Brand / Brand transition",
+      "title": "Brand transition",
+      "sub": "for longer edits",
+      "thumb": "thumbs/brand-transition.png",
+      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Pull lines back** makes the lines leave the way they came.",
+      "cutAt": 2.3333,
+      "span": 4.667,
+      "design": "Brand transition",
+      "style": "Long",
+      "about": "Put the playhead on your cut",
+      "category": "Brand"
+    },
+    {
+      "id": "brand-transition-short",
+      "name": "Brand transition short",
+      "use": "Lines draw in, brand blue wipes across with the logo, and clears to the next shot.",
+      "file": "Nscale - Brand transition short - {format}.mogrt",
+      "match": "Brand transition short",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "fields": [
+        {
+          "label": "Show logo",
+          "param": "Show logo",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "label": "Pull lines back",
+          "param": "Pull lines back",
+          "type": "checkbox",
+          "default": false
+        }
+      ],
+      "folder": "Brand / Brand transition",
+      "title": "Brand transition",
+      "sub": "for short edits",
+      "thumb": "thumbs/brand-transition.png",
+      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Pull lines back** makes the lines leave the way they came.",
+      "cutAt": 0.9,
+      "span": 1.8,
+      "design": "Brand transition",
+      "style": "Short",
+      "about": "Put the playhead on your cut",
+      "category": "Brand"
+    },
+    {
       "id": "text-word",
       "name": "Text · Slide in by word",
       "use": "A headline with the Slide in by word move from the After Effects panel. In and out are protected, so trimming the clip only changes the hold.",
@@ -1222,5 +1300,6 @@
   "_fields": "Field types: text (default), slider (min/max/default) and checkbox (default). param must match the Essential Graphics name exactly. choice (options/default) is a row of buttons for a menu control, and number (min/max/step/default) a number box. minCols hides a field unless Columns is at least that.",
   "_formats_note": "A template with a \"formats\" list only exists in those sizes; the panel marks the others as missing.",
   "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in. 'length.formats' is a size with its own length, 'link.tall' extra settings for 9:16.",
-  "_design_note": "'design' puts templates on one card, with 'style' as the choice inside it. 'about' is the line under the name, 'category' the filter (the folder if absent). 'more' on a field folds it under More options."
+  "_design_note": "'design' puts templates on one card, with 'style' as the choice inside it. 'about' is the line under the name, 'category' the filter (the folder if absent). 'more' on a field folds it under More options.",
+  "_transition_note": "'cutAt' marks a transition: where its cut is, in seconds. It is placed with that moment on the playhead, on a track that is empty for its whole 'span', and keeps the cut in place when its style changes."
 }

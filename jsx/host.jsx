@@ -2046,7 +2046,8 @@ function socialInsert(p) {
             return "OK:Placed " + placed + " layers of \u201c" + (job.tplName || job.template) + "\u201d in \u201c" + target.name + "\u201d at the playhead" + (notes.length ? " \u00b7 " + notes.join("; ") : "");
         }
         if (target instanceof CompItem && target !== dup) {
-            var L = target.layers.add(dup); L.startTime = target.time; L.moveToBeginning(); where = "\u201c" + target.name + "\u201d at the playhead";
+            // a transition ("cutAt" in the catalogue: where its cut is, in seconds) lands with its cut on the playhead
+            var L = target.layers.add(dup); L.startTime = target.time - (job.cutAt || 0); L.moveToBeginning(); where = "\u201c" + target.name + "\u201d " + (job.cutAt ? "with its middle on the playhead" : "at the playhead");
         } else { try { dup.openInViewer(); } catch (eV) {} }
         app.endUndoGroup();
         return "OK:Added \u201c" + dup.name + "\u201d to " + where + (notes.length ? " \u00b7 " + notes.join("; ") : "");

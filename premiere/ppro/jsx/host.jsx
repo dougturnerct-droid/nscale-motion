@@ -97,7 +97,8 @@ function nspSeqInfo(cfg) {
 function nspWhat(cfg, item) {
     var n = String(item.name), tpl = null, fmt = "";
     for (var i = 0; i < cfg.templates.length; i++) if (n.indexOf(cfg.templates[i].match) >= 0) tpl = cfg.templates[i];
-    for (var j = 0; j < cfg.formats.length; j++) { var lab = cfg.formats[j].label; if (n.length >= lab.length && n.substr(n.length - lab.length) === lab) { if (!fmt || lab.length > nspFormat(cfg, fmt).label.length) fmt = cfg.formats[j].id; } }
+    function ends(s) { return n.length >= s.length && n.substr(n.length - s.length) === s; }   // the files say 16x9, older ones 16:9
+    for (var j = 0; j < cfg.formats.length; j++) { var fj = cfg.formats[j]; if ((ends(fj.label) || ends(fj.id)) && (!fmt || fj.id.length > fmt.length)) fmt = fj.id; }
     return { tpl: tpl, format: fmt };
 }
 
@@ -121,6 +122,14 @@ function nspFreeTrack(seq, t, want, span) {
         if (free) return i;
     }
     return -1;
+}
+// Transitions: "cutAt" in the catalogue is where the cut is, in seconds from the start. The start that puts it on a given
+// time, in whole frames of the sequence; "" when that would be before the sequence begins.
+function nspCutStart(seq, ticks, cutAt) { var fr = Number(seq.timebase), x = Number(ticks) - Math.round(cutAt * 254016000000 / fr) * fr; return x < 0 ? "" : String(x); }
+function nspClear(seq, track, t, span, item) {   // is the track empty for this long, not counting the clip itself?
+    var cl = seq.videoTracks[track].clips;
+    for (var i = 0; i < cl.numItems; i++) if (cl[i].nodeId !== item.nodeId && cl[i].start.seconds < t + span && cl[i].end.seconds > t) return false;
+    return true;
 }
 function nspNoRoom(span) { return "WARN:This needs a video track that's empty for " + span + " seconds after the playhead. Add a track (Sequence \u203a Add Tracks) or choose another, then try again."; }
 // "length" in the catalogue: seconds with no hold, plus the fields that add to it. Never runs over the next clip.
@@ -207,13 +216,15 @@ function nspAdd(p) {
     var folder = nspFolder(p.folder, cfg); if (!folder) return "WARN:Choose the Mogrts folder first (under Templates folder).";
     var file = nspMogrt(folder, nspFileName(tpl, fmt));
     if (!file) return "WARN:" + nspFileName(tpl, fmt) + " isn't in the Mogrts folder.";
-    var pos = seq.getPlayerPosition(), track = tpl.span ? nspFreeTrack(seq, pos.seconds, p.track, tpl.span) : nspPickTrack(seq, pos.seconds, p.track);
-    if (track < 0) return nspNoRoom(tpl.span);
-    var item = seq.importMGT(file.fsName, pos.ticks, track, 0);
+    var pos = seq.getPlayerPosition(), at = tpl.cutAt ? nspCutStart(seq, pos.ticks, tpl.cutAt) : pos.ticks, half = Math.round((tpl.cutAt || 0) * 10) / 10;
+    if (!at) return "WARN:The playhead needs to be on your cut, at least " + half + " seconds into the sequence.";
+    var track = tpl.span ? nspFreeTrack(seq, pos.seconds - (tpl.cutAt || 0), p.track, tpl.span) : nspPickTrack(seq, pos.seconds, p.track);
+    if (track < 0) return tpl.cutAt ? "WARN:This needs a video track that's empty for " + half + " seconds on both sides of the playhead. Add a track (Sequence \u203a Add Tracks) or choose another, then try again." : nspNoRoom(tpl.span);
+    var item = seq.importMGT(file.fsName, at, track, 0);
     if (!item) return "WARN:Premiere didn't place the template. Is After Effects installed on this computer?";
     nspLearnMenus(item, tpl);
     var missing = nspFill(item, tpl, p.values, false), fit = nspFit(seq, item, tpl);
-    return "OK:" + tpl.name + " \u00b7 " + nspFormat(cfg, fmt).label + " on V" + (track + 1) + " at the playhead" + (tpl.media ? ". Select it, then drop your clips on the Media slots in Properties" : "") + (fit ? " \u00b7 " + fit : "") + (missing.length ? " \u00b7 couldn't set " + missing.join(", ") : "");
+    return "OK:" + tpl.name + " \u00b7 " + nspFormat(cfg, fmt).label + " on V" + (track + 1) + (tpl.cutAt ? " with its middle on the playhead" : " at the playhead") + (tpl.media ? ". Select it, then drop your clips on the Media slots in Properties" : "") + (fit ? " \u00b7 " + fit : "") + (missing.length ? " \u00b7 couldn't set " + missing.join(", ") : "");
 }
 // swap a placed clip for the same template in another format: same track, start and length, same text
 function nspSwap(cfg, seq, item, tpl, fmt, folder, values, into) {
@@ -224,9 +235,15 @@ function nspSwap(cfg, seq, item, tpl, fmt, folder, values, into) {
     for (i = 0; i < tpl.fields.length; i++) { var cur = nspGetText(item, tpl.fields[i].param); if (cur !== null) keep[tpl.fields[i].param] = cur; }
     if (values) for (i = 0; i < into.fields.length; i++) { var v = values[into.fields[i].param]; if (v !== undefined && v !== null && (v !== "" || into.fields[i].optional)) keep[into.fields[i].param] = v; }
     var startTicks = item.start.ticks, endTicks = item.end.ticks;
+    if (into !== tpl && tpl.cutAt && into.cutAt) {   // long to short or back: the cut stays where it is, and the clip takes its own length
+        var fr = Number(seq.timebase), cut = Number(startTicks) + Math.round(tpl.cutAt * 254016000000 / fr) * fr;
+        startTicks = nspCutStart(seq, cut, into.cutAt); endTicks = "";
+        if (!startTicks) return { warn: into.name + " is too long to fit before this cut" };
+        if (!nspClear(seq, track, Number(startTicks) / 254016000000, into.span, item)) return { warn: into.name + " needs " + into.span + " empty seconds around the cut on its track" };
+    }
     item.remove(false, false);
     var n = seq.importMGT(file.fsName, startTicks, track, 0); if (!n) return { warn: "Premiere didn't place the template" };
-    var note = ""; try { var t = new Time(); t.ticks = endTicks; n.end = t; } catch (e) { note = "length reset: trim it back"; }
+    var note = ""; if (endTicks) try { var t = new Time(); t.ticks = endTicks; n.end = t; } catch (e) { note = "length reset: trim it back"; }
     nspFill(n, into, keep, false);
     return { note: note };
 }

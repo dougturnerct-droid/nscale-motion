@@ -1646,7 +1646,7 @@ const TP = (() => {
   function job(c) {
     const t = c.t, F = {}, types = typeMap(t); fields(t).forEach(f => { if (f !== DARK) F[key(f)] = value(f, c); }); delete types['Dark mode'];
     const tf = t.fields.find(isText), first = tf ? String(value(tf, c)) : t.name;   // names the comp: the first text, never a switch
-    const j = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: '', label: (first || t.name).replace(/\s*\n\s*/g, ' '), fields: F, types, alpha: !!t.alpha, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
+    const j = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: '', label: (first || t.name).replace(/\s*\n\s*/g, ' '), fields: F, types, alpha: !!t.alpha, cutAt: t.cutAt || 0, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
     if (t.kind === 'event') { const g = k => String(F[k] || '').trim(); j.top = g('Top line'); j.hero = g('Heading'); j.date = g('Date chip'); j.loc = g('Location chip'); j.label = j.hero.replace(/\s*\n\s*/g, ' '); }
     if (isSplit(t)) {
       const P = plan(c), M = clips(c), media = {}, f = V.size && fmt(V.size); P.cells.forEach(x => { if (M[x] && M[x].name) media[x] = M[x]; });
