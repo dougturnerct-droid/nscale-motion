@@ -215,17 +215,18 @@ function nspAdd(p) {
     return "OK:" + tpl.name + " \u00b7 " + nspFormat(cfg, fmt).label + " on V" + (track + 1) + " at the playhead" + (tpl.media ? ". Select it, then drop your clips on the Media slots in Properties" : "") + (fit ? " \u00b7 " + fit : "") + (missing.length ? " \u00b7 couldn't set " + missing.join(", ") : "");
 }
 // swap a placed clip for the same template in another format: same track, start and length, same text
-function nspSwap(cfg, seq, item, tpl, fmt, folder, values) {
-    var file = nspMogrt(folder, nspFileName(tpl, fmt)); if (!file) return { warn: nspFileName(tpl, fmt) + " isn't in the Mogrts folder" };
+function nspSwap(cfg, seq, item, tpl, fmt, folder, values, into) {
+    into = into || tpl;
+    var file = nspMogrt(folder, nspFileName(into, fmt)); if (!file) return { warn: nspFileName(into, fmt) + " isn't in the Mogrts folder" };
     var track = nspTrackOf(seq, item); if (track < 0) return { warn: "couldn't find the clip's track" };
     var keep = {}, i;
     for (i = 0; i < tpl.fields.length; i++) { var cur = nspGetText(item, tpl.fields[i].param); if (cur !== null) keep[tpl.fields[i].param] = cur; }
-    if (values) for (i = 0; i < tpl.fields.length; i++) { var v = values[tpl.fields[i].param]; if (v !== undefined && v !== null && (v !== "" || tpl.fields[i].optional)) keep[tpl.fields[i].param] = v; }
+    if (values) for (i = 0; i < into.fields.length; i++) { var v = values[into.fields[i].param]; if (v !== undefined && v !== null && (v !== "" || into.fields[i].optional)) keep[into.fields[i].param] = v; }
     var startTicks = item.start.ticks, endTicks = item.end.ticks;
     item.remove(false, false);
     var n = seq.importMGT(file.fsName, startTicks, track, 0); if (!n) return { warn: "Premiere didn't place the template" };
     var note = ""; try { var t = new Time(); t.ticks = endTicks; n.end = t; } catch (e) { note = "length reset: trim it back"; }
-    nspFill(n, tpl, keep, false);
+    nspFill(n, into, keep, false);
     return { note: note };
 }
 // every Nscale clip in the sequence (used after duplicating a sequence into another shape)
@@ -308,6 +309,65 @@ function nspEdit(p) {
     return "OK:Linked on V" + (track + 1) + ". Select it and press Cmd+E to open it in After Effects, then press Update selected in the Nscale panel there.";
 }
 
+// ---- the selection: what the panel shows, and changing only what the editor changed ----
+var NSP_MANY = 60;   // more clips than this aren't read one by one, so selecting a whole timeline stays quick
+function nspSelKey(sel) { var k = []; for (var i = 0; i < sel.length; i++) k.push(String(sel[i].nodeId)); return k.join(","); }
+// "LOOK:{json}": the open sequence, and the selected Nscale clips: their templates, the first one's values, and which
+// fields differ between them. Light enough to run every time the selection changes.
+function nspLook() {
+    var cfg = nspConfig(); if (!cfg) return "WARN:templates.json is missing from this version of the panel.";
+    var seq = app.project.activeSequence, out = { sequence: nspSeqInfo(cfg), selection: null }; if (!seq) return "LOOK:" + nspJSON(out);
+    var raw = seq.getSelection(); if (raw && raw.length > NSP_MANY) { out.selection = { key: "many", many: true, count: raw.length, ids: [], formats: [], values: {}, mixed: [] }; return "LOOK:" + nspJSON(out); }
+    var sel = nspSelected(cfg, seq); if (!sel.length) return "LOOK:" + nspJSON(out);
+    var ids = [], fmts = [], values = {}, mixed = [], seenId = {}, seenF = {}, seenM = {};
+    for (var i = 0; i < sel.length; i++) {
+        var w = nspWhat(cfg, sel[i]), F = w.tpl.fields;
+        if (!seenId["_" + w.tpl.id]) { seenId["_" + w.tpl.id] = 1; ids.push(w.tpl.id); }
+        if (!seenF["_" + w.format]) { seenF["_" + w.format] = 1; fmts.push(w.format); }
+        for (var j = 0; j < F.length; j++) {
+            var v = nspGetValue(sel[i], F[j]); if (v === null) continue;
+            if (values[F[j].param] === undefined) values[F[j].param] = v;
+            else if (values[F[j].param] !== v && !seenM["_" + F[j].param]) { seenM["_" + F[j].param] = 1; mixed.push(F[j].param); }
+        }
+    }
+    out.selection = { key: nspSelKey(sel), count: sel.length, ids: ids, formats: fmts, values: values, mixed: mixed };
+    return "LOOK:" + nspJSON(out);
+}
+// p.values holds only the fields the editor changed; every other field, and the clip's size, is left alone.
+// p.key says which clips the panel was showing: if the selection has moved on, nothing is written.
+// p.to (optional) is another style of the same design. That replaces the clip, so its Motion and effects start fresh.
+function nspPatch(p) {
+    var cfg = nspConfig(); if (!cfg) return "WARN:templates.json is missing from this version of the panel.";
+    var seq = app.project.activeSequence; if (!seq) return "WARN:Open a sequence first.";
+    var sel = nspSelected(cfg, seq); if (!sel.length || nspSelKey(sel) !== String(p.key)) return "STALE:The selection changed, so nothing was updated. Check the boxes and press Update again.";
+    var folder = nspFolder(p.folder, cfg), info = nspSeqInfo(cfg), into = p.to ? nspTemplate(cfg, p.to) : null, done = 0, notes = [], i;
+    for (i = 0; i < sel.length; i++) {
+        var w = nspWhat(cfg, sel[i]);
+        if (into && into.id !== w.tpl.id) {
+            if (w.tpl.media || into.media) { notes.push("split screens keep their style: add a new one instead"); continue; }
+            var r = nspSwap(cfg, seq, sel[i], w.tpl, w.format || info.format, folder, p.values, into);
+            if (r.warn) { notes.push(r.warn); continue; }
+            done++; if (r.note) notes.push(r.note); continue;
+        }
+        var missing = nspFill(sel[i], w.tpl, p.values, true), fit = w.tpl.length ? nspFit(seq, sel[i], w.tpl) : "";
+        done++; if (missing.length) notes.push("couldn't set " + missing.join(", ")); if (fit) notes.push(fit);
+    }
+    var seen = {}, tidy = []; for (i = 0; i < notes.length; i++) if (!seen["_" + notes[i]]) { seen["_" + notes[i]] = 1; tidy.push(notes[i]); }
+    if (!done) return "WARN:Nothing was updated: " + tidy.join("; ") + ".";
+    return "OK:Updated " + done + " clip" + (done === 1 ? "" : "s") + (tidy.length ? " \u00b7 " + tidy.join(" \u00b7 ") : "");
+}
+// Premiere tells this script when the timeline selection changes; this passes it on to the panel.
+var NSP_WATCHING = false;
+function nspTell() {
+    try { if (!nspTell.lib) nspTell.lib = new ExternalObject("lib:\\PlugPlugExternalObject"); var e = new CSXSEvent(); e.type = "com.nscale.motion.ppro.selection"; e.data = "changed"; e.dispatch(); } catch (err) {}
+}
+function nspWatch() {
+    if (NSP_WATCHING) return "WATCH:on";
+    try { app.bind("onActiveSequenceSelectionChanged", nspTell); NSP_WATCHING = true; } catch (e) { return "WATCH:off"; }
+    try { app.bind("onSequenceActivated", nspTell); } catch (e2) {}
+    return "WATCH:on";
+}
+
 function nsp_run(action, p) {
     p = p || {}; nspSetRoot(p.root);
     try {
@@ -318,6 +378,9 @@ function nsp_run(action, p) {
         if (action === "add") return nspAdd(p);
         if (action === "update") return nspUpdate(p);
         if (action === "matchAll") return nspUpdate({ all: true, format: p.format, folder: p.folder });
+        if (action === "look") return nspLook();
+        if (action === "patch") return nspPatch(p);
+        if (action === "watch") return nspWatch();
         if (action === "read") return nspRead();
         if (action === "handoff") return nspHandoff(p);
         if (action === "edit") return nspEdit(p);

@@ -74,7 +74,8 @@
           "type": "slider",
           "min": 1,
           "max": 3,
-          "default": 1
+          "default": 1,
+          "more": true
         }
       ],
       "formats": [
@@ -87,7 +88,10 @@
       "folder": "Titles",
       "title": "Lower third",
       "sub": "name and role",
-      "thumb": "thumbs/lower-third-1920.png"
+      "thumb": "thumbs/lower-third-1920.png",
+      "design": "Lower third",
+      "about": "Name and role",
+      "style": "No background"
     },
     {
       "id": "lower-third-box",
@@ -126,7 +130,8 @@
           "type": "slider",
           "min": 1,
           "max": 3,
-          "default": 1
+          "default": 1,
+          "more": true
         },
         {
           "label": "Box opacity",
@@ -134,7 +139,8 @@
           "type": "slider",
           "min": 0,
           "max": 100,
-          "default": 40
+          "default": 40,
+          "more": true
         }
       ],
       "formats": [
@@ -148,8 +154,11 @@
       "title": "Lower third box",
       "sub": "faded dark box",
       "thumb": "thumbs/lower-third-1920-box.png",
-      "note": "**No blur in Premiere.** A mogrt can't blur the footage under it, so this is the flat box. For the blurred box: Send to After Effects, then right-click the clip › **Replace With After Effects Composition** and press **Add to open comp** in the Nscale panel there.",
-      "ae": "lower-third-{format}-box"
+      "note": "**The box can’t blur footage in Premiere.** For the blurred box, choose Open in After Effects from the ··· menu.",
+      "ae": "lower-third-{format}-box",
+      "design": "Lower third",
+      "about": "Name and role",
+      "style": "Dark box"
     },
     {
       "id": "title",
@@ -172,7 +181,9 @@
       ],
       "folder": "Titles",
       "title": "Title",
-      "sub": "one line"
+      "sub": "one line",
+      "design": "Title",
+      "about": "One or two lines"
     },
     {
       "id": "cluster-01",
@@ -220,7 +231,10 @@
       "folder": "Cluster handover",
       "title": "Cluster 01",
       "sub": "stat card",
-      "thumb": "thumbs/cluster-01.png"
+      "thumb": "thumbs/cluster-01.png",
+      "design": "Stat card",
+      "about": "Cluster handover",
+      "category": "Cards"
     },
     {
       "id": "cluster-02",
@@ -301,7 +315,10 @@
       "folder": "Cluster handover",
       "title": "Cluster 02",
       "sub": "rack grid",
-      "thumb": "thumbs/cluster-02.png"
+      "thumb": "thumbs/cluster-02.png",
+      "design": "Rack grid",
+      "about": "Cluster handover",
+      "category": "Cards"
     },
     {
       "id": "cluster-03",
@@ -390,7 +407,10 @@
       "folder": "Cluster handover",
       "title": "Cluster 03",
       "sub": "spec table",
-      "thumb": "thumbs/cluster-03.png"
+      "thumb": "thumbs/cluster-03.png",
+      "design": "Spec table",
+      "about": "Cluster handover",
+      "category": "Cards"
     },
     {
       "id": "cluster-04",
@@ -459,7 +479,10 @@
       "folder": "Cluster handover",
       "title": "Cluster 04",
       "sub": "test results",
-      "thumb": "thumbs/cluster-04.png"
+      "thumb": "thumbs/cluster-04.png",
+      "design": "Test results",
+      "about": "Cluster handover",
+      "category": "Cards"
     },
     {
       "id": "cluster-05",
@@ -513,7 +536,10 @@
       "folder": "Cluster handover",
       "title": "Cluster 05",
       "sub": "handover",
-      "thumb": "thumbs/cluster-05.png"
+      "thumb": "thumbs/cluster-05.png",
+      "design": "Handover",
+      "about": "Cluster handover",
+      "category": "Cards"
     },
     {
       "id": "end-card",
@@ -535,7 +561,10 @@
       "folder": "Brand / Sign-off",
       "title": "End card",
       "sub": "logo sign-off",
-      "thumb": "thumbs/end-card.png"
+      "thumb": "thumbs/end-card.png",
+      "design": "End card",
+      "about": "Logo sign-off",
+      "category": "Brand"
     },
     {
       "id": "text-word",
@@ -722,9 +751,13 @@
           "label": "Outer border",
           "param": "Outer Border",
           "type": "checkbox",
-          "default": true
+          "default": true,
+          "more": true
         }
-      ]
+      ],
+      "design": "Mosaic",
+      "about": "Split screen · grid lines",
+      "style": "All at once"
     },
     {
       "id": "split-mosaic-build",
@@ -772,9 +805,13 @@
           "label": "Outer border",
           "param": "Outer Border",
           "type": "checkbox",
-          "default": true
+          "default": true,
+          "more": true
         }
-      ]
+      ],
+      "design": "Mosaic",
+      "about": "Split screen · grid lines",
+      "style": "One by one"
     },
     {
       "id": "split-no-border-fixed",
@@ -865,7 +902,10 @@
           "step": 0.1,
           "default": 4
         }
-      ]
+      ],
+      "design": "No border",
+      "about": "Split screen · no lines",
+      "style": "All at once"
     },
     {
       "id": "split-no-border-build",
@@ -909,7 +949,10 @@
           "step": 0.1,
           "default": 1.4
         }
-      ]
+      ],
+      "design": "No border",
+      "about": "Split screen · no lines",
+      "style": "One by one"
     },
     {
       "id": "split-grid-in",
@@ -1122,5 +1165,6 @@
   ],
   "_fields": "Field types: text (default), slider (min/max/default) and checkbox (default). param must match the Essential Graphics name exactly. choice (options/default) is a row of buttons for a menu control, and number (min/max/step/default) a number box. minCols hides a field unless Columns is at least that.",
   "_formats_note": "A template with a \"formats\" list only exists in those sizes; the panel marks the others as missing.",
-  "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in."
+  "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in.",
+  "_design_note": "'design' puts templates on one card, with 'style' as the choice inside it. 'about' is the line under the name, 'category' the filter (the folder if absent). 'more' on a field folds it under More options."
 }
