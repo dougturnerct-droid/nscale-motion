@@ -1323,6 +1323,13 @@
                   "hint": "off: plain blue, and a shorter hold"
                 },
                 {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
+                },
+                {
                   "name": "Pull lines back",
                   "layer": "Pull lines back",
                   "type": "checkbox",
@@ -1356,6 +1363,13 @@
                   "type": "checkbox",
                   "default": true,
                   "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
                 },
                 {
                   "name": "Pull lines back",
@@ -1393,6 +1407,13 @@
                   "hint": "off: plain blue, and a shorter hold"
                 },
                 {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
+                },
+                {
                   "name": "Pull lines back",
                   "layer": "Pull lines back",
                   "type": "checkbox",
@@ -1426,6 +1447,13 @@
                   "type": "checkbox",
                   "default": true,
                   "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
                 },
                 {
                   "name": "Pull lines back",
@@ -1463,6 +1491,13 @@
                   "hint": "off: plain blue, and a shorter hold"
                 },
                 {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
+                },
+                {
                   "name": "Pull lines back",
                   "layer": "Pull lines back",
                   "type": "checkbox",
@@ -1496,6 +1531,13 @@
                   "type": "checkbox",
                   "default": true,
                   "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
                 },
                 {
                   "name": "Pull lines back",
@@ -1533,6 +1575,13 @@
                   "hint": "off: plain blue, and a shorter hold"
                 },
                 {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
+                },
+                {
                   "name": "Pull lines back",
                   "layer": "Pull lines back",
                   "type": "checkbox",
@@ -1566,6 +1615,13 @@
                   "type": "checkbox",
                   "default": true,
                   "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
                 },
                 {
                   "name": "Pull lines back",
@@ -1603,6 +1659,13 @@
                   "hint": "off: plain blue, and a shorter hold"
                 },
                 {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
+                },
+                {
                   "name": "Pull lines back",
                   "layer": "Pull lines back",
                   "type": "checkbox",
@@ -1636,6 +1699,13 @@
                   "type": "checkbox",
                   "default": true,
                   "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Show lines",
+                  "layer": "Show lines",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no border, only the blue wipe"
                 },
                 {
                   "name": "Pull lines back",

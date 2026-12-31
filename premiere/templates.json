@@ -623,6 +623,12 @@
           "default": true
         },
         {
+          "label": "Show lines",
+          "param": "Show lines",
+          "type": "checkbox",
+          "default": true
+        },
+        {
           "label": "Pull lines back",
           "param": "Pull lines back",
           "type": "checkbox",
@@ -633,7 +639,7 @@
       "title": "Brand transition",
       "sub": "for longer edits",
       "thumb": "thumbs/brand-transition.png",
-      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Pull lines back** makes the lines leave the way they came.",
+      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Show lines** off leaves only the blue wipe. **Pull lines back** makes the lines leave the way they came.",
       "cutAt": 2.3333,
       "span": 4.667,
       "design": "Brand transition",
@@ -662,6 +668,12 @@
           "default": true
         },
         {
+          "label": "Show lines",
+          "param": "Show lines",
+          "type": "checkbox",
+          "default": true
+        },
+        {
           "label": "Pull lines back",
           "param": "Pull lines back",
           "type": "checkbox",
@@ -672,7 +684,7 @@
       "title": "Brand transition",
       "sub": "for short edits",
       "thumb": "thumbs/brand-transition.png",
-      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Pull lines back** makes the lines leave the way they came.",
+      "note": "**Put the playhead on your cut, then add it.** The middle of the transition lands on the cut. **Show logo** off is plain blue with a shorter hold. **Show lines** off leaves only the blue wipe. **Pull lines back** makes the lines leave the way they came.",
       "cutAt": 0.9,
       "span": 1.8,
       "design": "Brand transition",

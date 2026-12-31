@@ -5,7 +5,7 @@
 //
 // Everything but a few frames of full blue around the cut is protected, so stretching the clip in Premiere only lengthens the blue.
 (function () {
-    var FOLDER = "Nscale transition mogrts", CTL = "Theme \u00b7 controls", SHOW = ["Show logo", "Pull lines back"], ON = [1, 0], FPS = 60;
+    var FOLDER = "Nscale transition mogrts", CTL = "Theme \u00b7 controls", SHOW = ["Show logo", "Show lines", "Pull lines back"], ON = [1, 1, 0], FPS = 60;
     var SIZES = ["16x9", "16x9 4K", "1x1", "4x5", "9x16"], KINDS = [["long", 131, 149], ["short", 54, 57]];   // the frames that may stretch: logo in, blue full, with or without the logo
     var root = null, tries = [], all = [], i, j, todo = [], done = [], failed = [];
     try { tries.push(File($.fileName).parent.parent); } catch (e0) {}

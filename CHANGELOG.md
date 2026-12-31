@@ -19,7 +19,7 @@ Both panels
   end of the clip changes only the hold.
 - Brand transition: a new card under Transitions, Long (4.6 s) and Short (1.6 s), in 16:9, 16:9 4K, 1:1, 4:5 and 9:16. Put the
   playhead on your cut and add it: the middle of the transition lands on the cut. Show logo off is plain blue with a shorter hold.
-  Pull lines back makes the lines leave the way they came.
+  Show lines off leaves only the blue wipe. Pull lines back makes the lines leave the way they came.
 
 Premiere
 

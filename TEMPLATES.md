@@ -132,7 +132,8 @@ two v2 wipes and are built by `dev/build-brand-transition.jsx`. An interim versi
   (2.333 s in long, 0.9 s in short), whatever the switches say. `Cut (s)` holds it: don't change it on its own.
 - **`cutAt`** in both catalogues is that time in seconds. The panels use it to put the cut on the playhead. In Premiere, `span` is
   the empty track it needs, and changing Long to Short keeps the cut where it is.
-- **Switches** on `Theme · controls`: `Show logo` (off: plain blue, held for step s) and `Pull lines back` (off: the lines leave
+- **Switches** on `Theme · controls`: `Show logo` (off: plain blue, held for step s), `Show lines` (off: no border,
+  corners or edge line; the clip keeps its length, so it starts and ends with nothing showing) and `Pull lines back` (off: the lines leave
   the way they were going; on: they go back the way they came, last one first).
 - **No keyframes.** Every move is worked out from the token steps chosen on `Theme · controls`: Expressive in long,
   Productive in short. So there are no keyframe labels, and `add-exit-reverse.jsx` doesn't apply.

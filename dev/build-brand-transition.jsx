@@ -6,6 +6,7 @@
 //   - the two placeholder shots are gone, so it is transparent before and after and sits over a cut
 //   - the cut is always the exact middle of the comp ("Cut (s)"), whatever the switches say, with a marker on it
 //   - "Show logo": off = plain blue, held for step s instead of the logo hold
+//   - "Show lines": off = no border, corners or edge line, only the blue wipe
 //   - "Pull lines back": off = the lines leave the way they were going, on = they go back the way they came, last one first
 //   - the logo sits in the centre of every size
 (function () {
@@ -37,6 +38,7 @@
 
         n = c.layer(OLD); n.name = CTL;
         add(n, "ADBE Checkbox Control", "Show logo", 1);
+        add(n, "ADBE Checkbox Control", "Show lines", 1);
         add(n, "ADBE Checkbox Control", "Pull lines back", 0);
         add(n, "ADBE Slider Control", "Cut (s)", K[2] / FPS);
         add(n, "ADBE Slider Control", "_Hold (internal)", 0);
@@ -61,6 +63,10 @@
             e = swap(e, "(I==0||I==1)?[r,g]:[L-g,L-r];", "if(PB){g=Math.min(g,L-r);r=0;}(I==0||I==1)?[r,g]:[L-g,L-r];", true);
             q.expression = e;
         }
+
+        var LINES = ["WIPE_EDGE", "BORDER_CORNERS", "BORDER_LINES"];
+        for (i = 0; i < LINES.length; i++) c.layer(LINES[i]).property("ADBE Transform Group").property("ADBE Opacity").expression =
+            'var C=thisComp.layer("' + CTL + '");C.effect("Show lines")(1)==1?C.effect("Lines Opacity")(1):0;';
 
         // the logo: centred and scaled; its mask is worked out in the logo's own pixels
         L = c.layer("LOGO"); var t = L.property("ADBE Transform Group");
