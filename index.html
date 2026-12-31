@@ -359,7 +359,11 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
 .nsp-card:active{background:var(--pressed)!important}
 .nsp-pic{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:#040a20;overflow:hidden;color:#fff}
 .nsp-pic img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
-.nsp-pic.low img{object-fit:cover;object-position:50% 72%}
+.nsp-pic.low img{object-fit:cover;object-position:0 100%}
+.nsp-cardwrap{position:relative;min-width:0}
+.nsp-quick{position:absolute!important;top:6px;right:6px;width:30px;height:30px;display:grid!important;place-items:center;border-radius:var(--radius)!important;background:var(--accent)!important;color:var(--on-accent)!important;opacity:0;transition:opacity var(--time-colour),background-color var(--time-colour)}
+.nsp-cardwrap:hover .nsp-quick,.nsp-quick:focus-visible,.nsp-quick[aria-busy=true]{opacity:1}
+.nsp-quick:hover{background:var(--accent-hover)!important}.nsp-quick[aria-busy=true]{cursor:progress;background:var(--accent-pressed)!important}
 .nsp-pic span{font-size:19px;font-weight:700;padding:0 10px;text-align:center;line-height:1.15}
 .nsp-card>div:last-child{padding:var(--s4) 10px}
 .nsp-card b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1490,8 +1494,9 @@ const TP = (() => {
 
   /* drawing */
   const thumb = t => t.thumb || 'assets/thumbs/' + t.id + '.png';
-  const picture = (t, big) => `<div class="nsp-pic ${/lower-third/.test(t.id) && !big ? 'low' : ''}"><img src="${esc(thumb(t))}" alt=""></div>`;
-  const card = d => `<button type="button" class="nsp-card" data-open="${esc(d.key)}">${picture(d.styles[0].list[0])}<div><b>${esc(d.name)}</b><small>${esc(d.about)}</small></div></button>`;
+  const picture = (t, big) => `<div class="nsp-pic ${/lower-third/.test(t.id) ? 'low' : ''}"><img src="${esc(thumb(t))}" alt=""></div>`;
+  const quick = d => !d.styles[0].list[0].fields.some(isText);   // quick add only where nothing needs typing
+  const card = d => `<div class="nsp-cardwrap"><button type="button" class="nsp-card" data-open="${esc(d.key)}">${picture(d.styles[0].list[0])}<div><b>${esc(d.name)}</b><small>${esc(d.about)}</small></div></button>${quick(d) ? `<button type="button" class="nsp-quick" data-quick="${esc(d.key)}" title="Add to comp" aria-label="Add ${esc(d.name)} to comp">${svg('<path d="M10 4v12M4 10h12"/>')}</button>` : ''}</div>`;
   function results() {
     const q = V.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const hit = DESIGNS.filter(d => { const hay = [d.name, d.about, d.cat].concat(d.styles.map(s => s.name)).join(' ').toLowerCase(); return (V.filter === 'All' || d.cat === V.filter) && q.every(w => hay.indexOf(w) >= 0); });
@@ -1566,6 +1571,7 @@ const TP = (() => {
   const ask = (action, payload) => new Promise(done => { if (!bridge.inAE) done({ kind: '', body: '' }); else quiet(action, payload, (kind, body) => done({ kind, body })); });
   const TYPES = {}; const typeMap = t => { const o = {}; fields(t).forEach(f => { o[key(f)] = f.type || 'text'; }); return o; };
   let looking = false, again = false, last = '';
+  async function settled() { while (looking) await new Promise(r => setTimeout(r, 15)); }   // before writing: let a read that's already running finish
   async function look(force) {   // runs when the pointer or focus comes to the panel; After Effects doesn't announce selections
     if (!bridge.inAE || !DESIGNS.length || $('#tab-social').hidden) return; if (looking) { again = true; return; } looking = true;
     try {
@@ -1595,18 +1601,21 @@ const TP = (() => {
     }
     return j;
   }
-  async function go() {
+  async function quickAdd(b) {   // stays on Browse; uses the design's last settings and clips
+    if (V.busy) return; b.setAttribute('aria-busy', 'true'); V.design = b.dataset.quick; V.size = ''; V.msg = null; if (V.sel) V.dismissed = V.sel.key; await go(true);
+  }
+  async function go(quick) {
     let c = current(); if (!usable(c) || V.busy) return; V.busy = true; V.menu = V.sizes = false; bar(); let r; const was = c.s && c.s.key;
     try {
       if (!bridge.inAE) { toast(c.s ? 'Updates only what you changed.' : `Adds ${c.d.name} to the open comp.`); return; }
-      await look(); c = current();   // the selection or comp may have changed since the panel last looked
+      await settled(); await look(); await settled(); c = current();   // the selection or comp may have changed since the panel last looked
       if ((c.s ? c.s.key : undefined) !== (was || undefined)) { V.msg = { bad: true, title: was ? 'Not updated' : 'Not added', text: 'The selection changed, so nothing was done. Check the boxes and try again.' }; return; }
       if (c.s) {
         r = isSplit(c.t) ? await ask('splitUpdate', { root: EXT_ROOT, job: job(c) }) : await ask('tplPatch', { key: c.s.key, fields: changes(c), types: typeMap(c.t) });
         if (report(r, 'Couldn’t update')) { V.edits = {}; V.selClips = null; delete V.drafts[c.s.key]; }
       } else {
         const dark = c.t.dark && value(DARK, c); r = await ask('socialInsert', { root: EXT_ROOT, templateFile: SO.templateFile, jobs: [job(c)], light: !dark, dark: !!dark, clear: true, minDrop: SO.minDrop });
-        if (report(r, 'Couldn’t add it')) { V.recent = [c.d.key].concat(V.recent.filter(k => k !== c.d.key)).slice(0, 4); save('recent'); }
+        if (report(r, 'Couldn’t add it') && quick !== true) { V.recent = [c.d.key].concat(V.recent.filter(k => k !== c.d.key)).slice(0, 4); save('recent'); }
       }
     } finally { V.busy = false; draw(); look(true); }
   }
@@ -1628,7 +1637,8 @@ const TP = (() => {
   const root = $('#tab-social');
   root.addEventListener('click', e => {
     const b = e.target.closest('button,summary'); if (!b) { if (V.menu) { V.menu = false; bar(); } return; } const x = b.dataset;
-    if (x.open) { V.design = x.open; V.view = 'edit'; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
+    if (x.quick) quickAdd(b);
+    else if (x.open) { V.design = x.open; V.view = 'edit'; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
     else if (x.filter) { V.filter = x.filter; draw(true); }
     else if (x.style !== undefined) { V.style[current().d.key] = x.style; save('style'); draw(); }
     else if (x.stylefield) { put(current().t.styleField.field, x.stylefield === 'true'); draw(); }

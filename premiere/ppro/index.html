@@ -59,7 +59,11 @@
 .nsp-card:active{background:var(--pressed)!important}
 .nsp-pic{position:relative;display:grid;place-items:center;aspect-ratio:16/10;background:#040a20;overflow:hidden;color:#fff}
 .nsp-pic img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block}
-.nsp-pic.low img{object-fit:cover;object-position:50% 72%}
+.nsp-pic.low img{object-fit:cover;object-position:0 100%}
+.nsp-cardwrap{position:relative;min-width:0}
+.nsp-quick{position:absolute!important;top:6px;right:6px;width:30px;height:30px;display:grid!important;place-items:center;border-radius:var(--radius)!important;background:var(--accent)!important;color:var(--on-accent)!important;opacity:0;transition:opacity var(--time-colour),background-color var(--time-colour)}
+.nsp-cardwrap:hover .nsp-quick,.nsp-quick:focus-visible,.nsp-quick[aria-busy=true]{opacity:1}
+.nsp-quick:hover{background:var(--accent-hover)!important}.nsp-quick[aria-busy=true]{cursor:progress;background:var(--accent-pressed)!important}
 .nsp-pic span{font-size:19px;font-weight:700;padding:0 10px;text-align:center;line-height:1.15}
 .nsp-card>div:last-child{padding:var(--s4) 10px}
 .nsp-card b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -230,10 +234,11 @@ const restyled = c => !!(c.s && S.to && (c.s.ids.length > 1 || c.s.ids[0] !== S.
 const hasText = c => { const t = c.t.fields.filter(isText); return !t.length || t.some(f => String(value(f, c)).trim()); };
 
 /* ---------- drawing ---------- */
-const picture = (t, big) => `<div class="nsp-pic ${/lower-third/.test(t.thumb || '') && !big ? 'low' : ''}">${t.thumb ? `<img src="../${esc(t.thumb)}" alt="">` : `<span>${esc(t.design || t.title || t.name)}</span>`}</div>`;
+const picture = (t, big) => `<div class="nsp-pic ${/lower-third/.test(t.thumb || '') ? 'low' : ''}">${t.thumb ? `<img src="../${esc(t.thumb)}" alt="">` : `<span>${esc(t.design || t.title || t.name)}</span>`}</div>`;
 function card(d) {
   const f = docSize(), fits = d.styles.some(t => has(t, f)), t = d.styles[0], all = S.cat.formats.map(x => x.id).filter(x => d.styles.some(s => has(s, x)));
-  return `<button type="button" class="nsp-card ${fits ? '' : 'off'}" data-open="${esc(d.key)}">${picture(t)}<div><b>${esc(d.name)}</b><small>${fits ? esc(d.about) : all.length ? esc(all.map(label).join(', ')) + ' only' : 'Not installed yet'}</small></div></button>`;
+  const now = d.styles.find(x => x.id === S.style[d.key]) || t, quick = has(now, f) && !now.fields.some(isText) && (S.sequence || !CEP);   // quick add only where nothing needs typing
+  return `<div class="nsp-cardwrap"><button type="button" class="nsp-card ${fits ? '' : 'off'}" data-open="${esc(d.key)}">${picture(t)}<div><b>${esc(d.name)}</b><small>${fits ? esc(d.about) : all.length ? esc(all.map(label).join(', ')) + ' only' : 'Not installed yet'}</small></div></button>${quick ? `<button type="button" class="nsp-quick" data-quick="${esc(d.key)}" title="Add at playhead" aria-label="Add ${esc(d.name)} at playhead">${icon('<path d="M10 4v12M4 10h12"/>')}</button>` : ''}</div>`;
 }
 function results() {
   const q = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -333,6 +338,7 @@ async function load() {
   await look(true);
 }
 let looking = false, again = false, lastLook = '';
+async function settled() { while (looking) await new Promise(r => setTimeout(r, 15)); }   // before writing: let a read that's already running finish
 async function look(force) {   // the open sequence and the selection; redraws only when something changed
   if (!CEP || !S.cat) return; if (looking) { again = true; return; } looking = true;
   const r = await call('look'); looking = false;
@@ -352,17 +358,17 @@ function set(param, v) {
   const c = current(); if (c.s) S.edits[param] = v; else { (S.values[c.d.key] = S.values[c.d.key] || {})[param] = v; store.set('designs', S.values); }
   S.msg = null;
 }
-async function go() {
+async function go(quick) {
   const c = current(); if (!c.t || S.busy) return; S.busy = true; S.menu = S.sizes = false; bar(); let r;
   if (c.s) {
     r = await call('patch', { key: c.s.key, values: changes(c), to: restyled(c) ? S.to : '' });
     if (report(r, 'Couldn’t update')) { S.edits = {}; S.to = ''; delete S.drafts[c.s.key]; }
   } else {
-    await look();   // the sequence may have changed since the panel last looked
+    await settled(); await look(); await settled();   // the sequence may have changed since the panel last looked
     const now = current(); if (now.s || !now.t || !has(now.t, size())) { S.busy = false; draw(); return; }
     const vals = {}; now.t.fields.forEach(f => { vals[f.param] = value(f, now); });
     r = await call('add', { id: now.t.id, format: S.size, values: vals, track: Number(S.track) });
-    if (report(r, 'Couldn’t add it')) { S.recent = [now.d.key].concat(S.recent.filter(k => k !== now.d.key)).slice(0, 4); store.set('recent', S.recent); }
+    if (report(r, 'Couldn’t add it') && quick !== true) { S.recent = [now.d.key].concat(S.recent.filter(k => k !== now.d.key)).slice(0, 4); store.set('recent', S.recent); }
   }
   S.busy = false; draw(); look(true);
 }
@@ -375,6 +381,9 @@ async function toAE() {
   draw();
 }
 const leave = () => { S.view = 'browse'; S.size = ''; S.sizes = S.menu = false; S.msg = null; };
+async function quickAdd(b) {   // stays on Browse; uses the design's last style and settings
+  if (S.busy) return; b.setAttribute('aria-busy', 'true'); S.design = b.dataset.quick; S.size = ''; S.msg = null; if (S.sel) S.dismissed = S.sel.key; await go(true);
+}
 const ACTIONS = {
   go, ae: toAE,
   back() { if (live()) S.dismissed = S.sel.key; leave(); draw(true); },
@@ -392,7 +401,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button,summary');
   if (!b || !b.closest('.nsp')) { if (S.menu && !e.target.closest('.nsp-menu')) { S.menu = false; bar(); } return; }
   const x = b.dataset;
-  if (x.open) { S.design = x.open; S.view = 'edit'; S.size = ''; S.more = false; S.msg = null; if (S.sel) S.dismissed = S.sel.key; draw(true); const i = $('#body input[type=text],#body textarea'); if (i) i.focus({ preventScroll: true }); }
+  if (x.quick) quickAdd(b);
+  else if (x.open) { S.design = x.open; S.view = 'edit'; S.size = ''; S.more = false; S.msg = null; if (S.sel) S.dismissed = S.sel.key; draw(true); const i = $('#body input[type=text],#body textarea'); if (i) i.focus({ preventScroll: true }); }
   else if (x.filter) { S.filter = x.filter; draw(true); }
   else if (x.style) { const c = current(); if (c.s) S.to = c.s.ids.length === 1 && c.s.ids[0] === x.style ? '' : x.style; else { S.style[c.d.key] = x.style; store.set('style', S.style); } S.msg = null; draw(); }
   else if (x.set) { set(x.set, Number(x.v)); draw(); }

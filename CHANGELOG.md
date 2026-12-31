@@ -11,6 +11,8 @@ Both panels
   design. Style and size are choices inside it, and the size follows the open sequence or comp. The main button is always in view.
 - Select a placed template and its text loads. Update writes only what was changed, so several lower thirds can
   change accent and keep their names. If the selection has moved on, nothing is written.
+- Quick add: a + on a card adds it without opening it, for templates with nothing to type (split screens, End card).
+- Lower thirds have clearer pictures.
 - New look: neutral greys and violet, so the panel doesn't look like the work.
 
 Premiere
