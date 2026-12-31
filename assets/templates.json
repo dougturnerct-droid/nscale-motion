@@ -454,6 +454,177 @@
               "about": "Logo sign-off"
             }
           ]
+        },
+        {
+          "id": "logo-stinger",
+          "name": "Logo stinger",
+          "templates": [
+            {
+              "id": "logo-stinger-1920",
+              "name": "Logo stinger 16:9",
+              "comp": "logo stinger · 16x9",
+              "size": "16x9",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Animate out",
+                  "layer": "Animate out",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: the logo stays to the last frame"
+                },
+                {
+                  "name": "Blue background",
+                  "layer": "Blue background",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no background, to go over footage"
+                }
+              ],
+              "built": true,
+              "title": "Logo stinger",
+              "sub": "16:9",
+              "thumb": "assets/thumbs/logo-stinger.png",
+              "project": "assets/logo-stinger.aep",
+              "projectName": "logo stinger",
+              "design": "Logo stinger",
+              "about": "Opens or closes a video",
+              "category": "Brand"
+            },
+            {
+              "id": "logo-stinger-4K",
+              "name": "Logo stinger 16:9 4K",
+              "comp": "logo stinger · 16x9 4K",
+              "size": "16x9 4K",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Animate out",
+                  "layer": "Animate out",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: the logo stays to the last frame"
+                },
+                {
+                  "name": "Blue background",
+                  "layer": "Blue background",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no background, to go over footage"
+                }
+              ],
+              "built": true,
+              "title": "Logo stinger",
+              "sub": "16:9 4K",
+              "thumb": "assets/thumbs/logo-stinger.png",
+              "project": "assets/logo-stinger.aep",
+              "projectName": "logo stinger",
+              "design": "Logo stinger",
+              "about": "Opens or closes a video",
+              "category": "Brand"
+            },
+            {
+              "id": "logo-stinger-1080",
+              "name": "Logo stinger 1:1",
+              "comp": "logo stinger · 1x1",
+              "size": "1x1",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Animate out",
+                  "layer": "Animate out",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: the logo stays to the last frame"
+                },
+                {
+                  "name": "Blue background",
+                  "layer": "Blue background",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no background, to go over footage"
+                }
+              ],
+              "built": true,
+              "title": "Logo stinger",
+              "sub": "1:1",
+              "thumb": "assets/thumbs/logo-stinger.png",
+              "project": "assets/logo-stinger.aep",
+              "projectName": "logo stinger",
+              "design": "Logo stinger",
+              "about": "Opens or closes a video",
+              "category": "Brand"
+            },
+            {
+              "id": "logo-stinger-4x5",
+              "name": "Logo stinger 4:5",
+              "comp": "logo stinger · 4x5",
+              "size": "4x5",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Animate out",
+                  "layer": "Animate out",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: the logo stays to the last frame"
+                },
+                {
+                  "name": "Blue background",
+                  "layer": "Blue background",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no background, to go over footage"
+                }
+              ],
+              "built": true,
+              "title": "Logo stinger",
+              "sub": "4:5",
+              "thumb": "assets/thumbs/logo-stinger.png",
+              "project": "assets/logo-stinger.aep",
+              "projectName": "logo stinger",
+              "design": "Logo stinger",
+              "about": "Opens or closes a video",
+              "category": "Brand"
+            },
+            {
+              "id": "logo-stinger-9x16",
+              "name": "Logo stinger 9:16",
+              "comp": "logo stinger · 9x16",
+              "size": "9x16",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Animate out",
+                  "layer": "Animate out",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: the logo stays to the last frame"
+                },
+                {
+                  "name": "Blue background",
+                  "layer": "Blue background",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: no background, to go over footage"
+                }
+              ],
+              "built": true,
+              "title": "Logo stinger",
+              "sub": "9:16",
+              "thumb": "assets/thumbs/logo-stinger.png",
+              "project": "assets/logo-stinger.aep",
+              "projectName": "logo stinger",
+              "design": "Logo stinger",
+              "about": "Opens or closes a video",
+              "category": "Brand"
+            }
+          ]
         }
       ]
     },

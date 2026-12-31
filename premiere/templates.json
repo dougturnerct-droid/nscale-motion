@@ -567,6 +567,42 @@
       "category": "Brand"
     },
     {
+      "id": "logo-stinger",
+      "name": "Logo stinger",
+      "use": "The logo builds, holds and leaves. Stretch the clip for a longer hold.",
+      "file": "Nscale - Logo stinger - {format}.mogrt",
+      "match": "Logo stinger",
+      "formats": [
+        "16x9",
+        "16x9 4K",
+        "1x1",
+        "4x5",
+        "9x16"
+      ],
+      "fields": [
+        {
+          "label": "Animate out",
+          "param": "Animate out",
+          "type": "checkbox",
+          "default": true
+        },
+        {
+          "label": "Blue background",
+          "param": "Blue background",
+          "type": "checkbox",
+          "default": true
+        }
+      ],
+      "folder": "Brand / Logo stinger",
+      "title": "Logo stinger",
+      "sub": "opener or closer",
+      "thumb": "thumbs/logo-stinger.png",
+      "note": "Drag the end of the clip to change how long the logo holds. **Animate out** off keeps the logo to the last frame. **Blue background** off puts it over your footage.",
+      "design": "Logo stinger",
+      "about": "Opens or closes a video",
+      "category": "Brand"
+    },
+    {
       "id": "text-word",
       "name": "Text · Slide in by word",
       "use": "A headline with the Slide in by word move from the After Effects panel. In and out are protected, so trimming the clip only changes the hold.",

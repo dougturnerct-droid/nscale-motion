@@ -20,7 +20,7 @@
     for (var t = 0; t < tries.length && !cat; t++) cat = readJSON(tries[t]);
     if (!cat) { alert("Couldn't read templates.json (next to the template project, or in the panel's assets).", "Nscale cluster mogrts"); return; }
     var list = [];
-    (function walk(fs) { for (var i = 0; i < fs.length; i++) { var f = fs[i]; if (f.templates) for (var j = 0; j < f.templates.length; j++) if (!f.templates[j].kind) list.push(f.templates[j]); if (f.folders) walk(f.folders); } })(cat.folders || []);
+    (function walk(fs) { for (var i = 0; i < fs.length; i++) { var f = fs[i]; if (f.templates) for (var j = 0; j < f.templates.length; j++) if (!f.templates[j].kind && !f.templates[j].project) list.push(f.templates[j]); if (f.folders) walk(f.folders); } })(cat.folders || []);
     var out = Folder.selectDialog("Where should the cluster .mogrt files go? (the repo's premiere/Mogrts folder ships them with the panel)");
     if (!out) return;
     var EXIT_LABEL = 1;

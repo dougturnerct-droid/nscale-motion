@@ -14,6 +14,9 @@ Both panels
 - Quick add: a + on a card adds it without opening it, for templates with nothing to type (split screens, End card).
 - Lower thirds have clearer pictures.
 - New look: neutral greys and violet, so the panel doesn't look like the work.
+- Logo stinger: a new card under Brand, in 16:9, 16:9 4K, 1:1, 4:5 and 9:16. The logo builds, holds and leaves in 5.6 s.
+  Animate out off keeps the logo to the last frame. Blue background off puts it over footage. In Premiere, dragging the
+  end of the clip changes only the hold.
 
 Premiere
 

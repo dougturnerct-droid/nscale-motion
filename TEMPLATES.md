@@ -109,6 +109,20 @@ a rendered .mov, or a mogrt can't: an adjustment layer only sees layers in its o
 `Nscale - Lower third[ box] - <format>.mogrt` with Name / Role / Role 2 / Accent / Position (+ Box opacity on the box,
 set to 40, Blur off). The blurred box is After Effects only; editors who want that look send the clip to AE.
 
+## Logo stinger
+
+Five comps, `logo stinger · <size>`, in their own project `assets/logo-stinger.aep` (catalogue key `project`). They come from
+Ilkay's v5 and are built by `dev/build-logo-stinger.jsx`. An interim version: no new design round yet.
+
+- **Switches** on `Theme · controls`: `Animate out` (off: every animation is read no later than the hold, so the logo stays
+  to the last frame) and `Blue background` (off: transparent).
+- **`Logo · size`** is a null holding the logo's scale and centre. 16:9 keeps the designed size, the others use 60% of the width.
+- The exit is the enter played backwards. To change the timing, change the build script and run it on the working copy in
+  `~/Documents/nscale-motion-work/stinger`, not the exit keys by hand.
+- To update the panel: remove everything but the five comps from a version of the working copy and copy it to
+  `assets/logo-stinger.aep`. For Premiere, run `scripts/nscale_stinger_to_mogrt.jsx` on a copy, save, run it again.
+- Posts (Render as a post) only renders from `templates.aep`, so templates with a `project` aren't offered there.
+
 ## Split screens (`kind: split`)
 
 Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`). The catalogue entries point there with

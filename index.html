@@ -1409,14 +1409,15 @@ function catFlatten() {
     (f.folders || []).forEach(sub => walk(sub, path.concat(sub.name), ids.concat(sub.id)));
   })(CAT, [], []);
 }
-function catFolders() { const seen = {}, out = []; CAT_FLAT.forEach(t => { if (t.kind !== 'split' && !seen[t.folderId]) { seen[t.folderId] = 1; out.push({ id: t.folderId, name: t.folderPath }); } }); return out; }
+const canPost = t => t.kind !== 'split' && !t.project;   // Posts renders from templates.aep only
+function catFolders() { const seen = {}, out = []; CAT_FLAT.forEach(t => { if (canPost(t) && !seen[t.folderId]) { seen[t.folderId] = 1; out.push({ id: t.folderId, name: t.folderPath }); } }); return out; }
 const tpl = () => CAT_FLAT.find(t => t.id === SO.tplId) || CAT_FLAT[0] || null;
 const tplById = id => CAT_FLAT.find(t => t.id === id);
-const tplByNotion = name => CAT_FLAT.find(t => t.notion === name || t.name === name || t.id === name);
+const tplByNotion = name => CAT_FLAT.find(t => canPost(t) && (t.notion === name || t.name === name || t.id === name));
 const tplVals = t => (SO.values[t.id] = SO.values[t.id] || {});
 const fieldVal = (t, f) => { const v = tplVals(t)[f.name]; return v !== undefined ? v : (f.default !== undefined ? f.default : ''); };
 
-function catLoaded(j) { CAT = j; catFlatten(); const t = tplById(SO.tplId); if ((!t || t.kind === 'split') && CAT_FLAT[0]) { SO.tplId = CAT_FLAT[0].id; SO.folderId = CAT_FLAT[0].folderId; } renderSocial(); TP.ready(); }
+function catLoaded(j) { CAT = j; catFlatten(); const t = tplById(SO.tplId); if ((!t || !canPost(t)) && CAT_FLAT[0]) { SO.tplId = CAT_FLAT[0].id; SO.folderId = CAT_FLAT[0].folderId; } renderSocial(); TP.ready(); }
 function catLoadNode() {   // fallback: read the file through the panel's Node layer (file:// fetch can be refused)
   try { const fs = require('fs'), path = require('path'); return JSON.parse(fs.readFileSync(path.join(EXT_ROOT, 'assets', 'templates.json'), 'utf8')); } catch (e) { return null; }
 }
@@ -1607,7 +1608,7 @@ const TP = (() => {
     const pick = V.sizes && many ? `<div class="nsp-segment" style="margin-bottom:8px">${FORMATS.map(f => `<button type="button" class="nsp-choice" style="padding-inline:4px!important" data-size="${f.id}" aria-pressed="${f.id === z}" ${sized(c.d) && !c.st.list.some(t => t.size === f.id) ? 'disabled' : ''}>${f.label}</button>`).join('')}</div>` : '';
     return `<footer class="nsp-foot">${message() || stop}<div class="nsp-line"><span>${text ? '' : 'Type some text first · '}${where}</span>${many ? `<button type="button" class="nsp-btn quiet" data-a="sizes">${V.sizes ? 'Close' : 'Change'}</button>` : ''}</div>${pick}<div class="nsp-row"><button type="button" class="nsp-btn main" data-a="go" ${busy || (text && !lack ? '' : 'disabled')}>${comp ? 'Add to comp' : 'Open as a comp'}</button>${more}</div></footer>`;
   }
-  function menu() { const c = current(); return !V.menu || !c.d ? '' : `<div class="nsp-menu">${!isSplit(c.t) ? '<button type="button" class="nsp-item" data-a="post">Render as a post…</button>' : ''}<button type="button" class="nsp-item" data-a="reset">${c.s ? 'Undo my changes in these boxes' : 'Clear the boxes'}</button></div>`; }
+  function menu() { const c = current(); return !V.menu || !c.d ? '' : `<div class="nsp-menu">${canPost(c.t) ? '<button type="button" class="nsp-item" data-a="post">Render as a post…</button>' : ''}<button type="button" class="nsp-item" data-a="reset">${c.s ? 'Undo my changes in these boxes' : 'Clear the boxes'}</button></div>`; }
   function bar() { el('.nsp-footwrap').innerHTML = foot(); el('.nsp-menuwrap').innerHTML = menu(); }
   function draw(top) {
     if (!DESIGNS.length) return;
@@ -1644,7 +1645,7 @@ const TP = (() => {
   }
   function job(c) {
     const t = c.t, F = {}, types = typeMap(t); fields(t).forEach(f => { if (f !== DARK) F[key(f)] = value(f, c); }); delete types['Dark mode'];
-    const first = t.fields.length ? String(value(t.fields[0], c)) : t.name;
+    const tf = t.fields.find(isText), first = tf ? String(value(tf, c)) : t.name;   // names the comp: the first text, never a switch
     const j = { tplId: t.id, tplName: t.name, template: t.comp, kind: t.kind || 'generic', name: '', label: (first || t.name).replace(/\s*\n\s*/g, ' '), fields: F, types, alpha: !!t.alpha, place: t.place || 'precomp', project: t.project || '', projectName: t.projectName || '' };
     if (t.kind === 'event') { const g = k => String(F[k] || '').trim(); j.top = g('Top line'); j.hero = g('Heading'); j.date = g('Date chip'); j.loc = g('Location chip'); j.label = j.hero.replace(/\s*\n\s*/g, ' '); }
     if (isSplit(t)) {
