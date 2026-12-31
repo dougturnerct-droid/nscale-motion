@@ -629,7 +629,7 @@
           "default": false
         }
       ],
-      "folder": "Brand / Brand transition",
+      "folder": "Transitions",
       "title": "Brand transition",
       "sub": "for longer edits",
       "thumb": "thumbs/brand-transition.png",
@@ -639,7 +639,7 @@
       "design": "Brand transition",
       "style": "Long",
       "about": "Put the playhead on your cut",
-      "category": "Brand"
+      "category": "Transitions"
     },
     {
       "id": "brand-transition-short",
@@ -668,7 +668,7 @@
           "default": false
         }
       ],
-      "folder": "Brand / Brand transition",
+      "folder": "Transitions",
       "title": "Brand transition",
       "sub": "for short edits",
       "thumb": "thumbs/brand-transition.png",
@@ -678,7 +678,7 @@
       "design": "Brand transition",
       "style": "Short",
       "about": "Put the playhead on your cut",
-      "category": "Brand"
+      "category": "Transitions"
     },
     {
       "id": "text-word",

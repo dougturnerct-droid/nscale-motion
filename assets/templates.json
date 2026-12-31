@@ -625,362 +625,6 @@
               "category": "Brand"
             }
           ]
-        },
-        {
-          "id": "brand-transition",
-          "name": "Brand transition",
-          "templates": [
-            {
-              "id": "brand-transition-long-1920",
-              "name": "Brand transition long 16:9",
-              "comp": "brand transition · long · 16x9",
-              "size": "16x9",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "16:9 · long",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 2.3333,
-              "design": "Brand transition",
-              "style": "Long",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-long-4K",
-              "name": "Brand transition long 16:9 4K",
-              "comp": "brand transition · long · 16x9 4K",
-              "size": "16x9 4K",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "16:9 4K · long",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 2.3333,
-              "design": "Brand transition",
-              "style": "Long",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-long-1080",
-              "name": "Brand transition long 1:1",
-              "comp": "brand transition · long · 1x1",
-              "size": "1x1",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "1:1 · long",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 2.3333,
-              "design": "Brand transition",
-              "style": "Long",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-long-4x5",
-              "name": "Brand transition long 4:5",
-              "comp": "brand transition · long · 4x5",
-              "size": "4x5",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "4:5 · long",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 2.3333,
-              "design": "Brand transition",
-              "style": "Long",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-long-9x16",
-              "name": "Brand transition long 9:16",
-              "comp": "brand transition · long · 9x16",
-              "size": "9x16",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "9:16 · long",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 2.3333,
-              "design": "Brand transition",
-              "style": "Long",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-short-1920",
-              "name": "Brand transition short 16:9",
-              "comp": "brand transition · short · 16x9",
-              "size": "16x9",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "16:9 · short",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 0.9,
-              "design": "Brand transition",
-              "style": "Short",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-short-4K",
-              "name": "Brand transition short 16:9 4K",
-              "comp": "brand transition · short · 16x9 4K",
-              "size": "16x9 4K",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "16:9 4K · short",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 0.9,
-              "design": "Brand transition",
-              "style": "Short",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-short-1080",
-              "name": "Brand transition short 1:1",
-              "comp": "brand transition · short · 1x1",
-              "size": "1x1",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "1:1 · short",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 0.9,
-              "design": "Brand transition",
-              "style": "Short",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-short-4x5",
-              "name": "Brand transition short 4:5",
-              "comp": "brand transition · short · 4x5",
-              "size": "4x5",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "4:5 · short",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 0.9,
-              "design": "Brand transition",
-              "style": "Short",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            },
-            {
-              "id": "brand-transition-short-9x16",
-              "name": "Brand transition short 9:16",
-              "comp": "brand transition · short · 9x16",
-              "size": "9x16",
-              "dark": false,
-              "alpha": true,
-              "fields": [
-                {
-                  "name": "Show logo",
-                  "layer": "Show logo",
-                  "type": "checkbox",
-                  "default": true,
-                  "hint": "off: plain blue, and a shorter hold"
-                },
-                {
-                  "name": "Pull lines back",
-                  "layer": "Pull lines back",
-                  "type": "checkbox",
-                  "default": false,
-                  "hint": "on: the lines leave the way they came"
-                }
-              ],
-              "built": true,
-              "title": "Brand transition",
-              "sub": "9:16 · short",
-              "thumb": "assets/thumbs/brand-transition.png",
-              "project": "assets/brand-transition.aep",
-              "projectName": "brand transition",
-              "cutAt": 0.9,
-              "design": "Brand transition",
-              "style": "Short",
-              "about": "Put the playhead on your cut",
-              "category": "Brand"
-            }
-          ]
         }
       ]
     },
@@ -1656,6 +1300,362 @@
               "style": "Dark box",
               "about": "Name and role",
               "category": "Titles"
+            }
+          ]
+        },
+        {
+          "id": "transitions",
+          "name": "Transitions",
+          "templates": [
+            {
+              "id": "brand-transition-long-1920",
+              "name": "Brand transition long 16:9",
+              "comp": "brand transition · long · 16x9",
+              "size": "16x9",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "16:9 · long",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 2.3333,
+              "design": "Brand transition",
+              "style": "Long",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-long-4K",
+              "name": "Brand transition long 16:9 4K",
+              "comp": "brand transition · long · 16x9 4K",
+              "size": "16x9 4K",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "16:9 4K · long",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 2.3333,
+              "design": "Brand transition",
+              "style": "Long",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-long-1080",
+              "name": "Brand transition long 1:1",
+              "comp": "brand transition · long · 1x1",
+              "size": "1x1",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "1:1 · long",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 2.3333,
+              "design": "Brand transition",
+              "style": "Long",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-long-4x5",
+              "name": "Brand transition long 4:5",
+              "comp": "brand transition · long · 4x5",
+              "size": "4x5",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "4:5 · long",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 2.3333,
+              "design": "Brand transition",
+              "style": "Long",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-long-9x16",
+              "name": "Brand transition long 9:16",
+              "comp": "brand transition · long · 9x16",
+              "size": "9x16",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "9:16 · long",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 2.3333,
+              "design": "Brand transition",
+              "style": "Long",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-short-1920",
+              "name": "Brand transition short 16:9",
+              "comp": "brand transition · short · 16x9",
+              "size": "16x9",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "16:9 · short",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 0.9,
+              "design": "Brand transition",
+              "style": "Short",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-short-4K",
+              "name": "Brand transition short 16:9 4K",
+              "comp": "brand transition · short · 16x9 4K",
+              "size": "16x9 4K",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "16:9 4K · short",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 0.9,
+              "design": "Brand transition",
+              "style": "Short",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-short-1080",
+              "name": "Brand transition short 1:1",
+              "comp": "brand transition · short · 1x1",
+              "size": "1x1",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "1:1 · short",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 0.9,
+              "design": "Brand transition",
+              "style": "Short",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-short-4x5",
+              "name": "Brand transition short 4:5",
+              "comp": "brand transition · short · 4x5",
+              "size": "4x5",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "4:5 · short",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 0.9,
+              "design": "Brand transition",
+              "style": "Short",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
+            },
+            {
+              "id": "brand-transition-short-9x16",
+              "name": "Brand transition short 9:16",
+              "comp": "brand transition · short · 9x16",
+              "size": "9x16",
+              "dark": false,
+              "alpha": true,
+              "fields": [
+                {
+                  "name": "Show logo",
+                  "layer": "Show logo",
+                  "type": "checkbox",
+                  "default": true,
+                  "hint": "off: plain blue, and a shorter hold"
+                },
+                {
+                  "name": "Pull lines back",
+                  "layer": "Pull lines back",
+                  "type": "checkbox",
+                  "default": false,
+                  "hint": "on: the lines leave the way they came"
+                }
+              ],
+              "built": true,
+              "title": "Brand transition",
+              "sub": "9:16 · short",
+              "thumb": "assets/thumbs/brand-transition.png",
+              "project": "assets/brand-transition.aep",
+              "projectName": "brand transition",
+              "cutAt": 0.9,
+              "design": "Brand transition",
+              "style": "Short",
+              "about": "Put the playhead on your cut",
+              "category": "Transitions"
             }
           ]
         },
