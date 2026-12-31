@@ -1238,6 +1238,17 @@
                   "hint": "seconds"
                 },
                 {
+                  "name": "Moment",
+                  "layer": "Moment",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2
+                  ],
+                  "default": 2,
+                  "hint": "1 Expressive, 2 Productive"
+                },
+                {
                   "name": "Outer border",
                   "layer": "Outer Border",
                   "type": "checkbox",
@@ -1366,6 +1377,17 @@
                   "hint": "seconds"
                 },
                 {
+                  "name": "Moment",
+                  "layer": "Moment",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2
+                  ],
+                  "default": 2,
+                  "hint": "1 Expressive, 2 Productive"
+                },
+                {
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
@@ -1405,7 +1427,7 @@
                     2,
                     3
                   ],
-                  "default": 2
+                  "default": 3
                 },
                 {
                   "name": "Rows in column A",
@@ -1416,7 +1438,7 @@
                     2,
                     3
                   ],
-                  "default": 2
+                  "default": 3
                 },
                 {
                   "name": "Rows in column B",
@@ -1483,6 +1505,17 @@
                   "hint": "seconds"
                 },
                 {
+                  "name": "Moment",
+                  "layer": "Moment",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2
+                  ],
+                  "default": 2,
+                  "hint": "1 Expressive, 2 Productive"
+                },
+                {
                   "name": "Start clips on reveal",
                   "layer": "Start clips on reveal",
                   "type": "checkbox",
@@ -1520,7 +1553,7 @@
                     2,
                     3
                   ],
-                  "default": 2
+                  "default": 3
                 },
                 {
                   "name": "Rows in column A",
@@ -1531,7 +1564,7 @@
                     2,
                     3
                   ],
-                  "default": 1
+                  "default": 3
                 },
                 {
                   "name": "Rows in column B",
@@ -1542,7 +1575,7 @@
                     2,
                     3
                   ],
-                  "default": 2
+                  "default": 3
                 },
                 {
                   "name": "Rows in column C",
@@ -1553,7 +1586,7 @@
                     2,
                     3
                   ],
-                  "default": 1
+                  "default": 3
                 },
                 {
                   "name": "Start on · column",
@@ -1596,6 +1629,17 @@
                   "step": 0.1,
                   "default": 3,
                   "hint": "seconds"
+                },
+                {
+                  "name": "Moment",
+                  "layer": "Moment",
+                  "type": "choice",
+                  "options": [
+                    1,
+                    2
+                  ],
+                  "default": 2,
+                  "hint": "1 Expressive, 2 Productive"
                 },
                 {
                   "name": "Start clips on reveal",

@@ -677,7 +677,7 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 1.4167,
+        "base": 1.15,
         "add": [
           "Final Hold (s)"
         ]
@@ -768,7 +768,8 @@
         "16x9",
         "16x9 4K",
         "1x1",
-        "4x5"
+        "4x5",
+        "9x16"
       ],
       "folder": "Split screens",
       "title": "Mosaic",
@@ -777,18 +778,27 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 8.6167,
+        "base": 7.95,
         "add": [
           "Final Hold (s)"
-        ]
+        ],
+        "formats": {
+          "9x16": 3.6167
+        }
       },
-      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, choose Open in After Effects from the ··· menu.",
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing. Look through the steps above to see which slots to fill. For other timing or layouts, choose Open in After Effects from the ··· menu.",
       "link": {
         "comp": "split screen · mosaic",
         "template": "split-mosaic",
         "file": "mosaic",
         "set": {
           "Auto Sequence": true
+        },
+        "tall": {
+          "Columns": 1,
+          "Col A Rows": 2,
+          "Col B Rows": 1,
+          "Col C Rows": 1
         }
       },
       "fields": [
@@ -832,7 +842,7 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 1.4167,
+        "base": 1.15,
         "add": [
           "Final Hold (s)"
         ]
@@ -916,7 +926,8 @@
         "16x9",
         "16x9 4K",
         "1x1",
-        "4x5"
+        "4x5",
+        "9x16"
       ],
       "folder": "Split screens",
       "title": "No border",
@@ -925,18 +936,27 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 8.6167,
+        "base": 7.95,
         "add": [
           "Final Hold (s)"
-        ]
+        ],
+        "formats": {
+          "9x16": 3.6167
+        }
       },
-      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing: 1 column, 2 columns, 3 columns, then the final layout. Fill A1, B1, C1 and B2. For other timing or layouts, choose Open in After Effects from the ··· menu.",
+      "note": "Select the clip, then drop your footage on the **Media** slots in **Properties › Templates**. A is the left column, 1 the top row. Screens arrive one by one with set timing. Look through the steps above to see which slots to fill. For other timing or layouts, choose Open in After Effects from the ··· menu.",
       "link": {
         "comp": "split screen · no border",
         "template": "split-no-border",
         "file": "no border",
         "set": {
           "Auto Sequence": true
+        },
+        "tall": {
+          "Columns": 1,
+          "Col A Rows": 2,
+          "Col B Rows": 1,
+          "Col C Rows": 1
         }
       },
       "fields": [
@@ -973,7 +993,7 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 2.1167,
+        "base": 1.7167,
         "add": [
           "Hold 1 (s)",
           "Final Hold (s)"
@@ -996,7 +1016,7 @@
             2,
             3
           ],
-          "default": 2
+          "default": 3
         },
         {
           "label": "Rows in column A",
@@ -1007,7 +1027,7 @@
             2,
             3
           ],
-          "default": 2
+          "default": 3
         },
         {
           "label": "Rows in column B",
@@ -1094,7 +1114,7 @@
       "media": true,
       "span": 30,
       "length": {
-        "base": 4.0167,
+        "base": 3.6167,
         "add": [
           "Final Hold (s)"
         ]
@@ -1115,7 +1135,7 @@
             2,
             3
           ],
-          "default": 2
+          "default": 3
         },
         {
           "label": "Rows in column A",
@@ -1126,7 +1146,7 @@
             2,
             3
           ],
-          "default": 1
+          "default": 3
         },
         {
           "label": "Rows in column B",
@@ -1136,7 +1156,7 @@
             2,
             3
           ],
-          "default": 2,
+          "default": 3,
           "minCols": 2
         },
         {
@@ -1148,7 +1168,7 @@
             2,
             3
           ],
-          "default": 1,
+          "default": 3,
           "minCols": 3
         },
         {
@@ -1165,6 +1185,6 @@
   ],
   "_fields": "Field types: text (default), slider (min/max/default) and checkbox (default). param must match the Essential Graphics name exactly. choice (options/default) is a row of buttons for a menu control, and number (min/max/step/default) a number box. minCols hides a field unless Columns is at least that.",
   "_formats_note": "A template with a \"formats\" list only exists in those sizes; the panel marks the others as missing.",
-  "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in.",
+  "_split_note": "'media' marks templates whose clips are swapped by hand in Premiere (their size is never swapped, that would lose the clips). 'span' is the template's full length in seconds, 'length' how long to trim it to, 'link' the comp Edit in After Effects brings in. 'length.formats' is a size with its own length, 'link.tall' extra settings for 9:16.",
   "_design_note": "'design' puts templates on one card, with 'style' as the choice inside it. 'about' is the line under the name, 'category' the filter (the folder if absent). 'more' on a field folds it under More options."
 }

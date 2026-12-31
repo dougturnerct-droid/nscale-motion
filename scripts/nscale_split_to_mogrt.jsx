@@ -17,14 +17,16 @@
     if (!root) { say("Couldn't find the panel's folder."); return; }
     if (typeof splitResize !== "function") $.evalFile(new File(root.fsName + "/jsx/host.jsx"));
     var out = new Folder(root.fsName + "/premiere/Mogrts"); if (!out.exists) { say("This runs from the repo: there is no premiere/Mogrts folder here."); return; }
-    var ALL = [["16x9", 1920, 1080], ["16x9 4K", 3840, 2160], ["1x1", 1080, 1080], ["4x5", 1080, 1350], ["9x16", 1080, 1920]], WIDE = ALL.slice(0, 4);
+    var ALL = [["16x9", 1920, 1080], ["16x9 4K", 3840, 2160], ["1x1", 1080, 1080], ["4x5", 1080, 1350], ["9x16", 1080, 1920]];
     var GRID = ["Columns", "Col A Rows", "Col B Rows", "Col C Rows"];
+    // 9:16 has no room for three columns: its one by one versions go from one screen to top / bottom
+    var TALL = { set: { "Columns": 1, "Col A Rows": 2, "Col B Rows": 1, "Hold 2 (s)": 0, "Hold 3 (s)": 0 }, cells: ["A1", "A2"], poster: 4 };
     // set: values before export. show: controls in Premiere, in order. cells: the media slots.
     var LIST = [
         { name: "Split Mosaic fixed", comp: "mosaic", sizes: ALL, set: { "Auto Sequence": 0, "Col C Rows": 1, "Final Hold (s)": 4 }, show: GRID.concat(["Final Hold (s)", "Outer Border"]), cells: CELLS, poster: 2 },
         { name: "Split No border fixed", comp: "no border", sizes: ALL, set: { "Auto Sequence": 0, "Final Hold (s)": 4 }, show: GRID.concat(["Final Hold (s)"]), cells: CELLS, poster: 2 },
-        { name: "Split Mosaic build", comp: "mosaic", sizes: WIDE, set: { "Col C Rows": 1, "Final Hold (s)": 1.4 }, show: ["Final Hold (s)", "Outer Border"], cells: ["A1", "B1", "B2", "C1"], poster: 8.5 },
-        { name: "Split No border build", comp: "no border", sizes: WIDE, set: { "Final Hold (s)": 1.4 }, show: ["Final Hold (s)"], cells: ["A1", "B1", "B2", "C1"], poster: 8.5 },
+        { name: "Split Mosaic build", comp: "mosaic", sizes: ALL, tall: TALL, set: { "Col C Rows": 1, "Final Hold (s)": 1.4 }, show: ["Final Hold (s)", "Outer Border"], cells: ["A1", "B1", "B2", "C1"], poster: 8 },
+        { name: "Split No border build", comp: "no border", sizes: ALL, tall: TALL, set: { "Final Hold (s)": 1.4 }, show: ["Final Hold (s)"], cells: ["A1", "B1", "B2", "C1"], poster: 8 },
         { name: "Split Grid zoom in", comp: "grid zoom in", sizes: ALL, set: { "Final Hold (s)": 3 }, show: GRID.concat(["Zoom Column", "Zoom Row", "Hold 1 (s)", "Final Hold (s)"]), cells: CELLS, poster: 1.5 },
         { name: "Split Grid zoom out", comp: "grid zoom out", sizes: ALL, set: { "Final Hold (s)": 3 }, show: GRID.concat(["Final Hold (s)"]), cells: CELLS, poster: 5 }
     ];
@@ -52,7 +54,9 @@
         for (j = 1; j <= c.numLayers; j++) { L = c.layer(j); lk = L.locked; L.locked = false; L.outPoint = LEN; L.locked = lk; }
         var ui = c.layer(CTL), ct = c.layer("MOSAIC_CONTROLLER");
         if (T.comp.indexOf("grid") === 0) { menu(ui, "Zoom Column"); menu(ui, "Zoom Row"); }
+        var tall = S[0] === "9x16" ? T.tall : null, slots = tall ? tall.cells : T.cells;
         for (k in T.set) splitFx(ui, k).setValue(T.set[k]);
+        if (tall) for (k in tall.set) splitFx(ui, k).setValue(tall.set[k]);
         if (S[0] === "9x16" && T.name.indexOf("fixed") > 0) { splitFx(ui, "Columns").setValue(1); splitFx(ui, "Col A Rows").setValue(2); splitFx(ui, "Col B Rows").setValue(1); }
         for (j = 0; j < CELLS.length; j++) {
             L = c.layer("Media " + CELLS[j]); var start = splitFx(ct, "_T " + CELLS[j] + " (internal)").valueAtTime(0, false);
@@ -60,9 +64,9 @@
             L.property("ADBE Effect Parade").property("Clip in (s)").remove(); L.startTime = start; L.outPoint = LEN;
         }
         // each new control goes to the top of the list, so add them in reverse
-        for (j = T.cells.length - 1; j >= 0; j--) { L = c.layer("Media " + T.cells[j]); if (!L.canAddToMotionGraphicsTemplate(c)) throw new Error("can't expose " + L.name); L.addToMotionGraphicsTemplateAs(c, L.name); }
+        for (j = slots.length - 1; j >= 0; j--) { L = c.layer("Media " + slots[j]); if (!L.canAddToMotionGraphicsTemplate(c)) throw new Error("can't expose " + L.name); L.addToMotionGraphicsTemplateAs(c, L.name); }
         for (j = T.show.length - 1; j >= 0; j--) { var p = splitFx(ui, T.show[j]); if (!p.canAddToMotionGraphicsTemplate(c)) throw new Error("can't expose " + T.show[j]); p.addToMotionGraphicsTemplateAs(c, T.show[j]); }
-        c.time = T.poster; c.motionGraphicsTemplateName = name; built++;
+        c.time = tall ? tall.poster : T.poster; c.motionGraphicsTemplateName = name; built++;
         return c;
     }
     var only = null, want = [], todo = []; try { only = $.global.NSM_SPLIT_ONLY; } catch (e2) {}   // a list of names, for a trial run

@@ -126,7 +126,8 @@ function nspNoRoom(span) { return "WARN:This needs a video track that's empty fo
 // "length" in the catalogue: seconds with no hold, plus the fields that add to it. Never runs over the next clip.
 function nspFit(seq, item, tpl) {
     if (!tpl.length) return "";
-    var len = tpl.length.base, i, j, tr = nspTrackOf(seq, item), stop = -1;
+    var by = tpl.length.formats, fm = by ? nspWhat(nspConfig(), item).format : "";   // some sizes have fewer steps
+    var len = by && by[fm] ? by[fm] : tpl.length.base, i, j, tr = nspTrackOf(seq, item), stop = -1;
     for (i = 0; i < tpl.length.add.length; i++) for (j = 0; j < tpl.fields.length; j++) if (tpl.fields[j].param === tpl.length.add[i]) { var v = nspGetValue(item, tpl.fields[j]); if (v > 0) len += v; }
     var end = item.start.seconds + Math.min(len, tpl.span || len), note = len > (tpl.span || len) ? "the longest it can be is " + tpl.span + " s" : "";
     if (tr >= 0) for (i = 0; i < seq.videoTracks[tr].clips.numItems; i++) { var o = seq.videoTracks[tr].clips[i]; if (o.nodeId !== item.nodeId && o.start.seconds > item.start.seconds && (stop < 0 || o.start.seconds < stop)) stop = o.start.seconds; }
@@ -305,6 +306,7 @@ function nspEdit(p) {
     try { item.name = name + " " + two(n); } catch (e1) {}
     seq.videoTracks[track].overwriteClip(item, pos.seconds);
     var f = {}, k; for (k in p.values) if (p.values.hasOwnProperty(k)) f[k] = p.values[k]; for (k in tpl.link.set) if (tpl.link.set.hasOwnProperty(k)) f[k] = tpl.link.set[k];
+    if (tpl.link.tall && nspSeqInfo(cfg).format === "9x16") for (k in tpl.link.tall) if (tpl.link.tall.hasOwnProperty(k)) f[k] = tpl.link.tall[k];
     var h = nspHandoffFile(); h.encoding = "UTF-8"; if (h.open("w")) { h.write(nspJSON({ template: tpl.link.template, byLayer: f, size: parseInt(seq.frameSizeHorizontal, 10) + "x" + parseInt(seq.frameSizeVertical, 10), from: "premiere", at: new Date().getTime() })); h.close(); }
     return "OK:Linked on V" + (track + 1) + ". Select it and press Cmd+E to open it in After Effects, then press Update selected in the Nscale panel there.";
 }

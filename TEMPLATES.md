@@ -115,7 +115,11 @@ Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`).
 `"project"`, and `"projectName"` names the folder the comps land in. Their placeholder clips are `assets/split-media/`.
 
 - **Settings** are effects on `Theme · controls`: Columns, Col A/B/C Rows, Auto Sequence (add screens one by one),
-  Hold 1 to 3 (time on 1, 2 and 3 columns; 0 skips the step), Final Hold, Start clips on reveal.
+  Hold 1 to 3 (time on 1, 2 and 3 columns; 0 skips the step), Final Hold, Start clips on reveal, Moment.
+- **Timing** follows the library's "splits" rule: the move curve at step xl. Moment picks Productive (34 frames, the default)
+  or Expressive (89 frames). Transition (s) reads it: don't type into it. The exit is the enter reversed. Split screens placed
+  before 31 Dec 2026 have no Moment and keep their old 0.7 s; the After Effects panel reads each one's own speed.
+- **Ready-made layouts** by shape are `SPLIT_LAYOUTS`, the same list in both panels' `index.html`: change them together.
 - **Clips** are the layers `Media A1` to `Media C3` (column A to C, row 1 to 3). Each one scales to fill its cell; moving the
   layer reframes it and can't leave a gap. `Clip in (s)` on the layer is where in the footage it starts. A clip that's too
   short holds its last frame.
@@ -133,10 +137,11 @@ Four styles, one comp each, in `assets/split-screens.aep` (not `templates.aep`).
 ### In Premiere
 
 - Placeholders must be images or video (solids can't be swapped), and a swapped clip starts where its layer starts in the
-  template. Premiere ignores time remapping, so the "one by one" templates have fixed step timing and layout.
-- `scripts/nscale_split_to_mogrt.jsx` builds and exports the 28 mogrts from a copy of `assets/split-screens.aep`. Run it, save,
+  template. Premiere ignores time remapping, so the "one by one" templates have fixed step timing and layout, always
+  Productive. In 9:16 they go from one screen to two stacked.
+- `scripts/nscale_split_to_mogrt.jsx` builds and exports the 30 mogrts from a copy of `assets/split-screens.aep`. Run it, save,
   then run it again until it says all done. It writes into `premiere/Mogrts`.
 - `premiere/templates.json`: `media`, `span`, `length` and `link` are explained in its `_split_note`. If the fixed step
-  timing in the exporter changes, change `length.base` too.
+  timing in the exporter changes, change `length.base` (and `length.formats` for 9:16) too.
 - `premiere/split-screens/` is a copy of `assets/split-screens.aep` and its clips, for Edit in After Effects. **Update both
   together.**

@@ -1427,8 +1427,17 @@ fetch('assets/templates.json').then(r => { if (!r.ok) throw new Error('HTTP ' + 
 
 /* ---------- split screens: the form, the cell map and the clips ---------- */
 const SPLIT_CELLS = ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3'];
-// What the settings add up to: the layouts it passes through, the cells that will show, which fields matter, the length
-function splitPlan(t, get) {
+// Ready-made split screen layouts by shape: name, columns, then rows in columns A, B and C. The first is a 9:16 comp's starting layout.
+const SPLIT_GRID = ['Columns', 'Col A Rows', 'Col B Rows', 'Col C Rows'];
+const SPLIT_LAYOUTS = {
+  wide: [['Two', 2, 1, 1, 1], ['Three', 3, 1, 1, 1], ['Tall + 2', 2, 1, 2, 1], ['Mosaic', 3, 1, 2, 3], ['2 × 2', 2, 2, 2, 1], ['3 × 3', 3, 3, 3, 3]],
+  square: [['Two', 2, 1, 1, 1], ['Stacked', 1, 2, 1, 1], ['Tall + 2', 2, 1, 2, 1], ['2 × 2', 2, 2, 2, 1], ['3 × 3', 3, 3, 3, 3]],
+  tall: [['Stacked', 1, 2, 1, 1], ['Side by side', 2, 1, 1, 1], ['Three', 1, 3, 1, 1], ['2 × 2', 2, 2, 2, 1], ['2 × 3', 2, 3, 3, 1], ['3 × 3', 3, 3, 3, 3]]
+};
+const splitShape = f => { const r = f.w / f.h; return r > 1.2 ? 'wide' : r < .7 ? 'tall' : 'square'; };
+// What the settings add up to: the layouts it passes through, the cells that will show, which fields matter, the length.
+// One move is step xl: 89 frames Expressive, 34 Productive. tr is a placed split screen's own move, if it's from before Moment.
+function splitPlan(t, get, tr) {
   const F = {}; t.fields.forEach(f => { F[f.layer || f.name] = get(f); });
   const num = k => Number(F[k]) || 0, clamp3 = n => Math.max(1, Math.min(3, Math.round(n) || 1));
   const cols = clamp3(num('Columns')), rows = [clamp3(num('Col A Rows')), cols > 1 ? clamp3(num('Col B Rows')) : 1, cols > 2 ? clamp3(num('Col C Rows')) : 1];
@@ -1441,7 +1450,7 @@ function splitPlan(t, get) {
   const send = Object.assign({}, F, { 'Col B Rows': rows[1], 'Col C Rows': rows[2] });
   if (build) [1, 2, 3].forEach(n => { if (!steps.some(s => s.hold === `Hold ${n} (s)`)) send[`Hold ${n} (s)`] = 0; });
   if (zoom) { send['Zoom Column'] = Math.min(cols, clamp3(num('Zoom Column'))); send['Zoom Row'] = Math.min(rows[send['Zoom Column'] - 1], clamp3(num('Zoom Row'))); }
-  const T = 0.7, moves = zoom ? [num('Hold 1 (s)')] : shown.slice(0, -1).map(s => num(s.hold));
+  const T = tr || (Number(F.Moment) === 1 ? 89 : 34) / 60, moves = zoom ? [num('Hold 1 (s)')] : shown.slice(0, -1).map(s => num(s.hold));
   const length = 2 * T + moves.reduce((a, h) => a + h + T, 0) + num('Final Hold (s)');
   const hide = { 'Col B Rows': cols < 2, 'Col C Rows': cols < 3, 'Zoom Row': zoom && rows[send['Zoom Column'] - 1] < 2, 'Zoom Column': zoom && cols < 2 };
   [1, 2, 3].forEach(n => { hide[`Hold ${n} (s)`] = !(zoom ? n === 1 : steps.some(s => s.hold === `Hold ${n} (s)`)); });
@@ -1449,7 +1458,7 @@ function splitPlan(t, get) {
   const hint = { 'Hold 2 (s)': 'seconds · 0 skips this step', 'Hold 3 (s)': 'seconds · 0 skips this step', 'Hold 1 (s)': zoom ? 'seconds' : 'seconds · 0 skips this step' };
   const max = { 'Zoom Column': cols, 'Zoom Row': rows[(send['Zoom Column'] || 1) - 1] };
   const stages = shown.map((s, i) => ({ cols: s.cols, rows: s.rows, last: i === shown.length - 1, hold: s === last ? num('Final Hold (s)') : num(s.hold) }));   // what is on screen, in order
-  return { cols, rows, cells, stages, send, length, hide, label, hint, max };
+  return { cols, rows, cells, stages, send, length, T, hide, label, hint, max };
 }
 /* ---------- Templates page: browse, edit, and change what's selected. The same layout as the Premiere panel ---------- */
 const TP = (() => {
@@ -1490,11 +1499,20 @@ const TP = (() => {
   }
   const fields = t => t.fields.concat(t.dark && t.kind !== 'split' ? [DARK] : []);
   function value(f, c) {
-    const k = key(f), d = f.default !== undefined ? f.default : '';
+    const k = key(f), tall = c.t && isSplit(c.t) && !c.s && !(c.t.split || {}).zoom && splitShape(frameOf(c)) === 'tall', i = tall ? SPLIT_GRID.indexOf(k) : -1;   // 9:16 starts stacked, and skips the step with three thin columns
+    const d = i >= 0 ? SPLIT_LAYOUTS.tall[0][i + 1] : tall && k === 'Hold 3 (s)' ? 0 : f.default !== undefined ? f.default : '';
     if (c.s) return V.edits[k] !== undefined ? V.edits[k] : c.s.values[k] !== undefined ? c.s.values[k] : d;
     const v = (V.values[c.d.key] || {})[k]; return v !== undefined ? v : d;
   }
-  const plan = c => splitPlan(c.t, f => value(f, c));
+  const frameOf = c => V.size && !c.s ? fmt(V.size) : c.s && c.s.w ? c.s : V.comp || { w: 16, h: 9 };   // the size a split screen has or will get
+  function plan(c) {   // one placed before the Moment menu keeps its own speed, and has nothing to set
+    const old = c.s && c.s.split && c.s.tr && c.s.values.Moment === undefined, P = splitPlan(c.t, f => value(f, c), old ? c.s.tr : 0);
+    if (old) { P.hide.Moment = true; delete P.send.Moment; } return P;
+  }
+  function layouts(c, P) {
+    const now = [P.cols].concat(P.rows).join(), all = SPLIT_LAYOUTS[splitShape(frameOf(c))].filter(l => !(c.t.split || {}).zoom || l[1] > 1);
+    return `<div class="nsp-field"><div class="nsp-lab"><span>Layouts</span></div><div class="nsp-steps" role="group" aria-label="Layouts">${all.map(l => `<button type="button" class="nsp-step" data-layout="${l.slice(1).join()}" aria-pressed="${[l[1], l[2], l[1] > 1 ? l[3] : 1, l[1] > 2 ? l[4] : 1].join() === now}" title="${l[0]}">${mini({ cols: l[1], rows: l.slice(2) })}<span>${l[0]}</span></button>`).join('')}</div></div>`;
+  }
   const clips = c => c.s ? V.selClips || c.s.clips || {} : (V.clips[c.d.key] = V.clips[c.d.key] || {});
   function changes(c) {
     const out = {}; fields(c.t).forEach(f => { const k = key(f), v = V.edits[k]; if (v === undefined || (v === '' && isText(f) && !f.optional)) return; if (c.s.mixed.indexOf(k) < 0 && String(v) === String(c.s.values[k])) return; out[k] = v; });
@@ -1538,8 +1556,8 @@ const TP = (() => {
     return `<div class="${cls}">${head(1)}${f.multiline ? `<textarea ${at}>${val}</textarea>` : `<input type="text" ${at} value="${val}" autocomplete="off">`}</div>`;
   }
   const mini = s => `<span class="nsp-mini" aria-hidden="true">${Array.from({ length: s.cols }, (_, k) => `<i>${'<b></b>'.repeat(s.rows[k])}</i>`).join('')}</span>`;
-  function stageAt(P, t) {   // in 0.7 s, then each hold with a 0.7 s move after it; the change of step counts from the middle of the move
-    if (P.stages.length < 2) return -1; let end = .7; for (let i = 0; i < P.stages.length - 1; i++) { end += P.stages[i].hold + .7; if (t < end - .35) return i; } return -1;
+  function stageAt(P, t) {   // in, then each hold with a move after it; the change of step counts from the middle of the move
+    if (P.stages.length < 2) return -1; let end = P.T; for (let i = 0; i < P.stages.length - 1; i++) { end += P.stages[i].hold + P.T; if (t < end - P.T / 2) return i; } return -1;
   }
   // How far a clip can move inside its cell, as a share of half the footage: the most any step allows. The rig stops it at the edge.
   function room(c, P, x, m) {
@@ -1574,7 +1592,7 @@ const TP = (() => {
     const styles = sf ? `<div class="nsp-segment">${[[false, sf.off], [true, sf.on]].map(([v, n]) => `<button type="button" class="nsp-choice" data-stylefield="${v}" aria-pressed="${on === v}">${esc(n)}</button>`).join('')}</div>`
       : c.d.styles.length > 1 ? `<div class="nsp-segment">${c.d.styles.map(x => { const p = s ? s.ids.length === 1 && x.list.indexOf(c.t) >= 0 : x === c.st; return `<button type="button" class="nsp-choice" data-style="${esc(x.name)}" aria-pressed="${p}" ${s && !p ? 'disabled title="A placed one keeps its style. Add a new one instead."' : ''}>${esc(x.name)}</button>`; }).join('')}</div>` : '';
     return `<div class="nsp-back">${back}<b>${s ? (s.count > 1 ? s.count + ' × ' : 'Selected: ') : ''}${esc(c.d.name)}</b>${s ? add : ''}</div>${P ? '' : `<div class="nsp-big">${picture(c.t, 1)}</div>`}
-      ${styles ? `<div class="nsp-field ${s && sfd && changes(c)[sf.field] !== undefined ? 'changed' : ''}"><div class="nsp-lab"><span>Style</span></div>${styles}</div>` : ''}${P ? cells(c, P) : ''}${main.map(f => field(f, c, P)).join('')}
+      ${styles ? `<div class="nsp-field ${s && sfd && changes(c)[sf.field] !== undefined ? 'changed' : ''}"><div class="nsp-lab"><span>Style</span></div>${styles}</div>` : ''}${P ? layouts(c, P) + cells(c, P) : ''}${main.map(f => field(f, c, P)).join('')}
       ${!list.length ? '<div class="nsp-message">Nothing to fill in: this one goes in as it is.</div>' : ''}${more.length ? `<details ${V.more ? 'open' : ''}><summary data-a="more">More options</summary>${more.map(f => field(f, c, P)).join('')}</details>` : ''}`;
   }
   const message = () => { const m = V.msg; return !m ? '' : `<div class="nsp-message ${m.bad ? 'blocking' : ''}" role="${m.bad ? 'alert' : 'note'}">${m.title ? `<b>${esc(m.title)}</b>` : ''}${esc(m.text)}<div class="nsp-row"><button type="button" class="nsp-btn quiet" data-a="dismiss">Dismiss</button></div></div>`; };
@@ -1611,7 +1629,7 @@ const TP = (() => {
       const r = await ask('tplLook', { types: TYPES }); if (r.kind !== 'TPL') { V.msg = { bad: true, title: 'The panel can’t read After Effects', text: (r.body || 'No answer.') + ' Restart After Effects if this stays.' }; draw(); return; }
       const st = JSON.parse(r.body), was = V.sel ? V.sel.key : ''; let s = st.selection, raw = r.body;
       if (s && s.split && s.count === 1) {   // a split screen: all of its settings and clips
-        const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.comp = o.comp; s.w = o.w; s.h = o.h; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
+        const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.comp = o.comp; s.w = o.w; s.h = o.h; s.tr = o.fields['Transition (s)']; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
       }
       V.comp = st.comp; if (!force && raw === last) return; last = raw;
       const now = s ? s.key : ''; V.sel = s;
@@ -1681,13 +1699,14 @@ const TP = (() => {
   root.addEventListener('click', e => {
     const b = e.target.closest('button,summary'); if (!b) { if (V.menu) { V.menu = false; bar(); } return; } const x = b.dataset;
     if (x.stage) { V.stage = Number(x.stage); V.cell = ''; draw(); }
+    else if (x.layout) { x.layout.split(',').forEach((v, i) => put(SPLIT_GRID[i], Number(v))); V.stage = -1; V.cell = ''; draw(); }
     else if (x.quick) quickAdd(b);
     else if (x.open) { V.design = x.open; V.view = 'edit'; V.stage = -1; V.size = ''; V.more = false; V.msg = null; V.cell = ''; if (V.sel) V.dismissed = V.sel.key; draw(true); const i = el('.nsp-body input[type=text],#tab-social .nsp-body textarea'); if (i) i.focus({ preventScroll: true }); }
     else if (x.filter) { V.filter = x.filter; draw(true); }
     else if (x.style !== undefined) { V.style[current().d.key] = x.style; save('style'); draw(); }
     else if (x.stylefield) { put(current().t.styleField.field, x.stylefield === 'true'); draw(); }
     else if (x.set) { put(x.set, Number(x.v)); draw(); }
-    else if (x.size) { V.size = x.size === docSize() && exact() ? '' : x.size; V.sizes = false; V.msg = null; bar(); }
+    else if (x.size) { V.size = x.size === docSize() && exact() ? '' : x.size; V.sizes = false; V.msg = null; if (isSplit(current().t || {})) draw(); else bar(); }
     else if (x.cell) { V.cell = V.cell === x.cell ? '' : x.cell; V.msg = null; draw(); const M = clips(current()); if (V.cell && !(M[x.cell] && M[x.cell].name)) ACTIONS.pick(); }
     else if (ACTIONS[x.a]) ACTIONS[x.a]();
   });
