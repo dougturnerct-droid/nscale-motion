@@ -33,6 +33,11 @@
         <Resources>
           <MainPath>./ppro/index.html</MainPath>
           <ScriptPath>./ppro/jsx/host.jsx</ScriptPath>
+          <!-- The Deliver tab copies files, so it needs Node -->
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+          </CEFCommandLine>
         </Resources>
         <Lifecycle>
           <AutoVisible>true</AutoVisible>

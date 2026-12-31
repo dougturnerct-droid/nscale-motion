@@ -30,7 +30,8 @@
 /* Top bar */
 .nsp-top{display:flex;align-items:center;gap:var(--s2);height:44px;padding:0 var(--s4) 0 var(--s5);background:var(--side);border-bottom:1px solid var(--line);flex:none}
 .nsp-top b{font-weight:600;white-space:nowrap}
-.nsp-size{margin-left:auto;color:var(--sub);font-size:12px;white-space:nowrap}
+.nsp-pages{display:flex;gap:var(--s1);margin-left:-6px}
+.nsp-size{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:12px;white-space:nowrap}
 .nsp-icon{width:30px;height:30px;display:grid!important;place-items:center;border-radius:var(--radius-small);color:var(--sub)!important;flex:none;transition:background-color var(--time-colour),color var(--time-colour)}
 .nsp-icon:hover{background:var(--hover)!important;color:var(--text)!important}
 .nsp-icon[aria-selected=true],.nsp-icon[aria-pressed=true]{background:var(--accent-soft)!important;color:var(--accent-text)!important}
@@ -312,6 +313,7 @@ function edit() {
 }
 function message() { const m = S.msg; return !m ? '' : `<div class="nsp-message ${m.bad ? 'blocking' : ''}" role="${m.bad ? 'alert' : 'note'}">${m.title ? `<b>${esc(m.title)}</b>` : ''}${esc(m.text)}<div class="nsp-row"><button type="button" class="nsp-btn quiet" data-a="dismiss">Dismiss</button></div></div>`; }
 function foot() {
+  if (S.view === 'deliver') return Deliver.foot();
   const c = current(), s = c.s; if (S.view === 'settings' || (!s && S.view !== 'edit')) return '';
   if (!c.d) return `<footer class="nsp-foot">${message()}<div class="nsp-row"><button type="button" class="nsp-btn secondary" data-a="menu" aria-label="More" style="margin-left:auto">···</button></div></footer>`;
   const busy = S.busy ? 'aria-busy="true" disabled' : '', more = `<button type="button" class="nsp-btn secondary" data-a="menu" aria-label="More" aria-expanded="${S.menu}">···</button>`;
@@ -342,8 +344,8 @@ function settings() {
 function draw(top) {
   if (!S.cat) return;
   const body = $('#body'), y = body.scrollTop, a = document.activeElement, id = a && a.id, caret = id && /^(text|search)$/.test(a.type || '') || id && a.tagName === 'TEXTAREA' ? [a.selectionStart, a.selectionEnd] : null;
-  $('#top').innerHTML = `<b>Nscale Motion</b><span class="nsp-size" title="${S.sequence ? esc(S.sequence.name) : ''}">${S.sequence ? 'Sequence ' + (exact() ? esc(label(S.sequence.format)) : S.sequence.w + ' × ' + S.sequence.h) : 'No sequence open'}</span><button type="button" class="nsp-icon" data-a="settings" aria-pressed="${S.view === 'settings'}" title="Settings" aria-label="Settings">${GEAR}</button>`;
-  body.innerHTML = S.view === 'settings' ? settings() : live() || S.view === 'edit' ? edit() : browse();
+  $('#top').innerHTML = `<nav class="nsp-pages" aria-label="Pages">${[['templates', 'Templates'], ['deliver', 'Deliver']].map(([a, n]) => `<button type="button" class="nsp-choice" data-a="${a}" aria-pressed="${S.view !== 'settings' && (S.view === 'deliver') === (a === 'deliver')}">${n}</button>`).join('')}</nav><span class="nsp-size" title="${S.sequence ? esc(S.sequence.name) : ''}">${S.sequence ? (exact() ? esc(label(S.sequence.format)) : S.sequence.w + ' × ' + S.sequence.h) : 'No sequence open'}</span><button type="button" class="nsp-icon" data-a="settings" aria-pressed="${S.view === 'settings'}" title="Settings" aria-label="Settings">${GEAR}</button>`;
+  body.innerHTML = S.view === 'settings' ? settings() : S.view === 'deliver' ? Deliver.body() : live() || S.view === 'edit' ? edit() : browse();
   bar(); body.scrollTop = top ? 0 : y;
   if (id && !top) { const el = document.getElementById(id); if (el) { el.focus({ preventScroll: true }); if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch (e) {} } }
 }
@@ -373,7 +375,7 @@ async function look(force) {   // the open sequence and the selection; redraws o
       if (was && (Object.keys(S.edits).length || S.to)) S.drafts[was] = { edits: S.edits, to: S.to }; else delete S.drafts[was];
       const d = S.drafts[now] || {}; S.edits = d.edits || {}; S.to = d.to || ''; S.dismissed = ''; S.menu = false; S.msg = null;
     }
-    S.sel = st.selection; draw(was !== now);
+    S.sel = st.selection; draw(was !== now && S.view !== 'deliver'); if (S.view === 'deliver') Deliver.refresh();
   }
   if (again) { again = false; look(); }
 }
@@ -412,6 +414,7 @@ async function quickAdd(b) {   // stays on Browse; uses the design's last style 
   if (S.busy) return; b.setAttribute('aria-busy', 'true'); S.design = b.dataset.quick; S.size = ''; S.msg = null; if (S.sel) S.dismissed = S.sel.key; await go(true);
 }
 const ACTIONS = {
+  templates() { if (S.view === 'deliver' || S.view === 'settings') { leave(); draw(true); } }, deliver() { leave(); S.view = 'deliver'; draw(true); Deliver.refresh(); },
   go, ae: toAE,
   back() { if (live()) S.dismissed = S.sel.key; leave(); draw(true); },
   new() { const c = current(); S.dismissed = S.sel.key; leave(); if (c.d) { S.view = 'edit'; S.design = c.d.key; } draw(true); },
@@ -482,5 +485,6 @@ load();
   }).catch(function (e) { console.log('update check failed: ' + e); });
 })();
 </script>
+<script src="deliver/deliver.js"></script>
 </body>
 </html>

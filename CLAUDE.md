@@ -48,6 +48,12 @@ Work in this repo on whichever Mac is open; git is the only sync between the min
 - Updates send only changed fields plus the selection's key, and the host refuses if the selection has moved (`nspPatch`, `tplPatch`).
 - The panels run Chromium 99: no `light-dark()`, `:has()`, popover, `color-mix()` or `@starting-style`.
 
+## Deliver tab (Premiere)
+- All in `premiere/ppro/deliver/`: `deliver.js` (tab), `deliver.jsx` (Premiere), `handover.js` (packing), `files.js` (names, folders, notes), `presets.js` + `presets/*.epr`. `index.html` only calls `Deliver.body()`, `foot()` and `refresh()`, so it can be lifted out. The `.js` helpers run in Node, which `premiere/CSXS/manifest.xml` switches on.
+- Draft and Check get their frame size from the sequence's shorter side when rendering; Final follows the sequence.
+- It uses `sequence.exportAsProject` and copies files itself. `projectManager` takes unrelated clips and leaves old relative paths. A moved project opens offline until `repair()` rewrites its paths, which is what Open a handover does.
+- Never save, change or close the editor's project, and never delete or overwrite a file.
+
 ## Review loop
 - Doug sends a comp from the panel's Send tab to Drive "Claude inbox" (folder `1G5DWYizOq3DJAvg0N1HMmN_xv8tPqlUK`) and says "inbox". Read the newest `<comp>_vNN.json` (the dump carries his note), the `_sheet.png` contact sheet (2040×1656, 4×3 cells of 510×552, comp inside a cell at x 18–496, y 57–535, bg (20,20,20) alpha 0) and the mp4. Don't trust the cached `latest.txt`.
 - Thumbnails: crop cell row 1 col 1 (fully in) of the last sheet.

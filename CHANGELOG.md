@@ -23,6 +23,11 @@ Both panels
 
 Premiere
 
+- Deliver: a new tab. Draft (720p), Check (1080p) and Final (24 Mbps, or ProRes 422 HQ for YouTube) render through Media Encoder
+  with set names and rising version numbers, into the project folder's 04 renders. Nothing is overwritten.
+- Include motion handover packs a copy of the open sequence with its media, templates and linked After Effects projects, plus notes
+  and a reference render, into 06 handover. The size is shown first. Open a handover makes a copy that finds its media wherever
+  the folder is. Restart Premiere after updating: this tab needs it.
 - Changing the style of a placed clip replaces it: its text stays, Motion settings and effects start fresh.
 - Split screens offer Open in After Effects for moving or zooming a video in its cell, which Premiere's own version can't do.
 - Track is in the ··· menu; templates folder and installed sizes are in Settings.
