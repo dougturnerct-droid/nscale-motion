@@ -3,7 +3,8 @@
 // after dev/build-lower-third.jsx has made the comps. Works on copies in the folder "Nscale lower third mogrts"; the
 // template comps are not touched. Run again any time to rebuild.
 //
-// Every comp called lower-third_<size> or lower-third_<size>_box is exported; the format comes from the comp size:
+// Every comp called lower-third_<size> or lower-third_<size>_box is exported (size: 1920, 4K, 1080, 4x5, 9x16); the format
+// in the file name comes from the comp size:
 //   1920x1080 16x9 \u00b7 3840x2160 16x9 4K \u00b7 1080x1080 1x1 \u00b7 1080x1350 4x5 \u00b7 1080x1920 9x16
 // Files: "Nscale - Lower third - <format>.mogrt" (no background) and "Nscale - Lower third box - <format>.mogrt".
 // Essential Graphics: Name, Role, Role 2 (text), Accent (1 chalk, 2 brand blue), Position (1 default, 2 alternative, 3 flush),
@@ -22,7 +23,7 @@
     function layerNamed(comp, name) { for (var i = 1; i <= comp.numLayers; i++) if (comp.layer(i).name === name) return comp.layer(i); return null; }
 
     var sources = [];
-    for (var s = 1; s <= app.project.numItems; s++) { var it0 = app.project.item(s); if (it0 instanceof CompItem && /^lower-third_\d+(_box)?$/.test(it0.name)) sources.push(it0); }
+    for (var s = 1; s <= app.project.numItems; s++) { var it0 = app.project.item(s); if (it0 instanceof CompItem && /^lower-third_(1920|4K|1080|4x5|9x16)(_box)?$/.test(it0.name)) sources.push(it0); }
     if (!sources.length) { alert("No lower-third_<size> comps in this project. Run dev/build-lower-third.jsx first.", "Nscale lower third mogrts"); return; }
     var out = Folder.selectDialog("Where should the lower third .mogrt files go? (the repo's premiere/Mogrts folder ships them with the panel)");
     if (!out) return;
@@ -35,7 +36,7 @@
         var name = "Nscale - Lower third" + (boxed ? " box" : "") + " - " + fmt;
         try {
             var old = compNamed(name); if (old) old.remove();
-            var c = src.duplicate(); c.name = name; c.parentFolder = folder;
+            var c = src.duplicate(); c.name = name; c.parentFolder = folder; c.time = 3;   // 3 s = everything is in, for the preview picture
             var ctl = layerNamed(c, CTL), fx = ctl ? ctl.property("ADBE Effect Parade") : null, exposed = 0;
             if (!fx) throw new Error("no " + CTL + " layer");
             var texts = ["Name", "Role", "Role 2"];
