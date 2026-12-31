@@ -292,7 +292,7 @@ select.field{appearance:none;background:var(--base) url("data:image/svg+xml,%3Cs
 .readinfo b{font-weight:500;color:var(--text)}
 .tab{gap:5px;font-size:12px;padding:0 4px;min-width:0}.tab svg{width:15px;height:15px;flex:none}
 @media (max-width:400px){.tab span{display:none}}
-@media (max-width:560px){.tab span{display:none}.tab[aria-selected="true"] span{display:inline}.tab[aria-selected="true"]{flex:0 0 auto;padding:0 9px}}
+@media (max-width:860px){.tab span{display:none}.tab[aria-selected="true"] span{display:inline}.tab[aria-selected="true"]{flex:0 0 auto;padding:0 9px}}
 @media (max-width:330px){.tab{gap:0}.tab[aria-selected="true"] span{display:none}.tab[aria-selected="true"]{flex:1;padding:0}}
 [hidden]{display:none!important}
 
@@ -821,6 +821,8 @@ const bridge = {
     });
   }
 };
+// After Effects can keep an older copy of the script after an update, so load the one that ships with this page first
+if (bridge.inAE) window.__adobe_cep__.evalScript('try{$.evalFile(new File(' + JSON.stringify(window.__adobe_cep__.getSystemPath('extension') + '/jsx/host.jsx') + '));"OK"}catch(e){"WARN:"+e}', () => {});
 const LABEL_INDEX = { enter: 9, exit: 1, move: 8, line: 2, settle: 14, prop: 11 };
 const curvePayload = () => ({ mode: S.mode, bez: bez(S.curve), curveName: curveLabel(), snap: $('#snap').checked, colour: $('#colour').checked, label: LABEL_INDEX[isProp(S.curve) ? 'prop' : S.curve] });
 
@@ -1443,7 +1445,7 @@ const TP = (() => {
   const FORMATS = [['16x9', '16:9', 1920, 1080], ['16x9 4K', '4K', 3840, 2160], ['1x1', '1:1', 1080, 1080], ['4x5', '4:5', 1080, 1350], ['9x16', '9:16', 1080, 1920]].map(([id, label, w, h]) => ({ id, label, w, h }));
   const DARK = { name: 'Dark mode', layer: 'Dark mode', type: 'checkbox', default: true };
   const V = { view: 'browse', design: '', size: '', q: '', filter: 'All', style: store.get('tp.style', {}), values: store.get('tp.values', {}), clips: store.get('tp.clips', {}), recent: store.get('tp.recent', []),
-    comp: null, sel: null, dismissed: '', edits: {}, selClips: null, drafts: {}, handoff: null, cell: '', menu: false, sizes: false, more: false, busy: false, msg: null };
+    comp: null, sel: null, dismissed: '', edits: {}, selClips: null, drafts: {}, handoff: store.get('tp.handoff', null), cell: '', menu: false, sizes: false, more: false, busy: false, msg: null };
   let DESIGNS = [];
   const el = s => $('#tab-social ' + s), key = f => f.layer || f.name, isText = f => !f.type || f.type === 'text';
   const svg = p => `<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${p}</svg>`, BACK = svg('<path d="M12 4l-6 6 6 6"/>');
@@ -1552,7 +1554,7 @@ const TP = (() => {
     if (s) { const n = count(c), what = isSplit(c.t) ? 'split screen' : 'template'; return `<footer class="nsp-foot">${message()}<div class="nsp-line"><span>${n ? `<strong>${n} ${n === 1 ? 'change' : 'changes'}</strong> · everything else stays as it is` : 'Change something, then update'}</span></div><div class="nsp-row"><button type="button" class="nsp-btn main" data-a="go" ${busy || (n ? '' : 'disabled title="Change something first"')}>Update ${s.count > 1 ? s.count + ' ' + what + 's' : what}</button>${more}</div></footer>`; }
     const many = sized(c.d) || isSplit(c.t), z = size(), comp = V.comp, text = filled(c), own = fmt(c.t.size).label;
     const lack = sized(c.d) && !c.st.list.some(t => t.size === z), stop = lack ? `<div class="nsp-message blocking" role="alert"><b>${esc(c.d.name)} has no ${esc(fmt(z).label)} version yet</b><div class="nsp-row">${c.st.list.slice(0, 2).map(t => `<button type="button" class="nsp-btn secondary" data-size="${t.size}">Use ${esc(fmt(t.size).label)}</button>`).join('')}</div></div>` : '';
-    const where = !comp ? `<strong>${esc(many ? fmt(z).label : own)}</strong> · no comp open, so it opens on its own` : !many ? `<strong>${esc(own)}</strong> · goes into “${esc(comp.name)}”` : V.size ? `<strong>${esc(fmt(z).label)}</strong> · until you leave this template` : isSplit(c.t) ? `<strong>${comp.w} × ${comp.h}</strong> · matches your comp` : `<strong>${esc(fmt(z).label)}</strong> · ${exact() ? 'matches' : 'closest to'} your comp`;
+    const where = !comp ? `<strong>${esc(many ? fmt(z).label : own)}</strong> · no comp open, so it opens on its own` : !many ? `<strong>${esc(own)}</strong> · goes into “${esc(comp.name)}”` : V.size ? `<strong>${esc(fmt(z).label)}</strong> · until you leave this template` : isSplit(c.t) ? `<strong>${comp.w} × ${comp.h}</strong> · matches “${esc(comp.name)}”` : `<strong>${esc(fmt(z).label)}</strong> · ${exact() ? 'matches' : 'closest to'} “${esc(comp.name)}”`;
     const pick = V.sizes && many ? `<div class="nsp-segment" style="margin-bottom:8px">${FORMATS.map(f => `<button type="button" class="nsp-choice" style="padding-inline:4px!important" data-size="${f.id}" aria-pressed="${f.id === z}" ${sized(c.d) && !c.st.list.some(t => t.size === f.id) ? 'disabled' : ''}>${f.label}</button>`).join('')}</div>` : '';
     return `<footer class="nsp-foot">${message() || stop}<div class="nsp-line"><span>${text ? '' : 'Type some text first · '}${where}</span>${many ? `<button type="button" class="nsp-btn quiet" data-a="sizes">${V.sizes ? 'Close' : 'Change'}</button>` : ''}</div>${pick}<div class="nsp-row"><button type="button" class="nsp-btn main" data-a="go" ${busy || (text && !lack ? '' : 'disabled')}>${comp ? 'Add to comp' : 'Open as a comp'}</button>${more}</div></footer>`;
   }
@@ -1575,7 +1577,7 @@ const TP = (() => {
   async function look(force) {   // runs when the pointer or focus comes to the panel; After Effects doesn't announce selections
     if (!bridge.inAE || !DESIGNS.length || $('#tab-social').hidden) return; if (looking) { again = true; return; } looking = true;
     try {
-      const r = await ask('tplLook', { types: TYPES }); if (r.kind !== 'TPL') return;
+      const r = await ask('tplLook', { types: TYPES }); if (r.kind !== 'TPL') { V.msg = { bad: true, title: 'The panel can’t read After Effects', text: (r.body || 'No answer.') + ' Restart After Effects if this stays.' }; draw(); return; }
       const st = JSON.parse(r.body), was = V.sel ? V.sel.key : ''; let s = st.selection, raw = r.body;
       if (s && s.split && s.count === 1) {   // a split screen: all of its settings and clips
         const q = await ask('splitRead', {}); if (q.kind === 'SPLIT') { const o = JSON.parse(q.body), t = CAT_FLAT.find(x => x.id === selId(s)); s.clips = o.media; s.w = o.w; s.h = o.h; s.values = {}; if (t) t.fields.forEach(f => { const v = o.fields[key(f)]; if (v !== undefined) s.values[key(f)] = f.type === 'checkbox' ? !!v : v; }); raw += q.body; }
@@ -1585,7 +1587,7 @@ const TP = (() => {
       if (was !== now) {
         if (was && (Object.keys(V.edits).length || V.selClips)) V.drafts[was] = { edits: V.edits, clips: V.selClips }; else delete V.drafts[was];
         const d = V.drafts[now] || {}; V.edits = d.edits || {}; V.selClips = d.clips || null; V.dismissed = ''; V.menu = false; V.msg = null; V.cell = '';
-        if (s && V.handoff && selId(s) === V.handoff.id) { V.edits = Object.assign({}, V.handoff.values); V.handoff = null; }   // settings sent from Premiere
+        if (s && V.handoff && /^\?/.test(s.ids[0]) && selId(s) === V.handoff.id) { if (Date.now() - V.handoff.at < 36e5) V.edits = Object.assign({}, V.handoff.values); V.handoff = null; save('handoff'); }   // settings sent from Premiere in the last hour, for a split screen not updated yet
       }
       draw(was !== now);
     } finally { looking = false; if (again) { again = false; look(); } }
@@ -1659,7 +1661,7 @@ const TP = (() => {
   return {
     ready() { group(); CAT_FLAT.forEach(t => { TYPES[t.id] = typeMap(t); }); draw(true); look(true); }, show() { draw(); look(true); }, V, look, current,
     fromPremiere(t, values, split) {   // text goes in the boxes; a split screen's settings wait for its comp to be opened
-      const d = designOf(t.id); if (split) V.handoff = { id: t.id, values }; else V.values[d.key] = Object.assign({}, V.values[d.key] || {}, values); save('values');
+      const d = designOf(t.id); if (split) { V.handoff = { id: t.id, values, at: Date.now() }; save('handoff'); } else V.values[d.key] = Object.assign({}, V.values[d.key] || {}, values); save('values');
       if (t.style) { V.style[d.key] = t.style; save('style'); } leave(); V.view = 'edit'; V.design = d.key; if (V.sel) V.dismissed = split ? '' : V.sel.key; if (split) { V.sel = null; last = ''; } openTab('social');
     }
   };

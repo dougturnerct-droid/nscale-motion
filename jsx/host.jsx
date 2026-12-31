@@ -1942,7 +1942,7 @@ function splitApply(c, job, target, notes) {
 }
 // the split screen being edited: the open comp, or the one selected in the open comp
 function splitTarget() {
-    var a = app.project.activeItem; if (!(a instanceof CompItem)) return null;
+    var a = nsmWorkComp(); if (!(a instanceof CompItem)) return null;
     if (splitIs(a)) return { comp: a, layer: null };
     var sel = a.selectedLayers; for (var i = 0; i < sel.length; i++) if (sel[i].source && splitIs(sel[i].source)) return { comp: sel[i].source, layer: sel[i] };
     return null;
@@ -1993,7 +1993,7 @@ function socialInsert(p) {
         return f;
     }
     function findIn(f) { for (var k = 1; k <= f.numItems; k++) { var x = f.item(k), y; if (x instanceof CompItem && x.name === job.template) return x; if (x instanceof FolderItem) { y = findIn(x); if (y) return y; } } return null; }
-    var target = app.project.activeItem;   // read before importing: an import can change what is active
+    var target = nsmWorkComp();   // read before importing: an import can change what is active
     app.beginUndoGroup("Nscale: add " + (job.tplName || job.template));
     try {
         var src = folder ? findIn(folder) : null, fresh = null;
@@ -2088,6 +2088,24 @@ function socialAME(p) {
 }
 
 // ---------- Placed templates: what is selected, and changing only what the editor changed ----------
+// The comp being worked in. app.project.activeItem is whatever is selected in the Project panel while that panel has focus
+// (a clip, or nothing), so picking clips would lose the comp. This remembers it, and asks the viewer when it can't tell.
+var NSM_LAST = null;
+function nsmFile() { return app.project.file ? app.project.file.fsName : ""; }
+function nsmWorkComp() {
+    var a = app.project.activeItem, isComp = a instanceof CompItem, last = null, i, it;
+    if (NSM_LAST && NSM_LAST.file === nsmFile()) {
+        try { it = app.project.itemByID(NSM_LAST.id); } catch (e) { it = null; for (i = 1; i <= app.project.numItems; i++) if (app.project.item(i).id === NSM_LAST.id) it = app.project.item(i); }
+        if (it instanceof CompItem && it.name === NSM_LAST.name) last = it;
+    }
+    if (!(isComp && !a.selected) && !(isComp && last && a.id === last.id)) {   // a clip, nothing, or a comp that may only be highlighted in the Project panel
+        if (!isComp && last) return last;
+        try { var v = app.activeViewer; if (v && v.type === ViewerType.VIEWER_COMPOSITION) { v.setActive(); if (app.project.activeItem instanceof CompItem) a = app.project.activeItem; } } catch (e2) {}
+    }
+    if (!(a instanceof CompItem)) return last;
+    NSM_LAST = { id: a.id, name: a.name, file: nsmFile() };
+    return a;
+}
 // A template added as a precomp carries "nscale-template:<id>" in its comp comment; one placed as layers (lower thirds)
 // carries "[nscale-template <id> <placement> <layer name in the template>]" in each layer's comment.
 function tplTag(L) { var m = /\[nscale-template (\S+) (\S+) ([^\]]+)\]/.exec(String(L.comment || "")); return m ? { id: m[1], uid: m[2], name: m[3] } : null; }
@@ -2120,7 +2138,7 @@ function tplValue(view, key, type) {
 }
 // p.types: { templateId: { layerOrControl: type } }. Returns "TPL:{json}": the open comp, and what is selected in it.
 function tplLook(p) {
-    var a = app.project.activeItem, out = { comp: null, selection: null }; if (!(a instanceof CompItem)) return "TPL:" + js(out);
+    var a = nsmWorkComp(), out = { comp: null, selection: null }; if (!(a instanceof CompItem)) return "TPL:" + js(out);
     out.comp = { name: a.name, w: a.width, h: a.height };
     if (a.selectedLayers.length > 60) { out.selection = { key: "many", many: true, count: a.selectedLayers.length, ids: [], values: {}, mixed: [] }; return "TPL:" + js(out); }
     var L = tplPlaced(a); if (!L.length) return "TPL:" + js(out);
@@ -2136,7 +2154,7 @@ function tplLook(p) {
 }
 // p.fields holds only what was changed; p.key says what the panel was showing, and nothing is written if that has moved on.
 function tplPatch(p) {
-    var a = app.project.activeItem, L = a instanceof CompItem ? tplPlaced(a) : [], keys = [], notes = [], i, k, shared = 0;
+    var a = nsmWorkComp(), L = a instanceof CompItem ? tplPlaced(a) : [], keys = [], notes = [], i, k, shared = 0;
     for (i = 0; i < L.length; i++) keys.push(L[i].key);
     if (!L.length || keys.join(",") !== String(p.key)) return "STALE:The selection changed, so nothing was updated. Check the boxes and press Update again.";
     app.beginUndoGroup("Nscale: update template");
