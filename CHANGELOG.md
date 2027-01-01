@@ -3,7 +3,9 @@
 Newest first. Each heading is the After Effects panel version, which is also the release tag;
 the Premiere panel version is noted where it changed. Install or update with the line in the README.
 
-## Next (branch m16-templates-page, not released, version to be set at release)
+## 2.10.0 — 1 Jan 2027
+
+After Effects panel 2.10.0 · Premiere panel 1.7.0
 
 Both panels
 
@@ -43,9 +45,7 @@ After Effects
 - Text tab: Productive / Expressive now changes the timing of the moves. Before, only the button changed.
 - Send and Render buttons stay at the bottom of their tabs. Nscale Bar and the Library take the new look.
 
-## 2.10.0 — 18 Dec 2026
-
-After Effects panel 2.10.0 · Premiere panel 1.7.0
+Templates
 
 - Lower thirds, rebuilt from the Figma lower-thirds-01 set: line and dot on the box's top edge, chalk or
   brand blue accent, no background or a faded dark box. Ten comps in templates.aep (16:9, 16:9 4K, 1:1,
@@ -67,7 +67,7 @@ After Effects panel 2.10.0 · Premiere panel 1.7.0
   After Effects. Ready-made layouts for 16:9, 1:1 and 9:16 in both panels. The grid zooms start at 3 x 3.
 - Premiere panel: a Split screens folder with six templates in every size. Clips are dropped
   on the Media slots by hand; the panel trims the template to its holds and only uses a track with room for it.
-  Edit in After Effects places a linked, fully editable version and passes its settings to the After Effects panel.
+  Open in After Effects places a linked, fully editable version and passes its settings to the After Effects panel.
 - Split screens come from their own small project (assets/split-screens.aep), so adding one doesn't import
   every other template. A failed "Add to open comp" no longer leaves the imported templates behind.
 - TEMPLATES.md: how templates, the catalogue and the event pipeline work.
